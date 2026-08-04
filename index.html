@@ -686,15 +686,7 @@ FIREBASE RTDB
 <input type="date" x-model="filterDateStart" class="bg-transparent outline-none font-mono text-xs font-bold text-zinc-800">
 <span class="font-semibold text-zinc-500">S/D:</span>
 <input type="date" x-model="filterDateEnd" class="bg-transparent outline-none font-mono text-xs font-bold text-zinc-800">
-<button @click="() => {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = now.getMonth() + 1;
-    const monthStr = String(month).padStart(2, '0');
-    const lastDay = new Date(year, month, 0).getDate();
-    this.filterDateStart = `${year}-${monthStr}-01`;
-    this.filterDateEnd = `${year}-${monthStr}-${lastDay}`;
-}" class="text-zinc-400 hover:text-zinc-800 font-bold ml-1 text-xs px-1.5 py-0.5 bg-zinc-200 rounded" title="RESET BULAN INI">RESET</button>
+<button @click="resetDateFilter()" class="text-zinc-400 hover:text-zinc-800 font-bold ml-1 text-xs px-1.5 py-0.5 bg-zinc-200 rounded" title="RESET BULAN INI">RESET</button>
 </div>
 
 <button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddLaporanPenangananModal()" class="inline-flex items-center justify-center px-3.5 py-2.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
@@ -1405,6 +1397,16 @@ get roleFilteredEntries() {
 
 get roleFilteredTotalCount() {
     return this.roleFilteredEntries.length;
+},
+
+resetDateFilter() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1;
+    const monthStr = String(month).padStart(2, '0');
+    const lastDay = new Date(year, month, 0).getDate();
+    this.filterDateStart = `${year}-${monthStr}-01`;
+    this.filterDateEnd = `${year}-${monthStr}-${lastDay}`;
 },
 
 get sortedLaporanPenanganans() {
