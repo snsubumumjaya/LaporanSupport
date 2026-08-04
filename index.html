@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="en" x-data="dashApp()" x-init="init()">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOGIN & DASHBOARD | MONODASH FIREBASE</title>
+<!-- Tailwind CSS v4 CDN -->
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<!-- Alpine.js -->
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Google Fonts Inter -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body { font-family: 'Inter', sans-serif; text-transform: uppercase; }
+input, select, textarea { text-transform: uppercase; }
+[x-cloak] { display: none !important; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 9999px; }
+@media print {
+  .no-export, aside, header, .flex.space-x-2 { display: none !important; }
+  body { background: white !important; color: black !important; }
+}
+</style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 min-h-screen flex flex-col">
+
+<!-- LOGIN SCREEN -->
+<div x-show="!isLoggedIn" class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 backdrop-blur-sm p-4" x-cloak>
+<div class="bg-white border border-zinc-200 rounded-3xl shadow-2xl w-full max-w-md p-8 space-y-6">
+<div class="text-center space-y-2">
+<div class="w-12 h-12 rounded-2xl bg-zinc-900 text-white flex items-center justify-center mx-auto shadow-md mb-2 font-bold text-lg">
+M
+</div>
+<h3 class="text-xl font-extrabold tracking-tight text-zinc-900">SUPPORT LOGIN</h3>
+<p class="text-xs text-zinc-400">MASUK UNTUK MENGAKSES DASHBOARD & DATABASE</p>
+</div>
+
+<template x-if="loginError">
+<div class="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl text-center font-bold" x-text="loginError"></div>
+</template>
+
+<form @submit.prevent="handleLogin()" class="space-y-4 text-xs">
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">USERNAME / EMAIL</label>
+<input type="text" x-model="loginUsername" @input="loginUsername = loginUsername.toUpperCase()" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-zinc-500 text-zinc-900 uppercase" required autocomplete="off">
+</div>
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">PASSWORD</label>
+<input type="password" x-model="loginPassword" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-zinc-500 text-zinc-900 uppercase" required autocomplete="current-password">
+</div>
+<button type="submit" class="w-full py-3.5 bg-zinc-900 hover:bg-black text-white font-bold rounded-xl shadow-lg transition cursor-pointer text-sm">
+MASUK SISTEM
+</button>
+</form>
+</div>
+</div>
+
+<!-- App Wrapper -->
+<div class="flex h-screen overflow-hidden" x-show="isLoggedIn" x-cloak>
+
+<!-- Sidebar (Desktop) -->
+<aside :class="sidebarOpen ? 'w-64' : 'w-20'" class="hidden md:flex flex-col border-r border-zinc-200 bg-white transition-all duration-300 z-30">
+<!-- Sidebar Header -->
+<div class="h-16 flex items-center justify-between px-6 border-b border-zinc-100">
+<div class="flex items-center space-x-3 overflow-hidden">
+<div class="w-8 h-8 rounded-lg bg-zinc-900 flex items-center justify-center text-white font-bold shrink-0 shadow-xs">
+M
+</div>
+<span x-show="sidebarOpen" x-transition class="font-bold text-lg tracking-tight text-zinc-900">MONODASH</span>
+</div>
+<button @click="sidebarOpen = !sidebarOpen" class="text-zinc-400 hover:text-zinc-900 p-1 rounded-md hover:bg-zinc-100 transition">
+<i data-lucide="panel-left" class="w-5 h-5"></i>
+</button>
+</div>
+
+<!-- Navigation Links -->
+<div class="flex-1 py-6 px-4 space-y-4 overflow-y-auto">
+<div>
+<p x-show="sidebarOpen" class="px-3 text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">MENU UTAMA</p>
+
+<!-- DASHBOARD MENU -->
+<div class="space-y-1 mb-2">
+<a @click="activeTab = 'dashboard'; dataMenuOpen = false; laporanMenuOpen = false;" :class="activeTab === 'dashboard' ? 'bg-zinc-100 text-zinc-900 font-medium' : 'text-zinc-600 hover:bg-zinc-50'" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition cursor-pointer group">
+<i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
+<span x-show="sidebarOpen" class="text-sm font-semibold">DASHBOARD</span>
+</a>
+</div>
+
+<!-- USER MANAGEMENT MENU (KHUSUS ADMIN) -->
+<div class="space-y-1 mb-2" x-show="currentUserRole === 'ADMIN'">
+<a @click="activeTab = 'manage_users'; dataMenuOpen = false; laporanMenuOpen = false;" :class="activeTab === 'manage_users' ? 'bg-zinc-100 text-zinc-900 font-medium' : 'text-zinc-600 hover:bg-zinc-50'" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition cursor-pointer group">
+<i data-lucide="user-cog" class="w-5 h-5 shrink-0"></i>
+<span x-show="sidebarOpen" class="text-sm font-semibold">USER</span>
+</a>
+</div>
+
+<!-- SIDEBAR USER MENU (DATA > USER) HANYA UNTUK ADMIN & OPERATOR (MANAJEMEN TIDAK BISA MELIHAT) -->
+<!-- Kita atur sub-menu data user di bawah -->
+
+<!-- DATA MENU -->
+<div class="space-y-1">
+<div @click="dataMenuOpen = !dataMenuOpen; if(dataMenuOpen) laporanMenuOpen = false;" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition cursor-pointer group" :class="(activeTab === 'user' || activeTab === 'inventaris' || activeTab === 'penanganans') ? 'bg-zinc-100 text-zinc-900 font-medium' : 'text-zinc-600 hover:bg-zinc-50'">
+<div class="flex items-center space-x-3">
+<i data-lucide="database" class="w-5 h-5 shrink-0"></i>
+<span x-show="sidebarOpen" class="text-sm font-semibold">DATA</span>
+</div>
+<div class="flex items-center" x-show="sidebarOpen">
+<i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400"></i>
+</div>
+</div>
+
+<!-- Sub Menu: USER, INVENTARIS, PENANGANAN -->
+<div x-show="sidebarOpen && dataMenuOpen" x-transition class="pl-8 pr-2 py-1 space-y-1">
+<a @click="activeTab = 'user'; dataSubTab = 'user'" :class="activeTab === 'user' ? 'text-zinc-900 font-semibold bg-zinc-50' : 'text-zinc-500 hover:text-zinc-900'" class="flex items-center space-x-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer">
+<span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+<span>USER</span>
+</a>
+<a @click="activeTab = 'inventaris'; dataSubTab = 'inventaris'" :class="activeTab === 'inventaris' ? 'text-zinc-900 font-semibold bg-zinc-50' : 'text-zinc-500 hover:text-zinc-900'" class="flex items-center space-x-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer">
+<span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+<span>INVENTARIS</span>
+</a>
+<a @click="activeTab = 'penanganans'; dataSubTab = 'penanganans'" :class="activeTab === 'penanganans' ? 'text-zinc-900 font-semibold bg-zinc-50' : 'text-zinc-500 hover:text-zinc-900'" class="flex items-center space-x-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer">
+<span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+<span>PENANGANAN</span>
+</a>
+</div>
+</div>
+
+<!-- LAPORAN MENU WITH SUBMENU -->
+<div class="space-y-1 mt-2">
+<div @click="laporanMenuOpen = !laporanMenuOpen; activeTab = 'laporan'; if(!laporanSubTab) laporanSubTab = 'rekapitulasi'; if(laporanMenuOpen) dataMenuOpen = false;" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition cursor-pointer group" :class="activeTab === 'laporan' ? 'bg-zinc-100 text-zinc-900 font-medium' : 'text-zinc-600 hover:bg-zinc-50'">
+<div class="flex items-center space-x-3">
+<i data-lucide="file-text" class="w-5 h-5 shrink-0"></i>
+<span x-show="sidebarOpen" class="text-sm font-semibold">LAPORAN</span>
+</div>
+<div class="flex items-center" x-show="sidebarOpen">
+<i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400"></i>
+</div>
+</div>
+
+<!-- Sub Menu: REKAPITULASI & PENANGANAN -->
+<div x-show="sidebarOpen && laporanMenuOpen" x-transition class="pl-8 pr-2 py-1 space-y-1">
+<a @click="activeTab = 'laporan'; laporanSubTab = 'rekapitulasi'" :class="(activeTab === 'laporan' && laporanSubTab === 'rekapitulasi') ? 'text-zinc-900 font-semibold bg-zinc-50' : 'text-zinc-500 hover:text-zinc-900'" class="flex items-center space-x-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer">
+<span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+<span>REKAPITULASI</span>
+</a>
+<a @click="activeTab = 'laporan'; laporanSubTab = 'penanganan'" :class="(activeTab === 'laporan' && laporanSubTab === 'penanganan') ? 'text-zinc-900 font-semibold bg-zinc-50' : 'text-zinc-500 hover:text-zinc-900'" class="flex items-center space-x-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer">
+<span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+<span>PENANGANAN</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Sidebar Footer / Status Firebase -->
+<div class="p-4 border-t border-zinc-100">
+<div x-show="sidebarOpen" class="bg-zinc-50 p-3 rounded-xl border border-zinc-200/60 flex items-center space-x-3">
+<div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+<div>
+<p class="text-xs font-semibold text-zinc-800">FIREBASE RTDB</p>
+<p class="text-[11px] text-zinc-400" x-text="loading ? 'MENGHUBUNGKAN...' : 'TERHUBUNG'"></p>
+</div>
+</div>
+<div x-show="!sidebarOpen" class="flex justify-center">
+<div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" title="FIREBASE TERHUBUNG"></div>
+</div>
+</div>
+</aside>
+
+<!-- Mobile Drawer Navigation -->
+<div x-show="mobileMenu" class="fixed inset-0 z-50 flex md:hidden" x-cloak>
+<div @click="mobileMenu = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative w-72 bg-white h-full shadow-2xl flex flex-col z-10">
+<div class="h-16 flex items-center justify-between px-6 border-b border-zinc-100">
+<div class="flex items-center space-x-3">
+<div class="w-8 h-8 rounded-lg bg-zinc-900 flex items-center justify-center text-white font-bold">M</div>
+<span class="font-bold text-lg tracking-tight">MONODASH</span>
+</div>
+<button @click="mobileMenu = false" class="text-zinc-400 hover:text-zinc-900">
+<i data-lucide="x" class="w-5 h-5"></i>
+</button>
+</div>
+<div class="flex-1 py-6 px-4 space-y-3 overflow-y-auto">
+<div>
+<a @click="activeTab = 'dashboard'; dataMenuOpen = false; laporanMenuOpen = false; mobileMenu = false" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition cursor-pointer text-zinc-700 hover:bg-zinc-100 font-medium mb-2">
+<i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+<span class="text-sm">DASHBOARD</span>
+</a>
+
+<div x-show="currentUserRole === 'ADMIN'">
+<a @click="activeTab = 'manage_users'; dataMenuOpen = false; laporanMenuOpen = false; mobileMenu = false" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition cursor-pointer text-zinc-700 hover:bg-zinc-100 font-medium mb-2">
+<i data-lucide="user-cog" class="w-5 h-5"></i>
+<span class="text-sm">USER</span>
+</a>
+</div>
+
+<div @click="dataMenuOpen = !dataMenuOpen; if(dataMenuOpen) laporanMenuOpen = false;" class="flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer text-zinc-700 hover:bg-zinc-100 font-medium">
+<div class="flex items-center space-x-3">
+<i data-lucide="database" class="w-5 h-5"></i>
+<span class="text-sm">DATA</span>
+</div>
+<i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400"></i>
+</div>
+<div x-show="dataMenuOpen" x-transition class="pl-8 pt-1 space-y-1">
+<a x-show="currentUserRole !== 'MANAJEMEN'" @click="activeTab = 'user'; dataSubTab = 'user'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">USER</a>
+<a @click="activeTab = 'inventaris'; dataSubTab = 'inventaris'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">INVENTARIS</a>
+<a @click="activeTab = 'penanganans'; dataSubTab = 'penanganans'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">PENANGANAN</a>
+</div>
+</div>
+<div>
+<div @click="laporanMenuOpen = !laporanMenuOpen; activeTab = 'laporan'; if(!laporanSubTab) laporanSubTab = 'rekapitulasi'; if(laporanMenuOpen) dataMenuOpen = false;" class="flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer text-zinc-700 hover:bg-zinc-100 font-medium">
+<div class="flex items-center space-x-3">
+<i data-lucide="file-text" class="w-5 h-5"></i>
+<span class="text-sm">LAPORAN</span>
+</div>
+<i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400"></i>
+</div>
+<div x-show="laporanMenuOpen" x-transition class="pl-8 pt-1 space-y-1">
+<a @click="activeTab = 'laporan'; laporanSubTab = 'rekapitulasi'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">REKAPITULASI</a>
+<a @click="activeTab = 'laporan'; laporanSubTab = 'penanganan'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">PENANGANAN</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Main Content Wrapper -->
+<div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+<!-- Top Navbar -->
+<header class="h-16 bg-white border-b border-zinc-200 px-4 md:px-8 flex items-center justify-between z-20 shrink-0">
+<div class="flex items-center space-x-4 flex-1">
+<button @click="mobileMenu = true" class="md:hidden text-zinc-500 hover:text-zinc-900">
+<i data-lucide="menu" class="w-6 h-6"></i>
+</button>
+<!-- Search Bar -->
+<div class="relative max-w-md w-full">
+<span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-zinc-400">
+<i data-lucide="search" class="w-4 h-4"></i>
+</span>
+<input type="text" placeholder="CARI DATA SISTEM..." class="w-full bg-zinc-100 border border-transparent focus:border-zinc-400 rounded-xl pl-9 pr-4 py-2 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition uppercase">
+</div>
+</div>
+
+<!-- Right Action Icons & Profile -->
+<div class="flex items-center space-x-3">
+<div class="hidden sm:flex text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-full font-medium items-center space-x-1.5">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span>RTDB CONNECTED</span>
+</div>
+
+<!-- User Profile -->
+<div class="relative" x-data="{ open: false }">
+<button @click="open = !open" class="flex items-center space-x-3 p-1.5 hover:bg-zinc-100 rounded-xl transition">
+<img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Avatar" class="w-8 h-8 rounded-full object-cover grayscale">
+<span class="hidden lg:block text-sm font-medium text-zinc-700" x-text="currentUser"></span>
+<i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400"></i>
+</button>
+<div x-show="open" @click.away="open = false" x-transition.origin.top.right class="absolute right-0 mt-2 w-56 bg-white border border-zinc-200 rounded-2xl shadow-xl py-2 z-50" x-cloak>
+<div class="px-4 py-2 border-b border-zinc-100">
+<p class="text-xs font-semibold text-zinc-900" x-text="currentUser"></p>
+<p class="text-[11px] text-zinc-400 truncate lowercase" x-text="currentUserRole + '@MONODASH'"></p>
+</div>
+<div class="border-t border-zinc-100 py-1">
+<button @click="handleLogout()" class="w-full flex items-center space-x-2 px-4 py-2 text-sm text-rose-600 hover:bg-zinc-100 cursor-pointer font-medium">
+<i data-lucide="log-out" class="w-4 h-4"></i>
+<span>KELUAR</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</header>
+
+<!-- Main Scrollable Area -->
+<main class="flex-1 overflow-y-auto p-4 md:p-8 space-y-6">
+
+<!-- Error Banner if any -->
+<template x-if="errorMsg">
+<div class="p-4 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center justify-between">
+<span x-text="errorMsg.toUpperCase()"></span>
+<button @click="errorMsg = ''" class="font-bold">&times;</button>
+</div>
+</template>
+
+<!-- TAB 0: DASHBOARD (DEFAULT FIRST PAGE) -->
+<div x-show="activeTab === 'dashboard'" x-transition.opacity class="space-y-6">
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-800 border border-zinc-200 mb-2">
+<i data-lucide="layout-dashboard" class="w-3 h-3 mr-1.5"></i>
+DASHBOARD UTAMA
+</span>
+<h1 class="text-2xl font-bold tracking-tight text-zinc-900">SELAMAT DATANG DI SUPPORT PAGE</h1>
+<p class="text-sm text-zinc-500 mt-0.5">SUPPORT EVERYTHING FOR BETTER WORK.</p>
+</div>
+
+<!-- Quick Stats Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs flex items-center justify-between">
+<div>
+<p class="text-xs font-semibold text-zinc-400 uppercase">TOTAL USER</p>
+<h3 class="text-3xl font-extrabold text-zinc-900 mt-1" x-text="Object.keys(users).length"></h3>
+</div>
+<div class="w-12 h-12 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-900">
+<i data-lucide="users" class="w-6 h-6"></i>
+</div>
+</div>
+
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs flex items-center justify-between">
+<div>
+<p class="text-xs font-semibold text-zinc-400 uppercase">TOTAL INVENTARIS</p>
+<h3 class="text-3xl font-extrabold text-zinc-900 mt-1" x-text="Object.keys(inventaris).length"></h3>
+</div>
+<div class="w-12 h-12 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-900">
+<i data-lucide="package" class="w-6 h-6"></i>
+</div>
+</div>
+
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs flex items-center justify-between">
+<div>
+<p class="text-xs font-semibold text-zinc-400 uppercase">TOTAL PENANGANAN</p>
+<h3 class="text-3xl font-extrabold text-zinc-900 mt-1" x-text="Object.keys(penanganans).length"></h3>
+</div>
+<div class="w-12 h-12 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-900">
+<i data-lucide="wrench" class="w-6 h-6"></i>
+</div>
+</div>
+</div>
+
+
+
+<!-- Welcome Banner & Quick Links -->
+<div class="bg-zinc-900 text-white p-8 rounded-2xl shadow-lg flex flex-col sm:flex-row items-center justify-between gap-6">
+<div class="space-y-2">
+<h2 class="text-xl font-bold">KELOLA DATABASE DENGAN CEPAT</h2>
+<p class="text-xs text-zinc-400 max-w-xl leading-relaxed">GUNAKAN MENU DI SEBELAH KIRI ATAU DRAWER NAVIGASI UNTUK MENGAKSES TABEL USER, INVENTARIS, PENANGANAN, SERTA PUSAT LAPORAN.</p>
+</div>
+<div class="flex items-center space-x-3 shrink-0">
+<button @click="activeTab = 'user'" class="px-4 py-2.5 bg-white text-zinc-900 hover:bg-zinc-100 rounded-xl text-xs font-bold transition cursor-pointer">KELOLA USER</button>
+<button @click="activeTab = 'inventaris'" class="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl text-xs font-bold transition cursor-pointer">KELOLA INVENTARIS</button>
+</div>
+</div>
+</div>
+
+<!-- BAGIAN 2 & 3 INTEGRATION -->
+
+<!-- TAB: MANAGE USERS (KHUSUS ADMIN) -->
+<div x-show="activeTab === 'manage_users'" x-transition.opacity class="space-y-6" x-cloak>
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+<div>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-800 border border-zinc-200 mb-1">
+<i data-lucide="shield-alert" class="w-3 h-3 mr-1.5 text-amber-600"></i>
+ADMIN ACCESS ONLY
+</span>
+<h3 class="text-base font-bold text-zinc-900">MANAJEMEN AKUN PENGGUNA SISTEM</h3>
+</div>
+<button @click="openAddSystemUserModal()" class="inline-flex items-center justify-center px-3.5 py-2 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
+<i data-lucide="plus" class="w-3.5 h-3.5 mr-1.5"></i>
+TAMBAH AKUN
+</button>
+</div>
+
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse table-fixed">
+<colgroup>
+<col class="w-[35%]">
+<col class="w-[35%]">
+<col class="w-[30%]">
+</colgroup>
+<thead>
+<tr class="border-b border-zinc-100 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+<th class="py-3 px-3 truncate">USERNAME</th>
+<th class="py-3 px-3 truncate">ROLE / HAK AKSES</th>
+<th class="py-3 px-3 text-right truncate">AKSI</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-zinc-100 text-sm" x-init="$watch('systemUsers', () => setTimeout(() => lucide.createIcons(), 50))">
+<template x-for="(usr, key) in systemUsers" :key="key">
+<tr class="hover:bg-zinc-50/60 transition">
+<td class="py-3.5 px-3 font-semibold text-zinc-900 text-xs truncate" x-text="(usr.username || '').toUpperCase()"></td>
+<td class="py-3.5 px-3 text-xs text-zinc-600 truncate" x-text="(usr.role || 'OPERATOR').toUpperCase()"></td>
+<td class="py-3.5 px-3 text-right space-x-2 truncate">
+<button @click="editSystemUser(key, usr)" class="text-zinc-400 hover:text-amber-600 transition cursor-pointer" title="EDIT"><i data-lucide="pencil" class="w-4 h-4 inline"></i></button>
+<button @click="deleteSystemUser(key)" class="text-zinc-400 hover:text-rose-600 transition cursor-pointer" title="HAPUS"><i data-lucide="trash-2" class="w-4 h-4 inline"></i></button>
+</td>
+</tr>
+</template>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- SUB-MENU TAB 1: USER -->
+<div x-show="activeTab === 'user'" x-transition.opacity class="space-y-6" x-cloak>
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+<h3 class="text-base font-bold text-zinc-900">TABEL DATA USER</h3>
+<div class="flex flex-wrap items-center gap-2">
+<input type="text" x-model="userSearchQuery" @input="userCurrentPage = 1" placeholder="CARI USER..." class="bg-zinc-100 border-none rounded-xl px-3 py-2 text-xs text-zinc-900 outline-none uppercase">
+
+<div class="relative" x-data="{ viewDropdown: false }">
+<button @click="viewDropdown = !viewDropdown" class="flex items-center space-x-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">
+<span>VIEW: <span x-text="userRowsPerPage"></span></span>
+<i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-500"></i>
+</button>
+<div x-show="viewDropdown" @click.away="viewDropdown = false" class="absolute right-0 mt-1 w-28 bg-white border border-zinc-200 rounded-xl shadow-lg py-1 z-50 text-xs font-medium" x-cloak>
+<template x-for="num in [5, 10, 25, 50, 100]" :key="num">
+<div @click="userRowsPerPage = num; userCurrentPage = 1; viewDropdown = false" class="px-3 py-1.5 hover:bg-zinc-100 cursor-pointer flex items-center justify-between">
+<span x-text="num + ' DATA'"></span>
+<i data-lucide="check" class="w-3.5 h-3.5 text-zinc-500" x-show="userRowsPerPage === num"></i>
+</div>
+</template>
+</div>
+</div>
+
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddUserModal()" class="inline-flex items-center justify-center px-3.5 py-2 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
+<i data-lucide="plus" class="w-3.5 h-3.5 mr-1.5"></i>
+TAMBAH USER
+</button>
+</div>
+</div>
+
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse table-fixed">
+<colgroup>
+<col class="w-[24%]">
+<col class="w-[18%]">
+<col class="w-[22%]">
+<col class="w-[24%]">
+<col class="w-[12%]">
+</colgroup>
+<thead>
+<tr class="border-b border-zinc-100 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+<th class="py-3 px-3 truncate">DIVISI</th>
+<th class="py-3 px-3 truncate">KODE</th>
+<th class="py-3 px-3 truncate">PENGGUNA</th>
+<th class="py-3 px-3 truncate">NAMA USER</th>
+<th class="py-3 px-3 text-right truncate">AKSI</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-zinc-100 text-sm">
+<template x-for="user in paginatedUsersList" :key="user.firebaseKey">
+<tr class="hover:bg-zinc-50/60 transition">
+<td class="py-3.5 px-3 font-medium text-zinc-900 text-xs truncate" x-text="(user.divisi || '-').toUpperCase()"></td>
+<td class="py-3.5 px-3 font-mono text-xs text-zinc-600 truncate" x-text="(user.kode || '-').toUpperCase()"></td>
+<td class="py-3.5 px-3 text-xs text-zinc-800 truncate" x-text="(user.pengguna || '-').toUpperCase()"></td>
+<td class="py-3.5 px-3 font-medium text-zinc-900 text-sm truncate" x-text="(user.namaUser || '-').toUpperCase()"></td>
+<td class="py-3.5 px-3 text-right space-x-2 truncate">
+<button @click="viewUser(user)" class="text-zinc-400 hover:text-blue-600 transition cursor-pointer" title="LIHAT"><i data-lucide="eye" class="w-4 h-4 inline"></i></button>
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="editUser(user.firebaseKey, user)" class="text-zinc-400 hover:text-amber-600 transition cursor-pointer" title="EDIT"><i data-lucide="pencil" class="w-4 h-4 inline"></i></button>
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="deleteUser(user.firebaseKey)" class="text-zinc-400 hover:text-rose-600 transition cursor-pointer" title="HAPUS"><i data-lucide="trash-2" class="w-4 h-4 inline"></i></button>
+</td>
+</tr>
+</template>
+<template x-if="totalUsersCount === 0">
+<tr>
+<td colspan="5" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA USER DI FIREBASE. KLIK "TAMBAH USER" DI ATAS.</td>
+</tr>
+</template>
+</tbody>
+</table>
+</div>
+
+<div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 mt-4 border-t border-zinc-100 text-xs text-zinc-500" x-show="totalUsersCount > 0" x-init="$watch('paginatedUsersList', () => setTimeout(() => lucide.createIcons(), 50))">
+<div>
+MENAMPILKAN <span class="font-bold text-zinc-900" x-text="showingRangeStart"></span> - <span class="font-bold text-zinc-900" x-text="showingRangeEnd"></span> DARI <span class="font-bold text-zinc-900" x-text="totalUsersCount"></span> DATA
+</div>
+<div class="flex items-center space-x-2">
+<button @click="if(userCurrentPage > 1) userCurrentPage--" :disabled="userCurrentPage === 1" class="w-8 h-8 rounded-lg border border-zinc-200 hover:bg-zinc-100 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center font-bold">
+<i data-lucide="chevron-left" class="w-4 h-4"></i>
+</button>
+<span class="px-2 font-bold text-zinc-900" x-text="userCurrentPage + ' / ' + (totalPages || 1)"></span>
+<button @click="if(userCurrentPage < totalPages) userCurrentPage++" :disabled="userCurrentPage >= totalPages" class="w-8 h-8 rounded-lg border border-zinc-200 hover:bg-zinc-100 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center font-bold">
+<i data-lucide="chevron-right" class="w-4 h-4"></i>
+</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SUB-MENU TAB 2: INVENTARIS -->
+<div x-show="activeTab === 'inventaris'" x-transition.opacity class="space-y-6" x-cloak>
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-base font-bold text-zinc-900">TABEL DATA INVENTARIS</h3>
+<div class="flex items-center space-x-3">
+<input type="text" placeholder="CARI DATA BARANG..." class="bg-zinc-100 border-none rounded-xl px-3 py-1.5 text-xs text-zinc-900 outline-none uppercase">
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="newInventoryModal = true" class="inline-flex items-center justify-center px-3.5 py-1.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
+<i data-lucide="plus" class="w-3.5 h-3.5 mr-1.5"></i>
+TAMBAH BARANG
+</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-zinc-100 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+<th class="py-3 px-3">NAMA BARANG</th>
+<th class="py-3 px-3">KATEGORI</th>
+<th class="py-3 px-3">JUMLAH STOK</th>
+<th class="py-3 px-3 text-right">AKSI</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-zinc-100 text-sm">
+<template x-for="(item, key) in inventaris" :key="key">
+<tr class="hover:bg-zinc-50/60 transition">
+<td class="py-3.5 px-3 font-medium text-zinc-900" x-text="(item.name || '').toUpperCase()"></td>
+<td class="py-3.5 px-3 text-zinc-600 text-xs" x-text="(item.category || '').toUpperCase()"></td>
+<td class="py-3.5 px-3 text-zinc-900 font-semibold text-xs" x-text="(item.stock || 0) + ' UNIT'"></td>
+<td x-show="currentUserRole !== 'MANAJEMEN'" class="py-3.5 px-3 text-right space-x-2">
+<button @click="deleteInventory(key)" class="text-xs text-rose-600 hover:text-rose-800 font-medium cursor-pointer">HAPUS</button>
+</td>
+</tr>
+</template>
+<template x-if="Object.keys(inventaris).length === 0">
+<tr>
+<td colspan="4" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA INVENTARIS DI FIREBASE. KLIK "TAMBAH BARANG" DI ATAS.</td>
+</tr>
+</template>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- SUB-MENU TAB 3: PENANGANAN -->
+<div x-show="activeTab === 'penanganans'" x-transition.opacity class="space-y-6" x-cloak>
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+<h3 class="text-base font-bold text-zinc-900">TABEL KODE PENANGANAN</h3>
+<div class="flex flex-wrap items-center gap-2">
+<input type="text" x-model="penangananSearchQuery" @input="penangananCurrentPage = 1" placeholder="CARI PENANGANAN..." class="bg-zinc-100 border-none rounded-xl px-3 py-2 text-xs text-zinc-900 outline-none uppercase">
+
+<div class="relative" x-data="{ viewDropdown: false }">
+<button @click="viewDropdown = !viewDropdown" class="flex items-center space-x-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">
+<span>VIEW: <span x-text="penangananRowsPerPage"></span></span>
+<i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-500"></i>
+</button>
+<div x-show="viewDropdown" @click.away="viewDropdown = false" class="absolute right-0 mt-1 w-28 bg-white border border-zinc-200 rounded-xl shadow-lg py-1 z-50 text-xs font-medium" x-cloak>
+<template x-for="num in [5, 10, 25, 50, 100]" :key="num">
+<div @click="penangananRowsPerPage = num; penangananCurrentPage = 1; viewDropdown = false" class="px-3 py-1.5 hover:bg-zinc-100 cursor-pointer flex items-center justify-between">
+<span x-text="num + ' DATA'"></span>
+<i data-lucide="check" class="w-3.5 h-3.5 text-zinc-500" x-show="penangananRowsPerPage === num"></i>
+</div>
+</template>
+</div>
+</div>
+
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddPenangananModal()" class="inline-flex items-center justify-center px-3.5 py-2 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
+<i data-lucide="plus" class="w-3.5 h-3.5 mr-1.5"></i>
+TAMBAH PENANGANAN
+</button>
+</div>
+</div>
+
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse table-fixed">
+<colgroup>
+<col class="w-[30%]">
+<col class="w-[55%]">
+<col class="w-[15%]">
+</colgroup>
+<thead>
+<tr class="border-b border-zinc-100 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+<th class="py-3 px-3 truncate">KODE JENIS PENANGANAN</th>
+<th class="py-3 px-3 truncate">KETERANGAN</th>
+<th class="py-3 px-3 text-right truncate">AKSI</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-zinc-100 text-sm">
+<template x-for="item in paginatedPenangananList" :key="item.firebaseKey">
+<tr class="hover:bg-zinc-50/60 transition">
+<td class="py-3.5 px-3 font-mono text-xs text-zinc-900 truncate" x-text="(item.kodeJenis || '-').toUpperCase()"></td>
+<td class="py-3.5 px-3 text-xs text-zinc-600 truncate" x-text="(item.keterangan || '-').toUpperCase()"></td>
+<td class="py-3.5 px-3 text-right space-x-2 truncate">
+<button @click="viewPenanganan(item)" class="text-zinc-400 hover:text-blue-600 transition cursor-pointer" title="LIHAT"><i data-lucide="eye" class="w-4 h-4 inline"></i></button>
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="editPenanganan(item.firebaseKey, item)" class="text-zinc-400 hover:text-amber-600 transition cursor-pointer" title="EDIT"><i data-lucide="pencil" class="w-4 h-4 inline"></i></button>
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="deletePenanganan(item.firebaseKey)" class="text-zinc-400 hover:text-rose-600 transition cursor-pointer" title="HAPUS"><i data-lucide="trash-2" class="w-4 h-4 inline"></i></button>
+</td>
+</tr>
+</template>
+<template x-if="totalPenangananCount === 0">
+<tr>
+<td colspan="3" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA PENANGANAN DI FIREBASE. KLIK "TAMBAH PENANGANAN" DI ATAS.</td>
+</tr>
+</template>
+</tbody>
+</table>
+</div>
+
+<div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 mt-4 border-t border-zinc-100 text-xs text-zinc-500" x-show="totalPenangananCount > 0" x-init="$watch('paginatedPenangananList', () => setTimeout(() => lucide.createIcons(), 50))">
+<div>
+MENAMPILKAN <span class="font-bold text-zinc-900" x-text="showingPenangananStart"></span> - <span class="font-bold text-zinc-900" x-text="showingPenangananEnd"></span> DARI <span class="font-bold text-zinc-900" x-text="totalPenangananCount"></span> DATA
+</div>
+<div class="flex items-center space-x-2">
+<button @click="if(penangananCurrentPage > 1) penangananCurrentPage--" :disabled="penangananCurrentPage === 1" class="w-8 h-8 rounded-lg border border-zinc-200 hover:bg-zinc-100 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center font-bold">
+<i data-lucide="chevron-left" class="w-4 h-4"></i>
+</button>
+<span class="px-2 font-bold text-zinc-900" x-text="penangananCurrentPage + ' / ' + (totalPenangananPages || 1)"></span>
+<button @click="if(penangananCurrentPage < totalPenangananPages) penangananCurrentPage++" :disabled="penangananCurrentPage >= totalPenangananPages" class="w-8 h-8 rounded-lg border border-zinc-200 hover:bg-zinc-100 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center font-bold">
+<i data-lucide="chevron-right" class="w-4 h-4"></i>
+</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- TAB 4: LAPORAN -->
+<div x-show="activeTab === 'laporan'" x-transition.opacity class="space-y-6" x-cloak>
+
+<!-- Sub-view 1: Rekapitulasi -->
+<div x-show="laporanSubTab === 'rekapitulasi'" class="space-y-6">
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+<div>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-800 border border-zinc-200 mb-2">
+<i data-lucide="file-text" class="w-3 h-3 mr-1.5"></i>
+FIREBASE RTDB
+</span>
+<h1 class="text-2xl font-bold tracking-tight text-zinc-900">PUSAT LAPORAN & EXPORT</h1>
+<p class="text-sm text-zinc-500 mt-0.5">ANALISIS DAN LAPORAN REKAPITULASI DATA DARI FIREBASE REALTIME DATABASE.</p>
+</div>
+<button @click="exportTable('csv')" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-900 hover:bg-black text-white text-sm font-medium rounded-xl shadow-xs transition cursor-pointer">
+<i data-lucide="download" class="w-4 h-4 mr-2"></i>
+EXPORT LAPORAN RTDB
+</button>
+</div>
+
+<!-- Charts Section -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs flex flex-col">
+<div class="flex items-center justify-between mb-6">
+<div>
+<h3 class="text-base font-bold text-zinc-900">GRAFIK REKAPITULASI DATA</h3>
+<p class="text-xs text-zinc-500">STATISTIK DATA USER, INVENTARIS & PENANGANAN</p>
+</div>
+</div>
+<div class="flex-1 relative min-h-[280px]">
+<canvas id="reportChart"></canvas>
+</div>
+</div>
+
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs flex flex-col justify-between">
+<div>
+<h3 class="text-base font-bold text-zinc-900 mb-1">INFORMASI LAPORAN</h3>
+<p class="text-xs text-zinc-500 mb-4">DETAIL KONEKSI DATABASE</p>
+<div class="space-y-3 text-xs text-zinc-600 font-mono">
+<p>PROJECT: LAPORAN-76C29</p>
+<p>STATUS: SINKRONISASI AKTIF</p>
+</div>
+</div>
+
+<div class="mt-6 pt-4 border-t border-zinc-100">
+<button @click="initFirebaseData()" class="w-full py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-xs font-semibold rounded-xl transition">
+REFRESH DATA LAPORAN
+</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Sub-view 2: Laporan Penanganan (Multi-level Header Table) -->
+<div x-show="laporanSubTab === 'penanganan'" class="space-y-6" x-cloak>
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+<div>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-800 border border-zinc-200 mb-2">
+<i data-lucide="file-text" class="w-3 h-3 mr-1.5"></i>
+FIREBASE RTDB
+</span>
+<h1 class="text-2xl font-bold tracking-tight text-zinc-900">LAPORAN DATA PENANGANAN</h1>
+<p class="text-sm text-zinc-500 mt-0.5">REKAPITULASI MASALAH DAN SOLUSI PENANGANAN.</p>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<!-- Date Range Filter Controls -->
+<div class="flex items-center space-x-2 bg-zinc-100 px-3 py-1.5 rounded-xl text-xs">
+<span class="font-semibold text-zinc-500">DARI:</span>
+<input type="date" x-model="filterDateStart" class="bg-transparent outline-none font-mono text-xs font-bold text-zinc-800">
+<span class="font-semibold text-zinc-500">S/D:</span>
+<input type="date" x-model="filterDateEnd" class="bg-transparent outline-none font-mono text-xs font-bold text-zinc-800">
+<button @click="() => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1;
+    const monthStr = String(month).padStart(2, '0');
+    const lastDay = new Date(year, month, 0).getDate();
+    this.filterDateStart = `${year}-${monthStr}-01`;
+    this.filterDateEnd = `${year}-${monthStr}-${lastDay}`;
+}" class="text-zinc-400 hover:text-zinc-800 font-bold ml-1 text-xs px-1.5 py-0.5 bg-zinc-200 rounded" title="RESET BULAN INI">RESET</button>
+</div>
+
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddLaporanPenangananModal()" class="inline-flex items-center justify-center px-3.5 py-2.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
+<i data-lucide="plus" class="w-3.5 h-3.5 mr-1.5"></i>
+TAMBAH LAPORAN
+</button>
+
+<!-- Export Dropdown (.xls, .csv, .pdf) -->
+<div class="relative" x-data="{ exportDropdown: false }">
+<button @click="exportDropdown = !exportDropdown" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-xs font-medium rounded-xl transition cursor-pointer">
+<i data-lucide="download" class="w-4 h-4 mr-2"></i>
+EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
+</button>
+<div x-show="exportDropdown" @click.away="exportDropdown = false" class="absolute right-0 mt-1 w-36 bg-white border border-zinc-200 rounded-xl shadow-xl py-1 z-50 text-xs font-medium" x-cloak>
+<div @click="exportTable('xls'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
+<span>EXPORT .XLS</span>
+</div>
+<div @click="exportTable('csv'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-600"></i>
+<span>EXPORT .CSV</span>
+</div>
+<div @click="exportTable('pdf'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-code" class="w-3.5 h-3.5 text-rose-600"></i>
+<span>EXPORT .PDF</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Filter Operator Khusus Role Manajemen & Admin -->
+<div x-show="currentUserRole === 'MANAJEMEN' || currentUserRole === 'ADMIN'" class="bg-white p-4 rounded-2xl border border-zinc-200/80 shadow-xs flex items-center justify-center space-x-3 text-xs">
+<span class="font-semibold text-zinc-500 uppercase">FILTER AKUN OPERATOR:</span>
+<select x-model="filterOperator" class="bg-zinc-100 border border-zinc-200 rounded-xl px-4 py-2 font-bold text-zinc-800 outline-none uppercase">
+<option value="ALL">SEMUA OPERATOR</option>
+<template x-for="op in getRegisteredOperators()" :key="op">
+<option :value="op" x-text="op"></option>
+</template>
+</select>
+</div>
+
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-base font-bold text-zinc-900">TABEL LAPORAN MASALAH & SOLUSI</h3>
+<span class="text-xs bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-lg font-semibold" x-text="'MENAMPILKAN ' + sortedLaporanPenanganans.length + ' DARI ' + roleFilteredTotalCount + ' DATA'"></span>
+</div>
+<div class="overflow-x-auto">
+<table id="laporanTable" class="w-full text-left border-collapse border border-zinc-200 text-xs">
+<thead>
+<tr class="bg-zinc-100 text-zinc-800 font-extrabold text-[13px] text-center border-b border-zinc-200">
+<th colspan="5" class="py-3 px-2 border-r border-zinc-200 uppercase text-center tracking-wide font-extrabold">MASALAH</th>
+<th colspan="2" class="py-3 px-2 border-r border-zinc-200 uppercase text-center tracking-wide font-extrabold">SOLUSI</th>
+<th rowspan="2" class="py-3 px-2 uppercase align-middle text-center tracking-wide font-extrabold text-[13px]">STATUS</th>
+<th x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" rowspan="2" class="py-3 px-2 uppercase align-middle text-center tracking-wide font-extrabold text-[13px]">AKUN</th>
+<th x-show="currentUserRole !== 'MANAJEMEN'" rowspan="2" class="py-3 px-2 uppercase align-middle text-right no-export tracking-wide font-extrabold text-[13px]">AKSI</th>
+</tr>
+<tr class="bg-zinc-50 text-zinc-800 font-bold text-[12px] border-b border-zinc-200 text-center">
+<th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">TGL</th>
+<th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">DIVISI</th>
+<th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">KODE USER</th>
+<th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">JENIS</th>
+<th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">KETERANGAN</th>
+<th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">TGL</th>
+<th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">KETERANGAN</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-zinc-200 text-xs align-middle" x-init="$watch('sortedLaporanPenanganans', () => setTimeout(() => lucide.createIcons(), 50))">
+<template x-for="item in sortedLaporanPenanganans" :key="item.firebaseKey">
+<tr class="hover:bg-zinc-50/60 transition">
+<td class="py-3 px-2 border-r border-zinc-200 font-medium text-center align-middle text-[11px]" x-text="formatDateDisplay(item.tglMasalah)"></td>
+<td class="py-3 px-2 border-r border-zinc-200 font-medium text-center align-middle text-[11px]" x-text="formatDivisiDisplay(item.divisi)"></td>
+<td class="py-3 px-2 border-r border-zinc-200 font-mono font-medium text-center align-middle text-[11px]" x-text="(item.kode || '-').toUpperCase()"></td>
+<td class="py-3 px-2 border-r border-zinc-200 font-medium text-center align-middle text-[11px]" x-text="(item.jenis || '-').toUpperCase()"></td>
+<td class="py-3 px-2 border-r border-zinc-200 font-normal text-center align-middle text-[11px] max-w-xs truncate" x-text="(item.keteranganMasalah || '-').toUpperCase()"></td>
+<td class="py-3 px-2 border-r border-zinc-200 font-medium text-center align-middle text-[11px]" x-text="formatDateDisplay(item.tglSolusi)"></td>
+<td class="py-3 px-2 border-r border-zinc-200 font-normal text-center align-middle text-[11px] max-w-xs truncate" x-text="(item.keteranganSolusi || '-').toUpperCase()"></td>
+<td class="py-3 px-2 text-center align-middle font-semibold text-[11px]" :class="item.status === 'OK' ? 'text-emerald-600' : 'text-amber-600'" x-text="(item.status || 'PENDING').toUpperCase()"></td>
+<td x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-2 text-center align-middle font-semibold text-[11px] text-zinc-600" x-text="(item.createdBy || '-').toUpperCase()"></td>
+<td x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-2 text-right space-x-1.5 whitespace-nowrap align-middle no-export">
+<button @click="editLaporanPenanganan(item.firebaseKey, item)" class="text-zinc-400 hover:text-amber-600 transition cursor-pointer" title="EDIT"><i data-lucide="pencil" class="w-4 h-4 inline"></i></button>
+<button @click="deleteLaporanPenanganan(item.firebaseKey)" class="text-zinc-400 hover:text-rose-600 transition cursor-pointer" title="HAPUS"><i data-lucide="trash-2" class="w-4 h-4 inline"></i></button>
+</td>
+</tr>
+</template>
+<template x-if="sortedLaporanPenanganans.length === 0">
+<tr>
+<td :colspan="currentUserRole === 'MANAJEMEN' ? 9 : (currentUserRole === 'ADMIN' ? 10 : 9)" class="py-12 text-center text-xs text-zinc-400">TIDAK ADA DATA LAPORAN PENANGANAN PADA RENTANG TANGGAL TERSEBUT.</td>
+</tr>
+</template>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+</div>
+
+</main>
+</div>
+</div>
+
+<!-- MODALS -->
+
+<!-- MODAL: Tambah / Edit System User (Admin Only) -->
+<div x-show="systemUserModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
+<div @click="systemUserModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-md p-6 z-10">
+<h3 class="text-lg font-bold text-zinc-900 mb-4" x-text="isSystemUserEditMode ? 'EDIT AKUN PENGGUNA' : 'TAMBAH AKUN PENGGUNA'"></h3>
+<div class="space-y-4 text-xs">
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">USERNAME</label>
+<input type="text" x-model="sysUserUsername" @input="sysUserUsername = sysUserUsername.toUpperCase()" placeholder="Cth. OPERATOR1" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase" required>
+</div>
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">PASSWORD</label>
+<input type="text" x-model="sysUserPassword" @input="sysUserPassword = sysUserPassword.toUpperCase()" placeholder="Cth. PASS123" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase" required>
+</div>
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">ROLE</label>
+<select x-model="sysUserRole" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none font-bold">
+<option value="OPERATOR">OPERATOR</option>
+<option value="MANAJEMEN">MANAJEMEN</option>
+<option value="ADMIN">ADMIN</option>
+</select>
+</div>
+<div class="flex justify-end space-x-3 pt-2">
+<button @click="systemUserModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl font-medium transition cursor-pointer">BATAL</button>
+<button @click="saveSystemUser()" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl font-medium transition cursor-pointer" x-text="isSystemUserEditMode ? 'PERBARUI AKUN' : 'SIMPAN AKUN'"></button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODAL: Tambah / Edit Data User -->
+<div x-show="newUserModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
+<div @click="newUserModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-md p-6 z-10">
+<h3 class="text-lg font-bold text-zinc-900 mb-4" x-text="isEditMode ? 'EDIT DATA USER' : 'TAMBAH DATA USER'"></h3>
+<div class="space-y-4">
+
+<div class="relative" x-data="{ openDivisiDropdown: false }">
+<label class="block text-xs font-semibold text-zinc-600 mb-1">DIVISI</label>
+<div class="relative flex items-center">
+<input type="text" x-model="newUserDivisi" @input="newUserDivisi = newUserDivisi.toUpperCase(); openDivisiDropdown = true;" @focus="openDivisiDropdown = true" placeholder="KETIK ATAU PILIH DIVISI..." class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 pr-10 text-sm outline-none focus:border-zinc-500 text-zinc-900 uppercase">
+<button type="button" @click="openDivisiDropdown = !openDivisiDropdown" class="absolute right-3 text-zinc-400 hover:text-zinc-700">
+<i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200" :class="openDivisiDropdown ? 'rotate-180' : ''"></i>
+</button>
+</div>
+
+<div x-show="openDivisiDropdown && getUniqueDivisions().length > 0" @click.away="openDivisiDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-48 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="div in getUniqueDivisions()" :key="div">
+<div @click="newUserDivisi = div; openDivisiDropdown = false" class="px-4 py-2.5 text-xs text-zinc-800 hover:bg-zinc-100 cursor-pointer uppercase font-medium flex items-center justify-between">
+<span x-text="div"></span>
+<i data-lucide="check" class="w-3.5 h-3.5 text-zinc-400" x-show="newUserDivisi === div"></i>
+</div>
+</template>
+</div>
+</div>
+
+<div>
+<label class="block text-xs font-semibold text-zinc-600 mb-1">KODE</label>
+<input type="text" x-model="newUserKode" @input="newUserKode = newUserKode.toUpperCase()" placeholder="Cth. USR-001" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-zinc-500 text-zinc-900 uppercase">
+</div>
+<div>
+<label class="block text-xs font-semibold text-zinc-600 mb-1">PENGGUNA</label>
+<input type="text" x-model="newUserPengguna" @input="newUserPengguna = newUserPengguna.toUpperCase()" placeholder="Cth. INTERNAL / EKSTERNAL" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-zinc-500 text-zinc-900 uppercase">
+</div>
+<div>
+<label class="block text-xs font-semibold text-zinc-600 mb-1">NAMA USER</label>
+<input type="text" x-model="newUserNama" @input="newUserNama = newUserNama.toUpperCase()" placeholder="Cth. BUDI SANTOSO" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-zinc-500 text-zinc-900 uppercase">
+</div>
+<div class="flex justify-end space-x-3 pt-2">
+<button @click="newUserModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-sm font-medium transition cursor-pointer">BATAL</button>
+<button @click="saveUser()" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl text-sm font-medium transition cursor-pointer" x-text="isEditMode ? 'PERBARUI DATA' : 'SIMPAN DATA'"></button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODAL: View Detail User -->
+<div x-show="viewUserModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
+<div @click="viewUserModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-md p-6 z-10 space-y-4">
+<h3 class="text-lg font-bold text-zinc-900 mb-2">DETAIL DATA USER</h3>
+<div class="space-y-3 bg-zinc-50 p-4 rounded-xl border border-zinc-200 text-xs">
+<div>
+<span class="text-zinc-400 font-semibold uppercase block">DIVISI</span>
+<span class="text-sm font-bold text-zinc-900" x-text="selectedUser.divisi || '-'"></span>
+</div>
+<div>
+<span class="text-zinc-400 font-semibold uppercase block">KODE</span>
+<span class="text-sm font-bold text-zinc-900 font-mono" x-text="selectedUser.kode || '-'"></span>
+</div>
+<div>
+<span class="text-zinc-400 font-semibold uppercase block">PENGGUNA</span>
+<span class="text-sm font-bold text-zinc-900" x-text="selectedUser.pengguna || '-'"></span>
+</div>
+<div>
+<span class="text-zinc-400 font-semibold uppercase block">NAMA USER</span>
+<span class="text-sm font-bold text-zinc-900" x-text="selectedUser.namaUser || '-'"></span>
+</div>
+</div>
+<div class="flex justify-end pt-2">
+<button @click="viewUserModal = false" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl text-xs font-medium transition cursor-pointer">TUTUP</button>
+</div>
+</div>
+</div>
+
+<!-- MODAL: Tambah Data Inventaris -->
+<div x-show="newInventoryModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
+<div @click="newInventoryModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-md p-6 z-10">
+<h3 class="text-lg font-bold text-zinc-900 mb-4">TAMBAH DATA BARANG INVENTARIS</h3>
+<div class="space-y-4">
+<div>
+<label class="block text-xs font-semibold text-zinc-600 mb-1">NAMA BARANG</label>
+<input type="text" x-model="newInvName" @input="newInvName = newInvName.toUpperCase()" placeholder="Cth. MONITOR LG 24 INCH" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-zinc-500 text-zinc-900 uppercase">
+</div>
+<div>
+<label class="block text-xs font-semibold text-zinc-600 mb-1">KATEGORI</label>
+<input type="text" x-model="newInvCategory" @input="newInvCategory = newInvCategory.toUpperCase()" placeholder="Cth. HARDWARE / LOGISTIK" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-zinc-500 text-zinc-900 uppercase">
+</div>
+<div>
+<label class="block text-xs font-semibold text-zinc-600 mb-1">JUMLAH STOK</label>
+<input type="number" x-model.number="newInvStock" placeholder="10" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-zinc-500 text-zinc-900">
+</div>
+<div class="flex justify-end space-x-3 pt-2">
+<button @click="newInventoryModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-sm font-medium transition cursor-pointer">BATAL</button>
+<button @click="addInventory()" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl text-sm font-medium transition cursor-pointer">SIMPAN DATA</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODAL: Tambah / Edit Data Penanganan -->
+<div x-show="newPenangananModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
+<div @click="newPenangananModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-md p-6 z-10">
+<h3 class="text-lg font-bold text-zinc-900 mb-4" x-text="isPenangananEditMode ? 'EDIT DATA PENANGANAN' : 'TAMBAH DATA PENANGANAN'"></h3>
+<div class="space-y-4">
+<div>
+<label class="block text-xs font-semibold text-zinc-600 mb-1">KODE JENIS PENANGANAN</label>
+<input type="text" x-model="penangananKode" @input="penangananKode = penangananKode.toUpperCase()" placeholder="Cth. PNG-001" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-zinc-500 text-zinc-900 uppercase">
+</div>
+<div>
+<label class="block text-xs font-semibold text-zinc-600 mb-1">KETERANGAN</label>
+<textarea x-model="penangananKeterangan" @input="penangananKeterangan = penangananKeterangan.toUpperCase()" rows="3" placeholder="Cth. PERBAIKAN HARDWARE BERKALA" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-zinc-500 text-zinc-900 uppercase"></textarea>
+</div>
+<div class="flex justify-end space-x-3 pt-2">
+<button @click="newPenangananModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-sm font-medium transition cursor-pointer">BATAL</button>
+<button @click="savePenanganan()" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl text-sm font-medium transition cursor-pointer" x-text="isPenangananEditMode ? 'PERBARUI DATA' : 'SIMPAN DATA'"></button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODAL: View Detail Penanganan -->
+<div x-show="viewPenangananModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
+<div @click="viewPenangananModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-md p-6 z-10 space-y-4">
+<h3 class="text-lg font-bold text-zinc-900 mb-2">DETAIL DATA PENANGANAN</h3>
+<div class="space-y-3 bg-zinc-50 p-4 rounded-xl border border-zinc-200 text-xs">
+<div>
+<span class="text-zinc-400 font-semibold uppercase block">KODE JENIS PENANGANAN</span>
+<span class="text-sm font-bold text-zinc-900 font-mono" x-text="selectedPenanganan.kodeJenis || '-'"></span>
+</div>
+<div>
+<span class="text-zinc-400 font-semibold uppercase block">KETERANGAN</span>
+<span class="text-sm font-bold text-zinc-900" x-text="selectedPenanganan.keterangan || '-'"></span>
+</div>
+</div>
+<div class="flex justify-end pt-2">
+<button @click="viewPenangananModal = false" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl text-xs font-medium transition cursor-pointer">TUTUP</button>
+</div>
+</div>
+</div>
+
+<!-- MODAL: Tambah / Edit Laporan Penanganan (Masalah & Solusi) -->
+<div x-show="newLaporanPenangananModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
+<div @click="newLaporanPenangananModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-lg p-6 z-10 max-h-[90vh] overflow-y-auto">
+<h3 class="text-lg font-bold text-zinc-900 mb-4" x-text="isLaporanPenangananEditMode ? 'EDIT LAPORAN PENANGANAN' : 'TAMBAH LAPORAN PENANGANAN'"></h3>
+<div class="space-y-4 text-xs">
+
+<div class="p-3 bg-zinc-50 rounded-xl border border-zinc-200 space-y-3">
+<p class="font-bold text-zinc-900 uppercase">INFORMASI MASALAH</p>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">TGL MASALAH</label>
+<input type="date" x-model="lapTglMasalah" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 outline-none uppercase font-mono">
+</div>
+
+<!-- DIVISI DROPDOWN DARI FIREBASE USERS -->
+<div class="relative" x-data="{ openDivDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">DIVISI</label>
+<div class="relative flex items-center">
+<input type="text" x-model="lapDivisi" @input="lapDivisi = lapDivisi.toUpperCase(); lapKode = ''; openDivDropdown = true;" @focus="openDivDropdown = true" placeholder="PILIH/KETIK DIVISI" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 pr-8 outline-none uppercase">
+<button type="button" @click="openDivDropdown = !openDivDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+<div x-show="openDivDropdown && getReportDivisions().length > 0" @click.away="openDivDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="d in getReportDivisions()" :key="d">
+<div @click="lapDivisi = d; lapKode = ''; openDivDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer font-medium uppercase" x-text="d"></div>
+</template>
+</div>
+</div>
+</div>
+
+<div class="grid grid-cols-2 gap-3">
+<!-- KODE USER DROPDOWN DARI FIREBASE USERS DENGAN NAMA PENGGUNA -->
+<div class="relative" x-data="{ openKodeDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">KODE USER</label>
+<div class="relative flex items-center">
+<input type="text" x-model="lapKode" @input="lapKode = lapKode.toUpperCase(); openKodeDropdown = true;" @focus="openKodeDropdown = true" placeholder="PILIH KODE USER" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 pr-8 outline-none uppercase font-mono">
+<button type="button" @click="openKodeDropdown = !openKodeDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+<div x-show="openKodeDropdown && getReportCodesWithUser().length > 0" @click.away="openKodeDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-48 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="item in getReportCodesWithUser()" :key="item.kode">
+<div @click="lapKode = item.kode; openKodeDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase flex items-center justify-between">
+<span class="font-mono font-bold" x-text="item.kode"></span>
+<span class="text-[10px] text-zinc-500 font-medium" x-text="item.pengguna"></span>
+</div>
+</template>
+</div>
+</div>
+
+<!-- JENIS DROPDOWN DARI KODE JENIS PENANGANAN -->
+<div class="relative" x-data="{ openJenisDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">JENIS</label>
+<div class="relative flex items-center">
+<input type="text" x-model="lapJenis" @input="lapJenis = lapJenis.toUpperCase(); openJenisDropdown = true;" @focus="openJenisDropdown = true" placeholder="PILIH JENIS" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 pr-8 outline-none uppercase font-mono">
+<button type="button" @click="openJenisDropdown = !openJenisDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+<div x-show="openJenisDropdown && getReportJenisList().length > 0" @click.away="openJenisDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="j in getReportJenisList()" :key="j">
+<div @click="lapJenis = j; openJenisDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer font-mono uppercase" x-text="j"></div>
+</template>
+</div>
+</div>
+</div>
+
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">KETERANGAN MASALAH</label>
+<textarea x-model="lapKetMasalah" rows="2" placeholder="Cth. PC BEBERAPA KALI MATI SENDIRI" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 outline-none uppercase"></textarea>
+</div>
+</div>
+
+<div class="p-3 bg-zinc-50 rounded-xl border border-zinc-200 space-y-3">
+<p class="font-bold text-zinc-900 uppercase">INFORMASI SOLUSI</p>
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">TGL SOLUSI</label>
+<input type="date" x-model="lapTglSolusi" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 outline-none uppercase font-mono">
+</div>
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">KETERANGAN SOLUSI</label>
+<textarea x-model="lapKetSolusi" rows="2" placeholder="Cth. DILAKUKAN PERGANTIAN SEMENTARA..." class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 outline-none uppercase"></textarea>
+</div>
+</div>
+
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">STATUS</label>
+<select x-model="lapStatus" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2.5 outline-none font-bold">
+<option value="PENDING">PENDING</option>
+<option value="OK">OK</option>
+</select>
+</div>
+
+<div class="flex justify-end space-x-3 pt-2">
+<button @click="newLaporanPenangananModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-xs font-medium transition cursor-pointer">BATAL</button>
+<button @click="saveLaporanPenanganan()" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl text-xs font-medium transition cursor-pointer" x-text="isLaporanPenangananEditMode ? 'PERBARUI DATA' : 'SIMPAN DATA'"></button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+<!-- App Logic & Alpine Component (Including Part 3 Methods & Properties) -->
+<script>
+const firebaseConfig = {
+apiKey: "AIzaSyDlNgPWyfu8sFvCuHC7kK2xYQ2Le5cvfLo",
+authDomain: "laporan-76c29.firebaseapp.com",
+databaseURL: "https://laporan-76c29-default-rtdb.asia-southeast1.firebasedatabase.app",
+projectId: "laporan-76c29",
+storageBucket: "laporan-76c29.firebasestorage.app",
+messagingSenderId: "795253607484",
+appId: "1:795253607484:web:87a29f96b89c811b84c739"
+};
+
+if (!firebase.apps.length) {
+firebase.initializeApp(firebaseConfig);
+}
+
+function dashApp() {
+return {
+sidebarOpen: true,
+mobileMenu: false,
+isLoggedIn: localStorage.getItem('monodash_logged') === 'true',
+currentUser: localStorage.getItem('monodash_user') || 'ADMIN',
+currentUserRole: localStorage.getItem('monodash_role') || 'ADMIN',
+loginUsername: '',
+loginPassword: '',
+loginError: '',
+
+activeTab: 'dashboard',
+dataSubTab: 'user',
+dataMenuOpen: false,
+laporanMenuOpen: false,
+laporanSubTab: 'rekapitulasi',
+
+newUserModal: false,
+viewUserModal: false,
+newInventoryModal: false,
+newPenangananModal: false,
+viewPenangananModal: false,
+newLaporanPenangananModal: false,
+systemUserModal: false,
+
+users: {},
+inventaris: {},
+penanganans: {},
+laporanPenanganans: {},
+systemUsers: {
+'admin_default': { username: 'ADMIN', password: 'ADMIN123', role: 'ADMIN' },
+'operator_default': { username: 'OPERATOR', password: 'OP123', role: 'OPERATOR' }
+},
+loading: true,
+errorMsg: '',
+
+// Pagination & Search for User Table
+userRowsPerPage: 5,
+userCurrentPage: 1,
+userSearchQuery: '',
+
+// Pagination & Search for Penanganan Table
+penangananRowsPerPage: 5,
+penangananCurrentPage: 1,
+penangananSearchQuery: '',
+
+// Date Range Filter for Laporan Penanganan (Default: Bulan ini dari tgl 1 s/d akhir bulan)
+filterDateStart: (() => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    return `${year}-${month}-01`;
+})(),
+filterDateEnd: (() => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1;
+    const lastDay = new Date(year, month, 0).getDate();
+    const monthStr = String(month).padStart(2, '0');
+    return `${year}-${monthStr}-${lastDay}`;
+})(),
+filterOperator: 'ALL',
+
+// Form bindings for User
+isEditMode: false,
+editUserKey: null,
+newUserDivisi: '',
+newUserKode: '',
+newUserPengguna: '',
+newUserNama: '',
+selectedUser: {},
+
+// Form bindings for Inventaris
+newInvName: '',
+newInvCategory: 'HARDWARE / LOGISTIK',
+newInvStock: 10,
+
+// Form bindings for Penanganan (Data)
+isPenangananEditMode: false,
+editPenangananKey: null,
+penangananKode: '',
+penangananKeterangan: '',
+selectedPenanganan: '',
+
+// Form bindings for Laporan Penanganan (Masalah & Solusi)
+isLaporanPenangananEditMode: false,
+editLaporanPenangananKey: null,
+lapTglMasalah: '',
+lapDivisi: '',
+lapKode: '',
+lapJenis: '',
+lapKetMasalah: '',
+lapTglSolusi: '',
+lapKetSolusi: '',
+lapStatus: 'PENDING',
+
+// Form bindings for System Users
+isSystemUserEditMode: false,
+editSystemUserKey: null,
+sysUserUsername: '',
+sysUserPassword: '',
+sysUserRole: 'OPERATOR',
+
+init() {
+    lucide.createIcons();
+    this.initFirebaseData();
+    this.$watch('filterDateStart', () => setTimeout(() => lucide.createIcons(), 50));
+    this.$watch('filterDateEnd', () => setTimeout(() => lucide.createIcons(), 50));
+    this.$watch('activeTab', () => {
+        setTimeout(() => {
+            lucide.createIcons();
+            if(this.activeTab === 'dashboard') {
+                this.renderDashboardChart();
+            }
+        }, 50);
+    });
+},
+
+handleLogin() {
+    const u = (this.loginUsername || '').trim().toUpperCase();
+    const p = (this.loginPassword || '').trim().toUpperCase();
+
+    let matchedRole = null;
+    Object.values(this.systemUsers).forEach(usr => {
+        if ((usr.username || '').toUpperCase() === u && (usr.password || '').toUpperCase() === p) {
+            matchedRole = usr.role || 'OPERATOR';
+        }
+    });
+
+    if (matchedRole || (u === 'ADMIN' && p === 'ADMIN123')) {
+        const role = matchedRole || (u === 'ADMIN' ? 'ADMIN' : 'OPERATOR');
+        this.isLoggedIn = true;
+        this.currentUser = u;
+        this.currentUserRole = role;
+        localStorage.setItem('monodash_logged', 'true');
+        localStorage.setItem('monodash_user', u);
+        localStorage.setItem('monodash_role', role);
+        this.loginError = '';
+        setTimeout(() => lucide.createIcons(), 100);
+    } else {
+        this.loginError = 'USERNAME ATAU PASSWORD SALAH!';
+    }
+},
+
+handleLogout() {
+    this.isLoggedIn = false;
+    localStorage.removeItem('monodash_logged');
+    localStorage.removeItem('monodash_user');
+    localStorage.removeItem('monodash_role');
+    this.loginUsername = '';
+    this.loginPassword = '';
+},
+
+formatDateDisplay(dateStr) {
+    if (!dateStr) return '-';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+        const year = parts[0];
+        const monthNames = ["JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGT", "SEP", "OKT", "NOV", "DES"];
+        const month = monthNames[parseInt(parts[1], 10) - 1] || parts[1];
+        const day = parseInt(parts[2], 10);
+        return `${day} ${month} ${year}`;
+    }
+    return dateStr.toUpperCase();
+},
+
+formatDivisiDisplay(div) {
+    if (!div) return '-';
+    const d = div.trim().toUpperCase();
+    if (d === 'INTERNASIONAL') return 'INTER';
+    if (d === 'DOMESTIK') return 'DOM';
+    return d;
+},
+
+exportTable(type) {
+    const data = this.sortedLaporanPenanganans;
+    if (data.length === 0) {
+        alert('TIDAK ADA DATA UNTUK DIEXPORT!');
+        return;
+    }
+
+    if (type === 'xls') {
+        let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"/><style>table { border-collapse: collapse; font-family: sans-serif; font-size: 11px; } th, td { border: 1px solid #000000; padding: 6px; text-align: center; vertical-align: middle; } th { background-color: #f0f0f0; font-weight: bold; font-size: 13px; }</style></head><body>';
+        html += '<table border="1">';
+        html += '<thead>';
+        html += '<tr>';
+        html += '<th colspan="5" style="font-weight:bold; font-size:13px;">MASALAH</th>';
+        html += '<th colspan="2" style="font-weight:bold; font-size:13px;">SOLUSI</th>';
+        html += '<th rowspan="2" style="font-weight:bold; font-size:13px;">STATUS</th>';
+        html += '</tr>';
+        html += '<tr>';
+        html += '<th style="font-weight:bold; font-size:12px;">TGL</th>';
+        html += '<th style="font-weight:bold; font-size:12px;">DIVISI</th>';
+        html += '<th style="font-weight:bold; font-size:12px;">KODE USER</th>';
+        html += '<th style="font-weight:bold; font-size:12px;">JENIS</th>';
+        html += '<th style="font-weight:bold; font-size:12px;">KETERANGAN</th>';
+        html += '<th style="font-weight:bold; font-size:12px;">TGL</th>';
+        html += '<th style="font-weight:bold; font-size:12px;">KETERANGAN</th>';
+        html += '</tr>';
+        html += '</thead>';
+        html += '<tbody>';
+
+        data.forEach(item => {
+            html += '<tr>';
+            html += `<td style="font-size:11px;">${this.formatDateDisplay(item.tglMasalah)}</td>`;
+            html += `<td style="font-size:11px;">${this.formatDivisiDisplay(item.divisi)}</td>`;
+            html += `<td style="font-size:11px;">${(item.kode || '-').toUpperCase()}</td>`;
+            html += `<td style="font-size:11px;">${(item.jenis || '-').toUpperCase()}</td>`;
+            html += `<td style="font-size:11px;">${(item.keteranganMasalah || '-').toUpperCase()}</td>`;
+            html += `<td style="font-size:11px;">${this.formatDateDisplay(item.tglSolusi)}</td>`;
+            html += `<td style="font-size:11px;">${(item.keteranganSolusi || '-').toUpperCase()}</td>`;
+            html += `<td style="text-align:center; font-weight:bold; font-size:11px;">${(item.status || 'PENDING').toUpperCase()}</td>`;
+            html += '</tr>';
+        });
+
+        html += '</tbody></table></body></html>';
+
+        const uri = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(html);
+        const downloadLink = document.createElement("a");
+        downloadLink.href = uri;
+        downloadLink.download = `laporan_penanganan_${Date.now()}.xls`;
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+    } else if (type === 'csv') {
+        let csv = [];
+        csv.push('"MASALAH","","","","","SOLUSI","","STATUS"');
+        csv.push('"TGL","DIVISI","KODE USER","JENIS","KETERANGAN","TGL","KETERANGAN",""');
+        data.forEach(item => {
+            const row = [
+                '"' + this.formatDateDisplay(item.tglMasalah) + '"',
+                '"' + this.formatDivisiDisplay(item.divisi) + '"',
+                '"' + (item.kode || '-').toUpperCase() + '"',
+                '"' + (item.jenis || '-').toUpperCase() + '"',
+                '"' + (item.keteranganMasalah || '-').toUpperCase() + '"',
+                '"' + this.formatDateDisplay(item.tglSolusi) + '"',
+                '"' + (item.keteranganSolusi || '-').toUpperCase() + '"',
+                '"' + (item.status || 'PENDING').toUpperCase() + '"'
+            ];
+            csv.push(row.join(','));
+        });
+        const csvString = csv.join('\n');
+        const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const downloadLink = document.createElement("a");
+        downloadLink.href = url;
+        downloadLink.download = `laporan_penanganan_${Date.now()}.csv`;
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+    } else if (type === 'pdf') {
+        const win = window.open('', '', 'height=700,width=900');
+        win.document.write('<html><head><title>LAPORAN DATA PENANGANAN</title>');
+        win.document.write('<style>body{font-family:sans-serif;font-size:11px;text-transform:uppercase;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #999;padding:6px;text-align:center;vertical-align:middle;} th{background:#eee;font-weight:bold;font-size:13px;} td{font-size:11px;}</style>');
+        win.document.write('</head><body>');
+        win.document.write('<h2>LAPORAN DATA PENANGANAN (MASALAH & SOLUSI)</h2>');
+
+        let html = '<table border="1"><thead>';
+        html += '<tr><th colspan="5" style="font-weight:bold; font-size:13px;">MASALAH</th><th colspan="2" style="font-weight:bold; font-size:13px;">SOLUSI</th><th rowspan="2" style="font-weight:bold; font-size:13px;">STATUS</th></tr>';
+        html += '<tr><th style="font-weight:bold; font-size:12px;">TGL</th><th style="font-weight:bold; font-size:12px;">DIVISI</th><th style="font-weight:bold; font-size:12px;">KODE USER</th><th style="font-weight:bold; font-size:12px;">JENIS</th><th style="font-weight:bold; font-size:12px;">KETERANGAN</th><th style="font-weight:bold; font-size:12px;">TGL</th><th style="font-weight:bold; font-size:12px;">KETERANGAN</th></tr>';
+        html += '</thead><tbody>';
+        data.forEach(item => {
+            html += '<tr>';
+            html += `<td>${this.formatDateDisplay(item.tglMasalah)}</td>`;
+            html += `<td>${this.formatDivisiDisplay(item.divisi)}</td>`;
+            html += `<td>${(item.kode || '-').toUpperCase()}</td>`;
+            html += `<td>${(item.jenis || '-').toUpperCase()}</td>`;
+            html += `<td>${(item.keteranganMasalah || '-').toUpperCase()}</td>`;
+            html += `<td>${this.formatDateDisplay(item.tglSolusi)}</td>`;
+            html += `<td>${(item.keteranganSolusi || '-').toUpperCase()}</td>`;
+            html += `<td style="text-align:center; font-weight:bold;">${(item.status || 'PENDING').toUpperCase()}</td>`;
+            html += '</tr>';
+        });
+        html += '</tbody></table>';
+
+        win.document.write(html);
+        win.document.write('</body></html>');
+        win.document.close();
+        win.document.focus();
+        setTimeout(() => {
+            win.print();
+            win.close();
+        }, 500);
+    }
+},
+
+get roleFilteredEntries() {
+    const entries = Object.entries(this.laporanPenanganans);
+    const role = (this.currentUserRole || '').toUpperCase();
+    const user = (this.currentUser || '').toUpperCase();
+
+    return entries.filter(([key, item]) => {
+        if (role === 'OPERATOR') {
+            if (item.createdBy && item.createdBy.toUpperCase() !== user) {
+                return false;
+            }
+        } else if (role === 'MANAJEMEN' || role === 'ADMIN') {
+            if (this.filterOperator && this.filterOperator !== 'ALL') {
+                if (!item.createdBy || item.createdBy.toUpperCase() !== this.filterOperator.toUpperCase()) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    });
+},
+
+get roleFilteredTotalCount() {
+    return this.roleFilteredEntries.length;
+},
+
+get sortedLaporanPenanganans() {
+    const entries = this.roleFilteredEntries;
+    const start = this.filterDateStart ? this.filterDateStart : null;
+    const end = this.filterDateEnd ? this.filterDateEnd : null;
+
+    return entries.filter(([key, item]) => {
+        if (!item.tglMasalah) return true;
+        const itemDate = item.tglMasalah;
+        if (start && itemDate < start) return false;
+        if (end && itemDate > end) return false;
+        return true;
+    }).sort((a, b) => {
+        const dateA = a[1].tglMasalah || '';
+        const dateB = b[1].tglMasalah || '';
+        return dateA.localeCompare(dateB);
+    }).map(([firebaseKey, val]) => {
+        return { firebaseKey, ...val };
+    });
+},
+
+getReportDivisions() {
+    const divs = new Set();
+    Object.values(this.users).forEach(u => {
+        if (u.divisi && u.divisi !== '-') divs.add(u.divisi.toUpperCase());
+    });
+    const q = (this.lapDivisi || '').toUpperCase();
+    return Array.from(divs).filter(d => d.includes(q));
+},
+
+getRegisteredOperators() {
+    const ops = new Set();
+    Object.values(this.systemUsers).forEach(u => {
+        if (u.username && (u.role || 'OPERATOR').toUpperCase() === 'OPERATOR') {
+            ops.add(u.username.toUpperCase());
+        }
+    });
+    Object.values(this.laporanPenanganans).forEach(l => {
+        if (l.createdBy) {
+            // Check if user is registered as operator or fallback
+            let foundAsOp = false;
+            for(let k in this.systemUsers) {
+                const su = this.systemUsers[k];
+                if((su.username || '').toUpperCase() === (l.createdBy || '').toUpperCase() && (su.role || 'OPERATOR').toUpperCase() === 'OPERATOR') {
+                    foundAsOp = true;
+                    break;
+                }
+            }
+            if(foundAsOp || !Object.values(this.systemUsers).some(su => (su.username || '').toUpperCase() === (l.createdBy || '').toUpperCase())) {
+                ops.add(l.createdBy.toUpperCase());
+            }
+        }
+    });
+    return Array.from(ops);
+},
+
+getReportCodesWithUser() {
+    const results = [];
+    const selectedDivisi = (this.lapDivisi || '').trim().toUpperCase();
+    const q = (this.lapKode || '').trim().toUpperCase();
+
+    Object.values(this.users).forEach(u => {
+        if (u.kode && u.kode !== '-') {
+            const uDiv = (u.divisi || '').trim().toUpperCase();
+            const uKode = u.kode.toUpperCase();
+            const uPengguna = (u.pengguna || '-').toUpperCase();
+
+            if (!selectedDivisi || uDiv === selectedDivisi) {
+                if (!q || uKode.includes(q)) {
+                    results.push({
+                        kode: uKode,
+                        pengguna: uPengguna
+                    });
+                }
+            }
+        }
+    });
+    const unique = [];
+    const seen = new Set();
+    results.forEach(item => {
+        if (!seen.has(item.kode)) {
+            seen.add(item.kode);
+            unique.push(item);
+        }
+    });
+    return unique;
+},
+
+getReportJenisList() {
+    const jenis = new Set();
+    Object.values(this.penanganans).forEach(p => {
+        if (p.kodeJenis) jenis.add(p.kodeJenis.toUpperCase());
+    });
+    const q = (this.lapJenis || '').toUpperCase();
+    return Array.from(jenis).filter(j => j.includes(q));
+},
+
+// Computed for Users
+get filteredUsersEntries() {
+    const entries = Object.entries(this.users);
+    const query = (this.userSearchQuery || '').trim().toUpperCase();
+    if (!query) return entries;
+
+    return entries.filter(([key, u]) => {
+        return (u.divisi || '').toUpperCase().includes(query) ||
+        (u.kode || '').toUpperCase().includes(query) ||
+        (u.pengguna || '').toUpperCase().includes(query) ||
+        (u.namaUser || '').toUpperCase().includes(query);
+    });
+},
+
+get totalUsersCount() {
+    return this.filteredUsersEntries.length;
+},
+
+get totalPages() {
+    return Math.ceil(this.totalUsersCount / this.userRowsPerPage) || 1;
+},
+
+get paginatedUsersList() {
+    const start = (this.userCurrentPage - 1) * this.userRowsPerPage;
+    const end = start + this.userRowsPerPage;
+    return this.filteredUsersEntries.slice(start, end).map(([firebaseKey, val]) => {
+        return { firebaseKey, ...val };
+    });
+},
+
+get showingRangeStart() {
+    if (this.totalUsersCount === 0) return 0;
+    return (this.userCurrentPage - 1) * this.userRowsPerPage + 1;
+},
+
+get showingRangeEnd() {
+    const end = this.userCurrentPage * this.userRowsPerPage;
+    return end > this.totalUsersCount ? this.totalUsersCount : end;
+},
+
+// Computed for Penanganan
+get filteredPenangananEntries() {
+    const entries = Object.entries(this.penanganans);
+    const query = (this.penangananSearchQuery || '').trim().toUpperCase();
+    if (!query) return entries;
+
+    return entries.filter(([key, p]) => {
+        return (p.kodeJenis || '').toUpperCase().includes(query) ||
+        (p.keterangan || '').toUpperCase().includes(query);
+    });
+},
+
+get totalPenangananCount() {
+    return this.filteredPenangananEntries.length;
+},
+
+get totalPenangananPages() {
+    return Math.ceil(this.totalPenangananCount / this.penangananRowsPerPage) || 1;
+},
+
+get paginatedPenangananList() {
+    const start = (this.penangananCurrentPage - 1) * this.penangananRowsPerPage;
+    const end = start + this.penangananRowsPerPage;
+    return this.filteredPenangananEntries.slice(start, end).map(([firebaseKey, val]) => {
+        return { firebaseKey, ...val };
+    });
+},
+
+get showingPenangananStart() {
+    if (this.totalPenangananCount === 0) return 0;
+    return (this.penangananCurrentPage - 1) * this.penangananRowsPerPage + 1;
+},
+
+get showingPenangananEnd() {
+    const end = this.penangananCurrentPage * this.penangananRowsPerPage;
+    return end > this.totalPenangananCount ? this.totalPenangananCount : end;
+},
+
+getUniqueDivisions() {
+    const divs = new Set();
+    Object.values(this.users).forEach(u => {
+        if (u.divisi && u.divisi !== '-') {
+            divs.add(u.divisi.toUpperCase());
+        }
+    });
+    const query = (this.newUserDivisi || '').toUpperCase();
+    return Array.from(divs).filter(d => d.includes(query));
+},
+
+initFirebaseData() {
+    const db = firebase.database();
+
+    db.ref('users').on('value', (snapshot) => {
+        this.users = snapshot.val() || {};
+        this.loading = false;
+        setTimeout(() => lucide.createIcons(), 50);
+    }, (err) => {
+        this.errorMsg = "GAGAL MEMUAT DATA USER: " + err.message;
+    });
+
+    db.ref('inventaris').on('value', (snapshot) => {
+        this.inventaris = snapshot.val() || {};
+        this.loading = false;
+        setTimeout(() => lucide.createIcons(), 50);
+    }, (err) => {
+        this.errorMsg = "GAGAL MEMUAT DATA INVENTARIS: " + err.message;
+    });
+
+    db.ref('penanganans').on('value', (snapshot) => {
+        this.penanganans = snapshot.val() || {};
+        this.loading = false;
+        setTimeout(() => lucide.createIcons(), 50);
+    }, (err) => {
+        this.errorMsg = "GAGAL MEMUAT DATA PENANGANAN: " + err.message;
+    });
+
+    db.ref('laporanPenanganans').on('value', (snapshot) => {
+        this.laporanPenanganans = snapshot.val() || {};
+        this.loading = false;
+        setTimeout(() => lucide.createIcons(), 50);
+    }, (err) => {
+        this.errorMsg = "GAGAL MEMUAT LAPORAN PENANGANAN: " + err.message;
+    });
+
+    db.ref('systemUsers').once('value', (snapshot) => {
+        if (!snapshot.val()) {
+            db.ref('systemUsers').set({
+                'admin_default': { username: 'ADMIN', password: 'ADMIN123', role: 'ADMIN' },
+                'operator_default': { username: 'OPERATOR', password: 'OP123', role: 'OPERATOR' }
+            });
+        }
+    });
+
+    db.ref('systemUsers').on('value', (snapshot) => {
+        const val = snapshot.val();
+        if (val) {
+            this.systemUsers = val;
+        }
+    });
+
+    this.initCharts();
+},
+
+// System Users Actions (Admin Only)
+openAddSystemUserModal() {
+    this.isSystemUserEditMode = false;
+    this.editSystemUserKey = null;
+    this.sysUserUsername = '';
+    this.sysUserPassword = '';
+    this.sysUserRole = 'OPERATOR';
+    this.systemUserModal = true;
+},
+
+editSystemUser(key, usr) {
+    this.isSystemUserEditMode = true;
+    this.editSystemUserKey = key;
+    this.sysUserUsername = usr.username || '';
+    this.sysUserPassword = usr.password || '';
+    this.sysUserRole = usr.role || 'OPERATOR';
+    this.systemUserModal = true;
+},
+
+saveSystemUser() {
+    if (!this.sysUserUsername || !this.sysUserPassword) {
+        alert('USERNAME DAN PASSWORD WAJIB DIISI!');
+        return;
+    }
+
+    const payload = {
+        username: (this.sysUserUsername || '').trim().toUpperCase(),
+        password: (this.sysUserPassword || '').trim().toUpperCase(),
+        role: (this.sysUserRole || 'OPERATOR').toUpperCase(),
+        updatedAt: Date.now()
+    };
+
+    const dbRef = firebase.database().ref('systemUsers');
+    let promise;
+    if (this.isSystemUserEditMode && this.editSystemUserKey) {
+        promise = dbRef.child(this.editSystemUserKey).update(payload);
+    } else {
+        payload.createdAt = Date.now();
+        promise = dbRef.push(payload);
+    }
+
+    promise.then(() => {
+        this.sysUserUsername = '';
+        this.sysUserPassword = '';
+        this.sysUserRole = 'OPERATOR';
+        this.isSystemUserEditMode = false;
+        this.editSystemUserKey = null;
+        this.systemUserModal = false;
+    }).catch(err => alert('ERROR: ' + err.message));
+},
+
+deleteSystemUser(key) {
+    if (confirm('HAPUS AKUN PENGGUNA SISTEM INI?')) {
+        firebase.database().ref('systemUsers/' + key).remove().then(() => {
+            delete this.systemUsers[key];
+        });
+    }
+},
+
+// User Actions
+openAddUserModal() {
+    this.isEditMode = false;
+    this.editUserKey = null;
+    this.newUserDivisi = '';
+    this.newUserKode = '';
+    this.newUserPengguna = '';
+    this.newUserNama = '';
+    this.newUserModal = true;
+},
+
+viewUser(user) {
+    this.selectedUser = user;
+    this.viewUserModal = true;
+},
+
+editUser(key, user) {
+    this.isEditMode = true;
+    this.editUserKey = key;
+    this.newUserDivisi = user.divisi || '';
+    this.newUserKode = user.kode || '';
+    this.newUserPengguna = user.pengguna || '';
+    this.newUserNama = user.namaUser || '';
+    this.newUserModal = true;
+},
+
+saveUser() {
+    if (!this.newUserNama) {
+        alert('NAMA USER WAJIB DIISI!');
+        return;
+    }
+
+    const payload = {
+        divisi: (this.newUserDivisi || '-').toUpperCase(),
+        kode: (this.newUserKode || '-').toUpperCase(),
+        pengguna: (this.newUserPengguna || '-').toUpperCase(),
+        namaUser: (this.newUserNama || '').toUpperCase(),
+        updatedAt: Date.now()
+    };
+
+    const dbRef = firebase.database().ref('users');
+
+    let promise;
+    if (this.isEditMode && this.editUserKey) {
+        promise = dbRef.child(this.editUserKey).update(payload);
+    } else {
+        payload.createdAt = Date.now();
+        promise = dbRef.push(payload);
+    }
+
+    promise.then(() => {
+        this.newUserDivisi = '';
+        this.newUserKode = '';
+        this.newUserPengguna = '';
+        this.newUserNama = '';
+        this.isEditMode = false;
+        this.editUserKey = null;
+        this.newUserModal = false;
+    }).catch(err => alert('ERROR: ' + err.message));
+},
+
+deleteUser(key) {
+    if (confirm('HAPUS DATA USER INI DARI FIREBASE?')) {
+        firebase.database().ref('users/' + key).remove();
+    }
+},
+
+// Inventory Actions
+addInventory() {
+    if (!this.newInvName) {
+        alert('NAMA BARANG WAJIB DIISI!');
+        return;
+    }
+    firebase.database().ref('inventaris').push({
+        name: (this.newInvName || '').toUpperCase(),
+        category: (this.newInvCategory || '').toUpperCase(),
+        stock: Number(this.newInvStock) || 0,
+        createdAt: Date.now()
+    }).then(() => {
+        this.newInvName = '';
+        this.newInvStock = 10;
+        this.newInventoryModal = false;
+    }).catch(err => alert('ERROR: ' + err.message));
+},
+
+deleteInventory(key) {
+    if (confirm('HAPUS DATA INVENTARIS INI DARI FIREBASE?')) {
+        firebase.database().ref('inventaris/' + key).remove();
+    }
+},
+
+// Penanganan Actions
+openAddPenangananModal() {
+    this.isPenangananEditMode = false;
+    this.editPenangananKey = null;
+    this.penangananKode = '';
+    this.penangananKeterangan = '';
+    this.newPenangananModal = true;
+},
+
+viewPenanganan(item) {
+    this.selectedPenanganan = item;
+    this.viewPenangananModal = true;
+},
+
+editPenanganan(key, item) {
+    this.isPenangananEditMode = true;
+    this.editPenangananKey = key;
+    this.penangananKode = item.kodeJenis || '';
+    this.penangananKeterangan = item.keterangan || '';
+    this.newPenangananModal = true;
+},
+
+savePenanganan() {
+    if (!this.penangananKode) {
+        alert('KODE JENIS PENANGANAN WAJIB DIISI!');
+        return;
+    }
+
+    const payload = {
+        kodeJenis: (this.penangananKode || '').toUpperCase(),
+        keterangan: (this.penangananKeterangan || '').toUpperCase(),
+        updatedAt: Date.now()
+    };
+
+    const dbRef = firebase.database().ref('penanganans');
+
+    let promise;
+    if (this.isPenangananEditMode && this.editPenangananKey) {
+        promise = dbRef.child(this.editPenangananKey).update(payload);
+    } else {
+        payload.createdAt = Date.now();
+        promise = dbRef.push(payload);
+    }
+
+    promise.then(() => {
+        this.penangananKode = '';
+        this.penangananKeterangan = '';
+        this.isPenangananEditMode = false;
+        this.editPenangananKey = null;
+        this.newPenangananModal = false;
+    }).catch(err => alert('ERROR: ' + err.message));
+},
+
+deletePenanganan(key) {
+    if (confirm('HAPUS DATA PENANGANAN INI DARI FIREBASE?')) {
+        firebase.database().ref('penanganans/' + key).remove();
+    }
+},
+
+// Laporan Penanganan (Masalah & Solusi) Actions
+openAddLaporanPenangananModal() {
+    this.isLaporanPenangananEditMode = false;
+    this.editLaporanPenangananKey = null;
+    const today = new Date().toISOString().split('T')[0];
+    this.lapTglMasalah = today;
+    this.lapDivisi = '';
+    this.lapKode = '';
+    this.lapJenis = '';
+    this.lapKetMasalah = '';
+    this.lapTglSolusi = today;
+    this.lapKetSolusi = '';
+    this.lapStatus = 'PENDING';
+    this.newLaporanPenangananModal = true;
+},
+
+editLaporanPenanganan(key, item) {
+    this.isLaporanPenangananEditMode = true;
+    this.editLaporanPenangananKey = key;
+    this.lapTglMasalah = item.tglMasalah || '';
+    this.lapDivisi = item.divisi || '';
+    this.lapKode = item.kode || '';
+    this.lapJenis = item.jenis || '';
+    this.lapKetMasalah = item.keteranganMasalah || '';
+    this.lapTglSolusi = item.tglSolusi || '';
+    this.lapKetSolusi = item.keteranganSolusi || '';
+    this.lapStatus = item.status || 'PENDING';
+    this.newLaporanPenangananModal = true;
+},
+
+saveLaporanPenanganan() {
+    const payload = {
+        tglMasalah: this.lapTglMasalah || '',
+        divisi: (this.lapDivisi || '-').toUpperCase(),
+        kode: (this.lapKode || '-').toUpperCase(),
+        jenis: (this.lapJenis || '-').toUpperCase(),
+        keteranganMasalah: (this.lapKetMasalah || '-').toUpperCase(),
+        tglSolusi: this.lapTglSolusi || '',
+        keteranganSolusi: (this.lapKetSolusi || '-').toUpperCase(),
+        status: (this.lapStatus || 'PENDING').toUpperCase(),
+        createdBy: this.currentUser || 'ADMIN',
+        updatedAt: Date.now()
+    };
+
+    const dbRef = firebase.database().ref('laporanPenanganans');
+
+    let promise;
+    if (this.isLaporanPenangananEditMode && this.editLaporanPenangananKey) {
+        promise = dbRef.child(this.editLaporanPenangananKey).update(payload);
+    } else {
+        payload.createdAt = Date.now();
+        promise = dbRef.push(payload);
+    }
+
+    promise.then(() => {
+        this.isLaporanPenangananEditMode = false;
+        this.editLaporanPenangananKey = null;
+        this.newLaporanPenangananModal = false;
+    }).catch(err => alert('ERROR: ' + err.message));
+},
+
+deleteLaporanPenanganan(key) {
+    if (confirm('HAPUS LAPORAN PENANGANAN INI DARI FIREBASE?')) {
+        firebase.database().ref('laporanPenanganans/' + key).remove();
+    }
+},
+
+renderDashboardChart() {
+    const ctx = document.getElementById('dashboardChart');
+    if(!ctx) return;
+    if(window.dashboardChartInstance) {
+        window.dashboardChartInstance.destroy();
+    }
+    
+    const uCount = Object.keys(this.users).length;
+    const iCount = Object.keys(this.inventaris).length;
+    const pCount = Object.keys(this.laporanPenanganans).length;
+
+    window.dashboardChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['USER', 'INVENTARIS', 'LAPORAN PENANGANAN'],
+            datasets: [{
+                data: [uCount, iCount, pCount],
+                backgroundColor: ['#18181b', '#52525b', '#a1a1aa'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: { family: 'Inter', size: 11, weight: 'bold' },
+                        boxWidth: 12
+                    }
+                }
+            }
+        }
+    });
+},
+
+initCharts() {
+    setTimeout(() => {
+        const reportCtx = document.getElementById('reportChart');
+        if (reportCtx) {
+            new Chart(reportCtx.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGT', 'SEP', 'OKT', 'NOV', 'DES'],
+                    datasets: [{
+                        label: 'FIREBASE RTDB SYNC',
+                        data: [120, 190, 240, 290, 310, 380, 420, 410, 460, 490, 530, 580],
+                        borderColor: '#18181b',
+                        backgroundColor: 'rgba(24, 24, 27, 0.04)',
+                        borderWidth: 2.5,
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#18181b'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 }, color: '#71717a' } },
+                        y: { grid: { color: 'rgba(113, 113, 122, 0.08)' }, ticks: { font: { family: 'Inter', size: 11 }, color: '#71717a' } }
+                    }
+                }
+            });
+        }
+    }, 300);
+}
+}
+}
+</script>
+</body>
+</html>
