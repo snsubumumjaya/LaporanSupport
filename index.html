@@ -147,14 +147,30 @@ MASUK SISTEM
 
 <!-- Sub Menu: REKAPITULASI & PENANGANAN -->
 <div x-show="sidebarOpen && laporanMenuOpen" x-transition class="pl-8 pr-2 py-1 space-y-1">
+<template x-if="hasLaporanAccess('rekapitulasi')">
 <a @click="activeTab = 'laporan'; laporanSubTab = 'rekapitulasi'" :class="(activeTab === 'laporan' && laporanSubTab === 'rekapitulasi') ? 'text-zinc-900 font-semibold bg-zinc-50' : 'text-zinc-500 hover:text-zinc-900'" class="flex items-center space-x-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer">
 <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
 <span>REKAPITULASI</span>
 </a>
+</template>
+<template x-if="hasLaporanAccess('penanganan')">
 <a @click="activeTab = 'laporan'; laporanSubTab = 'penanganan'" :class="(activeTab === 'laporan' && laporanSubTab === 'penanganan') ? 'text-zinc-900 font-semibold bg-zinc-50' : 'text-zinc-500 hover:text-zinc-900'" class="flex items-center space-x-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer">
 <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
 <span>PENANGANAN</span>
 </a>
+</template>
+<template x-if="hasLaporanAccess('maintance')">
+<a @click="activeTab = 'laporan'; laporanSubTab = 'maintance'" :class="(activeTab === 'laporan' && laporanSubTab === 'maintance') ? 'text-zinc-900 font-semibold bg-zinc-50' : 'text-zinc-500 hover:text-zinc-900'" class="flex items-center space-x-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer">
+<span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+<span>MAINTANCE</span>
+</a>
+</template>
+<template x-if="hasLaporanAccess('air')">
+<a @click="activeTab = 'laporan'; laporanSubTab = 'air'" :class="(activeTab === 'laporan' && laporanSubTab === 'air') ? 'text-zinc-900 font-semibold bg-zinc-50' : 'text-zinc-500 hover:text-zinc-900'" class="flex items-center space-x-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer">
+<span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+<span>AIR</span>
+</a>
+</template>
 </div>
 </div>
 </div>
@@ -226,8 +242,18 @@ MASUK SISTEM
 <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400"></i>
 </div>
 <div x-show="laporanMenuOpen" x-transition class="pl-8 pt-1 space-y-1">
+<template x-if="hasLaporanAccess('rekapitulasi')">
 <a @click="activeTab = 'laporan'; laporanSubTab = 'rekapitulasi'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">REKAPITULASI</a>
+</template>
+<template x-if="hasLaporanAccess('penanganan')">
 <a @click="activeTab = 'laporan'; laporanSubTab = 'penanganan'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">PENANGANAN</a>
+</template>
+<template x-if="hasLaporanAccess('maintance')">
+<a @click="activeTab = 'laporan'; laporanSubTab = 'maintance'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">MAINTANCE</a>
+</template>
+<template x-if="hasLaporanAccess('air')">
+<a @click="activeTab = 'laporan'; laporanSubTab = 'air'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">AIR</a>
+</template>
 </div>
 </div>
 </div>
@@ -670,6 +696,91 @@ REFRESH DATA LAPORAN
 </div>
 </div>
 
+<!-- Sub-view 3: Maintance -->
+<div x-show="laporanSubTab === 'maintance'" class="space-y-6" x-cloak>
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+<h3 class="text-xl font-bold tracking-tight text-zinc-900 mb-2">LAPORAN MAINTANCE</h3>
+<p class="text-sm text-zinc-500">HALAMAN KHUSUS UNTUK DATA DAN LAPORAN MAINTANCE.</p>
+</div>
+<div class="bg-white p-8 rounded-2xl border border-zinc-200/80 shadow-xs text-center">
+<p class="text-sm font-semibold text-zinc-600">MODUL MAINTANCE SEDANG DALAM PENGEMBANGAN</p>
+</div>
+</div>
+
+<!-- Sub-view: AIR (Update Meteran Air Bulanan) -->
+<div x-show="laporanSubTab === 'air'" class="space-y-6" x-cloak>
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-800 border border-zinc-200 mb-2">
+<i data-lucide="droplets" class="w-3 h-3 mr-1.5 text-blue-600"></i>
+PENGGUNAAN AIR
+</span>
+<h1 class="text-2xl font-bold tracking-tight text-zinc-900">UPDATE METERAN AIR BULANAN</h1>
+<p class="text-sm text-zinc-500 mt-0.5">PENCATATAN DAN MONITORING PEMAKAIAN AIR SETIAP BULAN.</p>
+</div>
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddAirModal()" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
+<i data-lucide="plus" class="w-4 h-4 mr-1.5"></i>
+TAMBAH DATA AIR
+</button>
+</div>
+
+<!-- Filter Operator Khusus Role Manajemen & Admin pada Menu Air -->
+<div x-show="currentUserRole === 'MANAJEMEN' || currentUserRole === 'ADMIN'" class="bg-white p-4 rounded-2xl border border-zinc-200/80 shadow-xs flex items-center justify-center space-x-3 text-xs">
+<span class="font-semibold text-zinc-500 uppercase">FILTER AKUN OPERATOR:</span>
+<select x-model="filterOperator" class="bg-zinc-100 border border-zinc-200 rounded-xl px-4 py-2 font-bold text-zinc-800 outline-none uppercase">
+<option value="ALL">SEMUA OPERATOR</option>
+<template x-for="op in getRegisteredOperators()" :key="op">
+<option :value="op" x-text="op"></option>
+</template>
+</select>
+</div>
+
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-base font-bold text-zinc-900">TABEL PENGGUNAAN AIR</h3>
+<span class="text-xs bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-lg font-semibold" x-text="'MENAMPILKAN ' + sortedAirData.length + ' DATA'"></span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse border border-zinc-200 text-xs">
+<thead>
+<tr class="bg-zinc-100 text-zinc-800 font-extrabold text-[13px] text-center border-b border-zinc-200">
+<th class="py-3 px-3 border-r border-zinc-200">BULAN / TAHUN</th>
+<th class="py-3 px-3 border-r border-zinc-200">LOKASI</th>
+<th class="py-3 px-3 border-r border-zinc-200">METER AWAL (M3)</th>
+<th class="py-3 px-3 border-r border-zinc-200">METER AKHIR (M3)</th>
+<th class="py-3 px-3 border-r border-zinc-200">PEMAKAIAN (M3)</th>
+<th class="py-3 px-3 border-r border-zinc-200">KETERANGAN</th>
+<th x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-3 border-r border-zinc-200">AKUN</th>
+<th x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-3 text-right">AKSI</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-zinc-200 text-xs text-center align-middle" x-init="$watch('sortedAirData', () => setTimeout(() => lucide.createIcons(), 50))">
+<template x-for="item in sortedAirData" :key="item.firebaseKey">
+<tr class="hover:bg-zinc-50/60 transition">
+<td class="py-3 px-3 border-r border-zinc-200 font-bold font-mono" x-text="formatBulanDisplay(item.bulan)"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-semibold" x-text="(item.lokasi || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono" x-text="item.meterAwal || 0"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono" x-text="item.meterAkhir || 0"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-blue-600" x-text="(Number(item.meterAkhir || 0) - Number(item.meterAwal || 0))"></td>
+<td class="py-3 px-2 border-r border-zinc-200" x-text="(item.keterangan || '-').toUpperCase()"></td>
+<td x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-2 border-r border-zinc-200 font-semibold text-zinc-600" x-text="(item.createdBy || '-').toUpperCase()"></td>
+<td x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
+<button @click="editAir(item.firebaseKey, item)" class="text-zinc-400 hover:text-amber-600 transition cursor-pointer" title="EDIT"><i data-lucide="pencil" class="w-4 h-4 inline"></i></button>
+<button @click="deleteAir(item.firebaseKey)" class="text-zinc-400 hover:text-rose-600 transition cursor-pointer" title="HAPUS"><i data-lucide="trash-2" class="w-4 h-4 inline"></i></button>
+</td>
+</tr>
+</template>
+<template x-if="sortedAirData.length === 0">
+<tr>
+<td :colspan="currentUserRole === 'MANAJEMEN' ? 7 : 8" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA PENGGUNAAN AIR.</td>
+</tr>
+</template>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
 <!-- Sub-view 2: Laporan Penanganan (Multi-level Header Table) -->
 <div x-show="laporanSubTab === 'penanganan'" class="space-y-6" x-cloak>
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
@@ -814,6 +925,27 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <option value="MANAJEMEN">MANAJEMEN</option>
 <option value="ADMIN">ADMIN</option>
 </select>
+</div>
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">HAK AKSES MENU LAPORAN</label>
+<div class="space-y-2 bg-zinc-50 p-3 rounded-xl border border-zinc-200">
+<label class="flex items-center space-x-2 cursor-pointer">
+<input type="checkbox" value="rekapitulasi" x-model="sysUserLaporanAccess" class="rounded border-zinc-300 text-zinc-900 focus:ring-0">
+<span class="font-medium text-zinc-700">REKAPITULASI</span>
+</label>
+<label class="flex items-center space-x-2 cursor-pointer">
+<input type="checkbox" value="penanganan" x-model="sysUserLaporanAccess" class="rounded border-zinc-300 text-zinc-900 focus:ring-0">
+<span class="font-medium text-zinc-700">PENANGANAN</span>
+</label>
+<label class="flex items-center space-x-2 cursor-pointer">
+<input type="checkbox" value="maintance" x-model="sysUserLaporanAccess" class="rounded border-zinc-300 text-zinc-900 focus:ring-0">
+<span class="font-medium text-zinc-700">MAINTANCE</span>
+</label>
+<label class="flex items-center space-x-2 cursor-pointer">
+<input type="checkbox" value="air" x-model="sysUserLaporanAccess" class="rounded border-zinc-300 text-zinc-900 focus:ring-0">
+<span class="font-medium text-zinc-700">AIR</span>
+</label>
+</div>
 </div>
 <div class="flex justify-end space-x-3 pt-2">
 <button @click="systemUserModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl font-medium transition cursor-pointer">BATAL</button>
@@ -1070,6 +1202,75 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </div>
 </div>
 
+<!-- MODAL: Tambah / Edit Data Air -->
+<div x-show="newAirModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
+<div @click="newAirModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-md p-6 z-10">
+<h3 class="text-lg font-bold text-zinc-900 mb-4" x-text="isAirEditMode ? 'EDIT DATA AIR' : 'TAMBAH DATA AIR'"></h3>
+<div class="space-y-4 text-xs">
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">BULAN / TAHUN</label>
+<input type="month" x-model="airBulan" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none font-mono font-bold" required>
+</div>
+<div class="relative" x-data="{ openLokasiDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">LOKASI</label>
+<div class="relative flex items-center">
+<input type="text" x-model="airLokasi" @input="airLokasi = airLokasi.toUpperCase(); openLokasiDropdown = true;" @focus="openLokasiDropdown = true" placeholder="KETIK ATAU PILIH LOKASI" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 pr-8 text-sm outline-none uppercase" required>
+<button type="button" @click="openLokasiDropdown = !openLokasiDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+<div x-show="openLokasiDropdown && getUniqueAirLokasi().length > 0" @click.away="openLokasiDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="lok in getUniqueAirLokasi()" :key="lok">
+<div @click="airLokasi = lok; openLokasiDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase font-medium" x-text="lok"></div>
+</template>
+</div>
+</div>
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">METER AWAL (M3)</label>
+<input type="number" x-model.number="airMeterAwal" :readonly="!isAirEditMode && sortedAirData.length > 0" :class="(!isAirEditMode && sortedAirData.length > 0) ? 'bg-zinc-200/70 text-zinc-600 cursor-not-allowed' : 'bg-zinc-50'" placeholder="0" class="w-full border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none" required>
+<p class="text-[10px] text-zinc-400 mt-1" x-show="!isAirEditMode && sortedAirData.length > 0">*OTOMATIS DIAMBIL DARI METER AKHIR SEBELUMNYA</p>
+<p class="text-[10px] text-emerald-600 mt-1" x-show="!isAirEditMode && sortedAirData.length === 0">*SILAKAN ISI METER AWAL PERTAMA SECARA MANUAL</p>
+</div>
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">METER AKHIR (M3)</label>
+<input type="number" x-model.number="airMeterAkhir" placeholder="0" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none" required>
+</div>
+
+<!-- Kolom Batas Acuan Keterangan (Hanya saat tambah data awal atau semua data) -->
+<div x-show="sortedAirData.length === 0" class="p-3 bg-zinc-50 rounded-xl border border-zinc-200 space-y-3">
+<p class="font-bold text-zinc-900 uppercase">ACUAN BATAS PEMAKAIAN</p>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">BATAS AMAN (<)</label>
+<input type="number" x-model.number="airBatasAman" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 outline-none font-mono" placeholder="50">
+</div>
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">BATAS AWAS (>)</label>
+<input type="number" x-model.number="airBatasAwas" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 outline-none font-mono" placeholder="150">
+</div>
+</div>
+</div>
+
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">KETERANGAN (OTOMATIS BERDASARKAN BATAS)</label>
+<input type="text" :value="(() => {
+    const pemakaian = Number(airMeterAkhir || 0) - Number(airMeterAwal || 0);
+    const aman = Number(airBatasAman || 50);
+    const awas = Number(airBatasAwas || 150);
+    if (pemakaian < aman) return 'AMAN';
+    if (pemakaian > awas) return 'AWAS';
+    return 'LEBIH';
+})()" readonly class="w-full bg-zinc-200/70 text-zinc-800 font-bold border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none cursor-not-allowed">
+</div>
+<div class="flex justify-end space-x-3 pt-2">
+<button @click="newAirModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl font-medium transition cursor-pointer">BATAL</button>
+<button @click="saveAir()" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl font-medium transition cursor-pointer" x-text="isAirEditMode ? 'PERBARUI DATA' : 'SIMPAN DATA'"></button>
+</div>
+</div>
+</div>
+</div>
+
 <!-- Firebase SDKs -->
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -1119,6 +1320,7 @@ users: {},
 inventaris: {},
 penanganans: {},
 laporanPenanganans: {},
+airData: {},
 systemUsers: {
 'admin_default': { username: 'ADMIN', password: 'ADMIN123', role: 'ADMIN' },
 'operator_default': { username: 'OPERATOR', password: 'OP123', role: 'OPERATOR' }
@@ -1186,12 +1388,25 @@ lapTglSolusi: '',
 lapKetSolusi: '',
 lapStatus: 'PENDING',
 
+// Form bindings for Air Data
+newAirModal: false,
+isAirEditMode: false,
+editAirKey: null,
+airBulan: '',
+airLokasi: '',
+airMeterAwal: 0,
+airMeterAkhir: 0,
+airKeterangan: '',
+airBatasAman: 50,
+airBatasAwas: 150,
+
 // Form bindings for System Users
 isSystemUserEditMode: false,
 editSystemUserKey: null,
 sysUserUsername: '',
 sysUserPassword: '',
 sysUserRole: 'OPERATOR',
+sysUserLaporanAccess: ['rekapitulasi', 'penanganan', 'maintance', 'air'],
 
 init() {
     lucide.createIcons();
@@ -1262,6 +1477,18 @@ formatDivisiDisplay(div) {
     if (d === 'INTERNASIONAL') return 'INTER';
     if (d === 'DOMESTIK') return 'DOM';
     return d;
+},
+
+formatBulanDisplay(bulanStr) {
+    if (!bulanStr) return '-';
+    const parts = bulanStr.split('-');
+    if (parts.length === 2) {
+        const year = parts[0];
+        const monthNames = ["JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI", "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"];
+        const month = monthNames[parseInt(parts[1], 10) - 1] || parts[1];
+        return `${month} ${year}`;
+    }
+    return bulanStr.toUpperCase();
 },
 
 exportTable(type) {
@@ -1401,6 +1628,21 @@ get roleFilteredTotalCount() {
     return this.roleFilteredEntries.length;
 },
 
+hasLaporanAccess(subName) {
+    const user = (this.currentUser || '').toUpperCase();
+    const role = (this.currentUserRole || '').toUpperCase();
+    if(role === 'ADMIN') return true;
+    for(let k in this.systemUsers) {
+        const su = this.systemUsers[k];
+        if((su.username || '').toUpperCase() === user) {
+            if(su.laporanAccess && Array.isArray(su.laporanAccess)) {
+                return su.laporanAccess.includes(subName);
+            }
+        }
+    }
+    return true; // default access if not specified
+},
+
 resetDateFilter() {
     const now = new Date();
     const year = now.getFullYear();
@@ -1505,6 +1747,39 @@ getReportJenisList() {
     });
     const q = (this.lapJenis || '').toUpperCase();
     return Array.from(jenis).filter(j => j.includes(q));
+},
+
+get sortedAirData() {
+    let list = [];
+    const role = (this.currentUserRole || '').toUpperCase();
+    const user = (this.currentUser || '').toUpperCase();
+
+    for(let key in this.airData) {
+        const item = this.airData[key];
+        if (role === 'OPERATOR') {
+            if (item.createdBy && item.createdBy.toUpperCase() !== user) {
+                continue;
+            }
+        } else if (role === 'MANAJEMEN' || role === 'ADMIN') {
+            if (this.filterOperator && this.filterOperator !== 'ALL') {
+                if (!item.createdBy || item.createdBy.toUpperCase() !== this.filterOperator.toUpperCase()) {
+                    continue;
+                }
+            }
+        }
+        list.push({ firebaseKey: key, ...item });
+    }
+    list.sort((a, b) => (a.bulan || '').localeCompare(b.bulan || ''));
+    return list;
+},
+
+getUniqueAirLokasi() {
+    const locs = new Set();
+    Object.values(this.airData).forEach(item => {
+        if(item.lokasi) locs.add(item.lokasi.toUpperCase());
+    });
+    const q = (this.airLokasi || '').toUpperCase();
+    return Array.from(locs).filter(l => l.includes(q));
 },
 
 // Computed for Users
@@ -1623,13 +1898,21 @@ initFirebaseData() {
         this.errorMsg = "GAGAL MEMUAT DATA PENANGANAN: " + err.message;
     });
 
-    db.ref('laporanPenanganans').on('value', (snapshot) => {
-        this.laporanPenanganans = snapshot.val() || {};
-        this.loading = false;
-        setTimeout(() => lucide.createIcons(), 50);
-    }, (err) => {
-        this.errorMsg = "GAGAL MEMUAT LAPORAN PENANGANAN: " + err.message;
-    });
+db.ref('laporanPenanganans').on('value', (snapshot) => {
+    this.laporanPenanganans = snapshot.val() || {};
+    this.loading = false;
+    setTimeout(() => lucide.createIcons(), 50);
+}, (err) => {
+    this.errorMsg = "GAGAL MEMUAT LAPORAN PENANGANAN: " + err.message;
+});
+
+db.ref('airData').on('value', (snapshot) => {
+    this.airData = snapshot.val() || {};
+    this.loading = false;
+    setTimeout(() => lucide.createIcons(), 50);
+}, (err) => {
+    this.errorMsg = "GAGAL MEMUAT DATA AIR: " + err.message;
+});
 
     db.ref('systemUsers').once('value', (snapshot) => {
         if (!snapshot.val()) {
@@ -1657,6 +1940,7 @@ openAddSystemUserModal() {
     this.sysUserUsername = '';
     this.sysUserPassword = '';
     this.sysUserRole = 'OPERATOR';
+    this.sysUserLaporanAccess = ['rekapitulasi', 'penanganan', 'maintance', 'air'];
     this.systemUserModal = true;
 },
 
@@ -1666,6 +1950,7 @@ editSystemUser(key, usr) {
     this.sysUserUsername = usr.username || '';
     this.sysUserPassword = usr.password || '';
     this.sysUserRole = usr.role || 'OPERATOR';
+    this.sysUserLaporanAccess = usr.laporanAccess || ['rekapitulasi', 'penanganan', 'maintance', 'air'];
     this.systemUserModal = true;
 },
 
@@ -1679,6 +1964,7 @@ saveSystemUser() {
         username: (this.sysUserUsername || '').trim().toUpperCase(),
         password: (this.sysUserPassword || '').trim().toUpperCase(),
         role: (this.sysUserRole || 'OPERATOR').toUpperCase(),
+        laporanAccess: this.sysUserLaporanAccess || [],
         updatedAt: Date.now()
     };
 
@@ -1995,6 +2281,78 @@ initCharts() {
             });
         }
     }, 300);
+},
+
+openAddAirModal() {
+    this.isAirEditMode = false;
+    this.editAirKey = null;
+    this.airBulan = '';
+    this.airLokasi = '';
+    
+    // Auto calculate recommended Meter Awal based on previous entries
+    const entries = Object.values(this.airData);
+    if(entries.length > 0) {
+        const sorted = entries.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        this.airMeterAwal = Number(sorted[0].meterAkhir) || 0;
+    } else {
+        this.airMeterAwal = 0;
+    }
+    this.airMeterAkhir = this.airMeterAwal;
+    this.airKeterangan = '';
+    this.newAirModal = true;
+},
+
+editAir(key, item) {
+    this.isAirEditMode = true;
+    this.editAirKey = key;
+    this.airBulan = item.bulan || '';
+    this.airLokasi = item.lokasi || '';
+    this.airMeterAwal = Number(item.meterAwal) || 0;
+    this.airMeterAkhir = Number(item.meterAkhir) || 0;
+    this.airKeterangan = item.keterangan || '';
+    this.newAirModal = true;
+},
+
+saveAir() {
+    if(!this.airBulan || !this.airLokasi) {
+        alert('BULAN / TAHUN DAN LOKASI WAJIB DIISI!');
+        return;
+    }
+    const pemakaian = Number(this.airMeterAkhir || 0) - Number(this.airMeterAwal || 0);
+    const aman = Number(this.airBatasAman || 50);
+    const awas = Number(this.airBatasAwas || 150);
+    let autoKet = 'LEBIH';
+    if (pemakaian < aman) autoKet = 'AMAN';
+    else if (pemakaian > awas) autoKet = 'AWAS';
+
+    const payload = {
+        bulan: (this.airBulan || '').toUpperCase(),
+        lokasi: (this.airLokasi || '').toUpperCase(),
+        meterAwal: Number(this.airMeterAwal) || 0,
+        meterAkhir: Number(this.airMeterAkhir) || 0,
+        keterangan: autoKet,
+        createdBy: this.currentUser || 'ADMIN',
+        updatedAt: Date.now()
+    };
+    const dbRef = firebase.database().ref('airData');
+    let promise;
+    if(this.isAirEditMode && this.editAirKey) {
+        promise = dbRef.child(this.editAirKey).update(payload);
+    } else {
+        payload.createdAt = Date.now();
+        promise = dbRef.push(payload);
+    }
+    promise.then(() => {
+        this.newAirModal = false;
+        this.isAirEditMode = false;
+        this.editAirKey = null;
+    }).catch(err => alert('ERROR: ' + err.message));
+},
+
+deleteAir(key) {
+    if(confirm('HAPUS DATA AIR INI?')) {
+        firebase.database().ref('airData/' + key).remove();
+    }
 }
 }
 }
