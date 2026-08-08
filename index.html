@@ -1106,6 +1106,17 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <h3 class="text-lg font-bold text-zinc-900 mb-4" x-text="isLaporanPenangananEditMode ? 'EDIT LAPORAN PENANGANAN' : 'TAMBAH LAPORAN PENANGANAN'"></h3>
 <div class="space-y-4 text-xs">
 
+<!-- PILIH DATA PENDING (JIKA ADA) -->
+<div x-show="!isLaporanPenangananEditMode && getPendingLaporanList().length > 0" class="p-3 bg-amber-50 rounded-xl border border-amber-200 space-y-2">
+<label class="block font-bold text-amber-800 uppercase">PILIH DARI DATA PENANGANAN PENDING (OPSIONAL)</label>
+<select @change="applyPendingLaporan($event.target.value); $event.target.value = '';" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 outline-none font-bold text-amber-900 uppercase">
+<option value="">-- PILIH LAPORAN PENDING --</option>
+<template x-for="item in getPendingLaporanList()" :key="item.firebaseKey">
+<option :value="item.firebaseKey" x-text="item.tglMasalah + ' | ' + item.divisi + ' | ' + item.keteranganMasalah"></option>
+</template>
+</select>
+</div>
+
 <div class="p-3 bg-zinc-50 rounded-xl border border-zinc-200 space-y-3">
 <p class="font-bold text-zinc-900 uppercase">INFORMASI MASALAH</p>
 <div class="grid grid-cols-2 gap-3">
@@ -1749,6 +1760,47 @@ getReportJenisList() {
     return Array.from(jenis).filter(j => j.includes(q));
 },
 
+getPendingLaporanList() {
+    let list = [];
+    // Kumpulkan semua keterangan masalah yang sudah berstatus 'OK'
+    const resolvedKeterangan = new Set();
+    Object.values(this.laporanPenanganans).forEach(item => {
+        if((item.status || '').toUpperCase() === 'OK' && item.keteranganMasalah) {
+            resolvedKeterangan.add(item.keteranganMasalah.trim().toUpperCase());
+        }
+    });
+
+    for(let key in this.laporanPenanganans) {
+        const item = this.laporanPenanganans[key];
+        const status = (item.status || '').toUpperCase();
+        const ketMasalah = (item.keteranganMasalah || '').trim().toUpperCase();
+
+        // Hanya masukkan ke list jika statusnya PENDING DAN keterangan masalahnya belum ada yang berstatus OK
+        if(status === 'PENDING' && !resolvedKeterangan.has(ketMasalah)) {
+            list.push({ firebaseKey: key, ...item });
+        }
+    }
+    return list;
+},
+
+applyPendingLaporan(key) {
+    if(!key) return;
+    const item = this.laporanPenanganans[key];
+    if(!item) return;
+
+    // Murni sebagai acuan data untuk membuat LAPORAN PENANGANAN BARU (data pending lama tidak di-edit/disentuh)
+    this.lapTglMasalah = item.tglMasalah || new Date().toISOString().split('T')[0];
+    this.lapDivisi = item.divisi || '';
+    this.lapKode = item.kode || '';
+    this.lapJenis = item.jenis || '';
+    this.lapKetMasalah = item.keteranganMasalah || '';
+    this.lapTglSolusi = new Date().toISOString().split('T')[0];
+    this.lapKetSolusi = '';
+    this.lapStatus = 'OK';
+    this.editLaporanPenangananKey = null;
+    this.isLaporanPenangananEditMode = false;
+},
+
 get sortedAirData() {
     let list = [];
     const role = (this.currentUserRole || '').toUpperCase();
@@ -2176,12 +2228,15 @@ editLaporanPenanganan(key, item) {
 },
 
 saveLaporanPenanganan() {
+    const newKetMasalah = (this.lapKetMasalah || '').trim().toUpperCase();
+    const dbRef = firebase.database().ref('laporanPenanganans');
+
     const payload = {
         tglMasalah: this.lapTglMasalah || '',
         divisi: (this.lapDivisi || '-').toUpperCase(),
         kode: (this.lapKode || '-').toUpperCase(),
-        jenis: (this.lapJenis || '-').toUpperCase(),
-        keteranganMasalah: (this.lapKetMasalah || '-').toUpperCase(),
+        jenis: (this.lapJenis || '').toUpperCase(),
+        keteranganMasalah: newKetMasalah,
         tglSolusi: this.lapTglSolusi || '',
         keteranganSolusi: (this.lapKetSolusi || '-').toUpperCase(),
         status: (this.lapStatus || 'PENDING').toUpperCase(),
@@ -2189,12 +2244,11 @@ saveLaporanPenanganan() {
         updatedAt: Date.now()
     };
 
-    const dbRef = firebase.database().ref('laporanPenanganans');
-
     let promise;
     if (this.isLaporanPenangananEditMode && this.editLaporanPenangananKey) {
         promise = dbRef.child(this.editLaporanPenangananKey).update(payload);
     } else {
+        // Murni membuat data baru (duplikat diizinkan, data pending lama tidak disentuh/diupdate)
         payload.createdAt = Date.now();
         promise = dbRef.push(payload);
     }
