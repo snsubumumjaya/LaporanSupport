@@ -106,7 +106,7 @@ MASUK SISTEM
 
 <!-- DATA MENU -->
 <div class="space-y-1">
-<div @click="dataMenuOpen = !dataMenuOpen; if(dataMenuOpen) laporanMenuOpen = false;" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition cursor-pointer group" :class="(activeTab === 'user' || activeTab === 'inventaris' || activeTab === 'penanganans') ? 'bg-zinc-100 text-zinc-900 font-medium' : 'text-zinc-600 hover:bg-zinc-50'">
+<div @click="dataMenuOpen = !dataMenuOpen; if(dataMenuOpen) laporanMenuOpen = false;" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition cursor-pointer group" :class="(activeTab === 'user' || activeTab === 'inventaris') ? 'bg-zinc-100 text-zinc-900 font-medium' : 'text-zinc-600 hover:bg-zinc-50'">
 <div class="flex items-center space-x-3">
 <i data-lucide="database" class="w-5 h-5 shrink-0"></i>
 <span x-show="sidebarOpen" class="text-sm font-semibold">DATA</span>
@@ -126,10 +126,7 @@ MASUK SISTEM
 <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
 <span>INVENTARIS</span>
 </a>
-<a @click="activeTab = 'penanganans'; dataSubTab = 'penanganans'" :class="activeTab === 'penanganans' ? 'text-zinc-900 font-semibold bg-zinc-50' : 'text-zinc-500 hover:text-zinc-900'" class="flex items-center space-x-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer">
-<span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
-<span>PENANGANAN</span>
-</a>
+
 </div>
 </div>
 
@@ -230,7 +227,7 @@ MASUK SISTEM
 <div x-show="dataMenuOpen" x-transition class="pl-8 pt-1 space-y-1">
 <a x-show="currentUserRole !== 'MANAJEMEN'" @click="activeTab = 'user'; dataSubTab = 'user'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">USER</a>
 <a @click="activeTab = 'inventaris'; dataSubTab = 'inventaris'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">INVENTARIS</a>
-<a @click="activeTab = 'penanganans'; dataSubTab = 'penanganans'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">PENANGANAN</a>
+
 </div>
 </div>
 <div>
@@ -521,9 +518,25 @@ MENAMPILKAN <span class="font-bold text-zinc-900" x-text="showingRangeStart"></s
 <div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
 <div class="flex items-center justify-between mb-4">
 <h3 class="text-base font-bold text-zinc-900">TABEL DATA INVENTARIS</h3>
-<div class="flex items-center space-x-3">
-<input type="text" placeholder="CARI DATA BARANG..." class="bg-zinc-100 border-none rounded-xl px-3 py-1.5 text-xs text-zinc-900 outline-none uppercase">
-<button x-show="currentUserRole !== 'MANAJEMEN'" @click="newInventoryModal = true" class="inline-flex items-center justify-center px-3.5 py-1.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
+<div class="flex flex-wrap items-center gap-2">
+<input type="text" x-model="inventarisSearchQuery" @input="inventarisCurrentPage = 1" placeholder="CARI DATA BARANG..." class="bg-zinc-100 border-none rounded-xl px-3 py-2 text-xs text-zinc-900 outline-none uppercase">
+
+<div class="relative" x-data="{ viewDropdown: false }">
+<button @click="viewDropdown = !viewDropdown" class="flex items-center space-x-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">
+<span>VIEW: <span x-text="inventarisRowsPerPage"></span></span>
+<i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-500"></i>
+</button>
+<div x-show="viewDropdown" @click.away="viewDropdown = false" class="absolute right-0 mt-1 w-28 bg-white border border-zinc-200 rounded-xl shadow-lg py-1 z-50 text-xs font-medium" x-cloak>
+<template x-for="num in [5, 10, 25, 50, 100]" :key="num">
+<div @click="inventarisRowsPerPage = num; inventarisCurrentPage = 1; viewDropdown = false" class="px-3 py-1.5 hover:bg-zinc-100 cursor-pointer flex items-center justify-between">
+<span x-text="num + ' DATA'"></span>
+<i data-lucide="check" class="w-3.5 h-3.5 text-zinc-500" x-show="inventarisRowsPerPage === num"></i>
+</div>
+</template>
+</div>
+</div>
+
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="isInvEditMode = false; editInvKey = null; newInvKode = ''; newInvName = ''; newInvNoDymo = ''; newInvLokasi = ''; newInvUser = ''; newInventoryModal = true;" class="inline-flex items-center justify-center px-3.5 py-2 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
 <i data-lucide="plus" class="w-3.5 h-3.5 mr-1.5"></i>
 TAMBAH BARANG
 </button>
@@ -533,115 +546,55 @@ TAMBAH BARANG
 <table class="w-full text-left border-collapse">
 <thead>
 <tr class="border-b border-zinc-100 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
-<th class="py-3 px-3">NAMA BARANG</th>
-<th class="py-3 px-3">KATEGORI</th>
-<th class="py-3 px-3">JUMLAH STOK</th>
-<th class="py-3 px-3 text-right">AKSI</th>
+<th class="py-3 px-3">KODE</th>
+<th class="py-3 px-3">BARANG (NAMA)</th>
+<th class="py-3 px-3">NO DYMO</th>
+<th class="py-3 px-3">LOKASI</th>
+<th class="py-3 px-3">USER</th>
+<th x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-3 text-right">AKSI</th>
 </tr>
 </thead>
 <tbody class="divide-y divide-zinc-100 text-sm">
-<template x-for="(item, key) in inventaris" :key="key">
+<template x-for="item in paginatedInventarisList" :key="item.firebaseKey">
 <tr class="hover:bg-zinc-50/60 transition">
-<td class="py-3.5 px-3 font-medium text-zinc-900" x-text="(item.name || '').toUpperCase()"></td>
-<td class="py-3.5 px-3 text-zinc-600 text-xs" x-text="(item.category || '').toUpperCase()"></td>
-<td class="py-3.5 px-3 text-zinc-900 font-semibold text-xs" x-text="(item.stock || 0) + ' UNIT'"></td>
-<td x-show="currentUserRole !== 'MANAJEMEN'" class="py-3.5 px-3 text-right space-x-2">
-<button @click="deleteInventory(key)" class="text-xs text-rose-600 hover:text-rose-800 font-medium cursor-pointer">HAPUS</button>
+<td class="py-3.5 px-3 font-mono font-bold text-zinc-900 text-xs" x-text="(item.kode || '-').toUpperCase()"></td>
+<td class="py-3.5 px-3 font-medium text-zinc-900 text-xs" x-text="(item.name || '').toUpperCase()"></td>
+<td class="py-3.5 px-3 font-mono text-xs text-zinc-600" x-text="(item.noDymo || '-').toUpperCase()"></td>
+<td class="py-3.5 px-3 text-xs text-zinc-800 font-semibold" x-text="(item.lokasi || '-').toUpperCase()"></td>
+<td class="py-3.5 px-3 text-xs text-zinc-800" x-text="(item.user || '-').toUpperCase()"></td>
+<td x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-3 text-right space-x-2 whitespace-nowrap" x-init="$setTimeout(() => lucide.createIcons(), 50)">
+<button @click="editInventory(item.firebaseKey, item)" class="text-zinc-400 hover:text-amber-600 transition cursor-pointer" title="EDIT"><i data-lucide="pencil" class="w-4 h-4 inline"></i></button>
+<button @click="deleteInventory(item.firebaseKey)" class="text-zinc-400 hover:text-rose-600 transition cursor-pointer" title="HAPUS"><i data-lucide="trash-2" class="w-4 h-4 inline"></i></button>
 </td>
 </tr>
 </template>
-<template x-if="Object.keys(inventaris).length === 0">
+<template x-if="totalInventarisCount === 0">
 <tr>
-<td colspan="4" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA INVENTARIS DI FIREBASE. KLIK "TAMBAH BARANG" DI ATAS.</td>
-</tr>
-</template>
-</tbody>
-</table>
-</div>
-</div>
-</div>
-
-<!-- SUB-MENU TAB 3: PENANGANAN -->
-<div x-show="activeTab === 'penanganans'" x-transition.opacity class="space-y-6" x-cloak>
-<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-<h3 class="text-base font-bold text-zinc-900">TABEL KODE PENANGANAN</h3>
-<div class="flex flex-wrap items-center gap-2">
-<input type="text" x-model="penangananSearchQuery" @input="penangananCurrentPage = 1" placeholder="CARI PENANGANAN..." class="bg-zinc-100 border-none rounded-xl px-3 py-2 text-xs text-zinc-900 outline-none uppercase">
-
-<div class="relative" x-data="{ viewDropdown: false }">
-<button @click="viewDropdown = !viewDropdown" class="flex items-center space-x-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">
-<span>VIEW: <span x-text="penangananRowsPerPage"></span></span>
-<i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-500"></i>
-</button>
-<div x-show="viewDropdown" @click.away="viewDropdown = false" class="absolute right-0 mt-1 w-28 bg-white border border-zinc-200 rounded-xl shadow-lg py-1 z-50 text-xs font-medium" x-cloak>
-<template x-for="num in [5, 10, 25, 50, 100]" :key="num">
-<div @click="penangananRowsPerPage = num; penangananCurrentPage = 1; viewDropdown = false" class="px-3 py-1.5 hover:bg-zinc-100 cursor-pointer flex items-center justify-between">
-<span x-text="num + ' DATA'"></span>
-<i data-lucide="check" class="w-3.5 h-3.5 text-zinc-500" x-show="penangananRowsPerPage === num"></i>
-</div>
-</template>
-</div>
-</div>
-
-<button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddPenangananModal()" class="inline-flex items-center justify-center px-3.5 py-2 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
-<i data-lucide="plus" class="w-3.5 h-3.5 mr-1.5"></i>
-TAMBAH PENANGANAN
-</button>
-</div>
-</div>
-
-<div class="overflow-x-auto">
-<table class="w-full text-left border-collapse table-fixed">
-<colgroup>
-<col class="w-[30%]">
-<col class="w-[55%]">
-<col class="w-[15%]">
-</colgroup>
-<thead>
-<tr class="border-b border-zinc-100 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
-<th class="py-3 px-3 truncate">KODE JENIS PENANGANAN</th>
-<th class="py-3 px-3 truncate">KETERANGAN</th>
-<th class="py-3 px-3 text-right truncate">AKSI</th>
-</tr>
-</thead>
-<tbody class="divide-y divide-zinc-100 text-sm">
-<template x-for="item in paginatedPenangananList" :key="item.firebaseKey">
-<tr class="hover:bg-zinc-50/60 transition">
-<td class="py-3.5 px-3 font-mono text-xs text-zinc-900 truncate" x-text="(item.kodeJenis || '-').toUpperCase()"></td>
-<td class="py-3.5 px-3 text-xs text-zinc-600 truncate" x-text="(item.keterangan || '-').toUpperCase()"></td>
-<td class="py-3.5 px-3 text-right space-x-2 truncate">
-<button @click="viewPenanganan(item)" class="text-zinc-400 hover:text-blue-600 transition cursor-pointer" title="LIHAT"><i data-lucide="eye" class="w-4 h-4 inline"></i></button>
-<button x-show="currentUserRole !== 'MANAJEMEN'" @click="editPenanganan(item.firebaseKey, item)" class="text-zinc-400 hover:text-amber-600 transition cursor-pointer" title="EDIT"><i data-lucide="pencil" class="w-4 h-4 inline"></i></button>
-<button x-show="currentUserRole !== 'MANAJEMEN'" @click="deletePenanganan(item.firebaseKey)" class="text-zinc-400 hover:text-rose-600 transition cursor-pointer" title="HAPUS"><i data-lucide="trash-2" class="w-4 h-4 inline"></i></button>
-</td>
-</tr>
-</template>
-<template x-if="totalPenangananCount === 0">
-<tr>
-<td colspan="3" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA PENANGANAN DI FIREBASE. KLIK "TAMBAH PENANGANAN" DI ATAS.</td>
+<td :colspan="currentUserRole === 'MANAJEMEN' ? 5 : 6" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA INVENTARIS DI FIREBASE. KLIK "TAMBAH BARANG" DI ATAS.</td>
 </tr>
 </template>
 </tbody>
 </table>
 </div>
 
-<div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 mt-4 border-t border-zinc-100 text-xs text-zinc-500" x-show="totalPenangananCount > 0" x-init="$watch('paginatedPenangananList', () => setTimeout(() => lucide.createIcons(), 50))">
+<div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 mt-4 border-t border-zinc-100 text-xs text-zinc-500" x-show="totalInventarisCount > 0" x-init="$watch('paginatedInventarisList', () => setTimeout(() => lucide.createIcons(), 50))">
 <div>
-MENAMPILKAN <span class="font-bold text-zinc-900" x-text="showingPenangananStart"></span> - <span class="font-bold text-zinc-900" x-text="showingPenangananEnd"></span> DARI <span class="font-bold text-zinc-900" x-text="totalPenangananCount"></span> DATA
+MENAMPILKAN <span class="font-bold text-zinc-900" x-text="showingInventarisStart"></span> - <span class="font-bold text-zinc-900" x-text="showingInventarisEnd"></span> DARI <span class="font-bold text-zinc-900" x-text="totalInventarisCount"></span> DATA
 </div>
 <div class="flex items-center space-x-2">
-<button @click="if(penangananCurrentPage > 1) penangananCurrentPage--" :disabled="penangananCurrentPage === 1" class="w-8 h-8 rounded-lg border border-zinc-200 hover:bg-zinc-100 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center font-bold">
+<button @click="if(inventarisCurrentPage > 1) inventarisCurrentPage--" :disabled="inventarisCurrentPage === 1" class="w-8 h-8 rounded-lg border border-zinc-200 hover:bg-zinc-100 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center font-bold">
 <i data-lucide="chevron-left" class="w-4 h-4"></i>
 </button>
-<span class="px-2 font-bold text-zinc-900" x-text="penangananCurrentPage + ' / ' + (totalPenangananPages || 1)"></span>
-<button @click="if(penangananCurrentPage < totalPenangananPages) penangananCurrentPage++" :disabled="penangananCurrentPage >= totalPenangananPages" class="w-8 h-8 rounded-lg border border-zinc-200 hover:bg-zinc-100 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center font-bold">
+<span class="px-2 font-bold text-zinc-900" x-text="inventarisCurrentPage + ' / ' + (totalInventarisPages || 1)"></span>
+<button @click="if(inventarisCurrentPage < totalInventarisPages) inventarisCurrentPage++" :disabled="inventarisCurrentPage >= totalInventarisPages" class="w-8 h-8 rounded-lg border border-zinc-200 hover:bg-zinc-100 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center font-bold">
 <i data-lucide="chevron-right" class="w-4 h-4"></i>
 </button>
 </div>
 </div>
 </div>
 </div>
+
+
 
 <!-- TAB 4: LAPORAN -->
 <div x-show="activeTab === 'laporan'" x-transition.opacity class="space-y-6" x-cloak>
@@ -1033,24 +986,93 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <!-- MODAL: Tambah Data Inventaris -->
 <div x-show="newInventoryModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
 <div @click="newInventoryModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
-<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-md p-6 z-10">
-<h3 class="text-lg font-bold text-zinc-900 mb-4">TAMBAH DATA BARANG INVENTARIS</h3>
-<div class="space-y-4">
-<div>
-<label class="block text-xs font-semibold text-zinc-600 mb-1">NAMA BARANG</label>
-<input type="text" x-model="newInvName" @input="newInvName = newInvName.toUpperCase()" placeholder="Cth. MONITOR LG 24 INCH" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-zinc-500 text-zinc-900 uppercase">
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-md p-6 z-10 max-h-[90vh] overflow-y-auto">
+<h3 class="text-lg font-bold text-zinc-900 mb-4" x-text="isInvEditMode ? 'EDIT DATA INVENTARIS' : 'TAMBAH DATA BARANG INVENTARIS'"></h3>
+<div class="space-y-4 text-xs">
+
+<!-- KODE DROPDOWN DARI INVENTARIS -->
+<div class="relative" x-data="{ openKodeDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">KODE</label>
+<div class="relative flex items-center">
+<input type="text" x-model="newInvKode" @input="newInvKode = newInvKode.toUpperCase(); openKodeDropdown = true;" @focus="openKodeDropdown = true" placeholder="PILIH ATAU KETIK KODE" autocomplete="off" autocapitalize="off" spellcheck="false" data-form-type="other" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 pr-8 text-sm outline-none uppercase font-mono">
+<button type="button" @click="openKodeDropdown = !openKodeDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
 </div>
-<div>
-<label class="block text-xs font-semibold text-zinc-600 mb-1">KATEGORI</label>
-<input type="text" x-model="newInvCategory" @input="newInvCategory = newInvCategory.toUpperCase()" placeholder="Cth. HARDWARE / LOGISTIK" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-zinc-500 text-zinc-900 uppercase">
+<div x-show="openKodeDropdown && getUniqueInventarisFields('kode').length > 0" @click.away="openKodeDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="val in getUniqueInventarisFields('kode')" :key="val">
+<div @click="newInvKode = val; openKodeDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase font-mono font-medium" x-text="val"></div>
+</template>
 </div>
-<div>
-<label class="block text-xs font-semibold text-zinc-600 mb-1">JUMLAH STOK</label>
-<input type="number" x-model.number="newInvStock" placeholder="10" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-zinc-500 text-zinc-900">
 </div>
+
+<!-- BARANG DROPDOWN DARI INVENTARIS -->
+<div class="relative" x-data="{ openBarangDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">BARANG (NAMA)</label>
+<div class="relative flex items-center">
+<input type="text" x-model="newInvName" @input="newInvName = newInvName.toUpperCase(); openBarangDropdown = true;" @focus="openBarangDropdown = true" placeholder="PILIH ATAU KETIK NAMA BARANG" autocomplete="off" autocapitalize="off" spellcheck="false" data-form-type="other" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 pr-8 text-sm outline-none uppercase">
+<button type="button" @click="openBarangDropdown = !openBarangDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+<div x-show="openBarangDropdown && getUniqueInventarisFields('name').length > 0" @click.away="openBarangDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="val in getUniqueInventarisFields('name')" :key="val">
+<div @click="newInvName = val; openBarangDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase font-medium" x-text="val"></div>
+</template>
+</div>
+</div>
+
+<!-- NO DYMO DROPDOWN DARI INVENTARIS -->
+<div class="relative" x-data="{ openDymoDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">NO DYMO</label>
+<div class="relative flex items-center">
+<input type="text" x-model="newInvNoDymo" @input="newInvNoDymo = newInvNoDymo.toUpperCase(); openDymoDropdown = true;" @focus="openDymoDropdown = true" placeholder="PILIH ATAU KETIK NO DYMO" autocomplete="off" autocapitalize="off" spellcheck="false" data-form-type="other" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 pr-8 text-sm outline-none uppercase font-mono">
+<button type="button" @click="openDymoDropdown = !openDymoDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+<div x-show="openDymoDropdown && getUniqueInventarisFields('noDymo').length > 0" @click.away="openDymoDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="val in getUniqueInventarisFields('noDymo')" :key="val">
+<div @click="newInvNoDymo = val; openDymoDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase font-mono font-medium" x-text="val"></div>
+</template>
+</div>
+</div>
+
+<!-- LOKASI (Divisi dari database Data User) -->
+<div class="relative" x-data="{ openLocDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">LOKASI (DIVISI)</label>
+<div class="relative flex items-center">
+<input type="text" x-model="newInvLokasi" @input="newInvLokasi = newInvLokasi.toUpperCase(); openLocDropdown = true;" @focus="openLocDropdown = true" placeholder="PILIH ATAU KETIK LOKASI/DIVISI" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 pr-8 text-sm outline-none uppercase">
+<button type="button" @click="openLocDropdown = !openLocDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+<div x-show="openLocDropdown && getUniqueDivisions().length > 0" @click.away="openLocDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="div in getUniqueDivisions()" :key="div">
+<div @click="newInvLokasi = div; openLocDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase font-medium" x-text="div"></div>
+</template>
+</div>
+</div>
+
+<!-- USER (Nama User dari database Data User) -->
+<div class="relative" x-data="{ openUserDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">USER (PEMAKAI)</label>
+<div class="relative flex items-center">
+<input type="text" x-model="newInvUser" @input="newInvUser = newInvUser.toUpperCase(); openUserDropdown = true;" @focus="openUserDropdown = true" placeholder="PILIH ATAU KETIK NAMA USER" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 pr-8 text-sm outline-none uppercase">
+<button type="button" @click="openUserDropdown = !openUserDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+<div x-show="openUserDropdown && getUniqueUsersList().length > 0" @click.away="openUserDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="usrName in getUniqueUsersList()" :key="usrName">
+<div @click="newInvUser = usrName; openUserDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase font-medium" x-text="usrName"></div>
+</template>
+</div>
+</div>
+
 <div class="flex justify-end space-x-3 pt-2">
-<button @click="newInventoryModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-sm font-medium transition cursor-pointer">BATAL</button>
-<button @click="addInventory()" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl text-sm font-medium transition cursor-pointer">SIMPAN DATA</button>
+<button @click="newInventoryModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-xs font-medium transition cursor-pointer">BATAL</button>
+<button @click="saveInventory()" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl text-xs font-medium transition cursor-pointer" x-text="isInvEditMode ? 'PERBARUI DATA' : 'SIMPAN DATA'"></button>
 </div>
 </div>
 </div>
@@ -1349,6 +1371,11 @@ penangananRowsPerPage: 5,
 penangananCurrentPage: 1,
 penangananSearchQuery: '',
 
+// Pagination & Search for Inventaris Table
+inventarisRowsPerPage: 5,
+inventarisCurrentPage: 1,
+inventarisSearchQuery: '',
+
 // Date Range Filter for Laporan Penanganan (Default: Bulan ini dari tgl 1 s/d akhir bulan)
 filterDateStart: (() => {
     const now = new Date();
@@ -1376,9 +1403,13 @@ newUserNama: '',
 selectedUser: {},
 
 // Form bindings for Inventaris
+isInvEditMode: false,
+editInvKey: null,
+newInvKode: '',
 newInvName: '',
-newInvCategory: 'HARDWARE / LOGISTIK',
-newInvStock: 10,
+newInvNoDymo: '',
+newInvLokasi: '',
+newInvUser: '',
 
 // Form bindings for Penanganan (Data)
 isPenangananEditMode: false,
@@ -1753,6 +1784,13 @@ getReportCodesWithUser() {
 
 getReportJenisList() {
     const jenis = new Set();
+    // Mengacu pada kolom "KODE" dari TABEL DATA INVENTARIS
+    Object.values(this.inventaris).forEach(inv => {
+        if (inv.kode && inv.kode !== '-') {
+            jenis.add(inv.kode.toUpperCase());
+        }
+    });
+    // Juga tetap menggabungkan data kode penanganan jika ada
     Object.values(this.penanganans).forEach(p => {
         if (p.kodeJenis) jenis.add(p.kodeJenis.toUpperCase());
     });
@@ -1832,6 +1870,88 @@ getUniqueAirLokasi() {
     });
     const q = (this.airLokasi || '').toUpperCase();
     return Array.from(locs).filter(l => l.includes(q));
+},
+
+getUniqueUsersList() {
+    const usrs = new Set();
+    const selectedLokasi = (this.newInvLokasi || '').trim().toUpperCase();
+
+    Object.values(this.users).forEach(u => {
+        const uDivisi = (u.divisi || '').trim().toUpperCase();
+        if (selectedLokasi && uDivisi !== selectedLokasi) {
+            return;
+        }
+        if (u.namaUser) {
+            usrs.add(u.namaUser.toUpperCase());
+        }
+    });
+
+    const q = (this.newInvUser || '').toUpperCase();
+    return Array.from(usrs).filter(n => n.includes(q));
+},
+
+getUniqueInventarisFields(field) {
+    const vals = new Set();
+    const selectedKode = (this.newInvKode || '').trim().toUpperCase();
+
+    Object.values(this.inventaris).forEach(item => {
+        if (field === 'name' || field === 'noDymo') {
+            if (selectedKode && (item.kode || '').trim().toUpperCase() !== selectedKode) {
+                return;
+            }
+        }
+        if (item[field] && item[field] !== '-') {
+            vals.add(item[field].toUpperCase());
+        }
+    });
+
+    const q = (this[field === 'kode' ? 'newInvKode' : (field === 'name' ? 'newInvName' : 'newInvNoDymo')] || '').toUpperCase();
+    return Array.from(vals).filter(v => v.includes(q));
+},
+
+// Computed for Inventaris Pagination & Search
+get filteredInventarisEntries() {
+    let list = [];
+    for(let key in this.inventaris) {
+        list.push({ firebaseKey: key, ...this.inventaris[key] });
+    }
+    const query = (this.inventarisSearchQuery || '').trim().toUpperCase();
+    if (query) {
+        list = list.filter(item => 
+            (item.kode || '').toUpperCase().includes(query) ||
+            (item.name || '').toUpperCase().includes(query) ||
+            (item.noDymo || '').toUpperCase().includes(query) ||
+            (item.lokasi || '').toUpperCase().includes(query) ||
+            (item.user || '').toUpperCase().includes(query)
+        );
+    }
+    // Urutkan dari yang terbaru (createdAt terbesar di posisi paling atas)
+    list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    return list;
+},
+
+get totalInventarisCount() {
+    return this.filteredInventarisEntries.length;
+},
+
+get totalInventarisPages() {
+    return Math.ceil(this.totalInventarisCount / this.inventarisRowsPerPage) || 1;
+},
+
+get paginatedInventarisList() {
+    const start = (this.inventarisCurrentPage - 1) * this.inventarisRowsPerPage;
+    const end = start + this.inventarisRowsPerPage;
+    return this.filteredInventarisEntries.slice(start, end);
+},
+
+get showingInventarisStart() {
+    if (this.totalInventarisCount === 0) return 0;
+    return (this.inventarisCurrentPage - 1) * this.inventarisRowsPerPage + 1;
+},
+
+get showingInventarisEnd() {
+    const end = this.inventarisCurrentPage * this.inventarisRowsPerPage;
+    return end > this.totalInventarisCount ? this.totalInventarisCount : end;
 },
 
 // Computed for Users
@@ -2115,21 +2235,48 @@ deleteUser(key) {
 },
 
 // Inventory Actions
-addInventory() {
-    if (!this.newInvName) {
-        alert('NAMA BARANG WAJIB DIISI!');
+saveInventory() {
+    if (!this.newInvName || !this.newInvKode) {
+        alert('KODE DAN NAMA BARANG WAJIB DIISI!');
         return;
     }
-    firebase.database().ref('inventaris').push({
+    const payload = {
+        kode: (this.newInvKode || '').toUpperCase(),
         name: (this.newInvName || '').toUpperCase(),
-        category: (this.newInvCategory || '').toUpperCase(),
-        stock: Number(this.newInvStock) || 0,
-        createdAt: Date.now()
-    }).then(() => {
+        noDymo: (this.newInvNoDymo || '-').toUpperCase(),
+        lokasi: (this.newInvLokasi || '-').toUpperCase(),
+        user: (this.newInvUser || '-').toUpperCase(),
+        updatedAt: Date.now()
+    };
+    const dbRef = firebase.database().ref('inventaris');
+    let promise;
+    if (this.isInvEditMode && this.editInvKey) {
+        promise = dbRef.child(this.editInvKey).update(payload);
+    } else {
+        payload.createdAt = Date.now();
+        promise = dbRef.push(payload);
+    }
+    promise.then(() => {
+        this.isInvEditMode = false;
+        this.editInvKey = null;
+        this.newInvKode = '';
         this.newInvName = '';
-        this.newInvStock = 10;
+        this.newInvNoDymo = '';
+        this.newInvLokasi = '';
+        this.newInvUser = '';
         this.newInventoryModal = false;
     }).catch(err => alert('ERROR: ' + err.message));
+},
+
+editInventory(key, item) {
+    this.isInvEditMode = true;
+    this.editInvKey = key;
+    this.newInvKode = item.kode || '';
+    this.newInvName = item.name || '';
+    this.newInvNoDymo = item.noDymo || '';
+    this.newInvLokasi = item.lokasi || '';
+    this.newInvUser = item.user || '';
+    this.newInventoryModal = true;
 },
 
 deleteInventory(key) {
