@@ -73,7 +73,7 @@ MASUK SISTEM
 <div class="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center shrink-0 shadow-xs p-1">
 <img src="https://cdn-icons-png.flaticon.com/512/18631/18631482.png" alt="Logo" class="w-full h-full object-contain">
 </div>
-<span x-show="sidebarOpen" x-transition class="font-bold text-lg tracking-tight text-zinc-900">SUPPORT</span>
+<span x-show="sidebarOpen" x-transition class="font-bold text-lg tracking-tight text-zinc-900">SUPPROT</span>
 </div>
 <button @click="sidebarOpen = !sidebarOpen" class="text-zinc-400 hover:text-zinc-900 p-1 rounded-md hover:bg-zinc-100 transition">
 <i data-lucide="panel-left" class="w-5 h-5"></i>
@@ -207,7 +207,7 @@ MASUK SISTEM
 <div class="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center shrink-0 shadow-xs p-1">
 <img src="https://cdn-icons-png.flaticon.com/512/18631/18631482.png" alt="Logo" class="w-full h-full object-contain">
 </div>
-<span class="font-bold text-lg tracking-tight">SUPPORT</span>
+<span class="font-bold text-lg tracking-tight">SUPPROT</span>
 </div>
 <button @click="mobileMenu = false" class="text-zinc-400 hover:text-zinc-900">
 <i data-lucide="x" class="w-5 h-5"></i>
@@ -306,7 +306,7 @@ MASUK SISTEM
 <div x-show="open" @click.away="open = false" x-transition.origin.top.right class="absolute right-0 mt-2 w-56 bg-white border border-zinc-200 rounded-2xl shadow-xl py-2 z-50" x-cloak>
 <div class="px-4 py-2 border-b border-zinc-100">
 <p class="text-xs font-semibold text-zinc-900" x-text="currentUser"></p>
-<p class="text-[11px] text-zinc-400 truncate lowercase" x-text="currentUserRole + '@SUPPORT'"></p>
+<p class="text-[11px] text-zinc-400 truncate lowercase" x-text="currentUserRole + '@SUPPROT'"></p>
 </div>
 <div class="border-t border-zinc-100 py-1">
 <button @click="handleLogout()" class="w-full flex items-center space-x-2 px-4 py-2 text-sm text-rose-600 hover:bg-zinc-100 cursor-pointer font-medium">
@@ -1450,6 +1450,69 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </div>
 </div>
 
+<!-- MODAL: Tambah / Edit Data GPS -->
+<div x-show="newGpsModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
+<div @click="newGpsModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-md p-6 z-10 max-h-[90vh] overflow-y-auto">
+<h3 class="text-lg font-bold text-zinc-900 mb-4" x-text="isGpsEditMode ? 'EDIT LAPORAN GPS' : 'TAMBAH LAPORAN GPS'"></h3>
+<div class="space-y-4 text-xs">
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">TANGGAL</label>
+<input type="date" x-model="gpsTanggal" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none font-mono font-bold" required>
+</div>
+
+<!-- DIVISI (Dropdown dari database Data Armada) -->
+<div class="relative" x-data="{ openDivDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">DIVISI</label>
+<div class="relative flex items-center">
+<input type="text" x-model="gpsDivisi" @input="gpsDivisi = gpsDivisi.toUpperCase(); gpsNopol = ''; openDivDropdown = true;" @focus="openDivDropdown = true" placeholder="PILIH ATAU KETIK DIVISI" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 pr-8 text-sm outline-none uppercase font-bold" required>
+<button type="button" @click="openDivDropdown = !openDivDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+<div x-show="openDivDropdown && getUniqueArmadaDivisions().length > 0" @click.away="openDivDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="div in getUniqueArmadaDivisions()" :key="div">
+<div @click="gpsDivisi = div; gpsNopol = ''; openDivDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase font-medium" x-text="div"></div>
+</template>
+</div>
+</div>
+
+<!-- NOPOL (Dropdown di-filter dari Divisi yang dipilih berdasarkan database Data Armada) -->
+<div class="relative" x-data="{ openNopolDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">NOPOL (KENDARAAN)</label>
+<div class="relative flex items-center">
+<input type="text" x-model="gpsNopol" @input="gpsNopol = gpsNopol.toUpperCase(); openNopolDropdown = true;" @focus="openNopolDropdown = true" placeholder="PILIH ATAU KETIK NOPOL" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 pr-8 text-sm outline-none uppercase font-mono font-bold" required>
+<button type="button" @click="openNopolDropdown = !openNopolDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+<div x-show="openNopolDropdown && getFilteredArmadaNopol().length > 0" @click.away="openNopolDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="nopol in getFilteredArmadaNopol()" :key="nopol">
+<div @click="gpsNopol = nopol; openNopolDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase font-mono font-bold" x-text="nopol"></div>
+</template>
+</div>
+</div>
+
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">KETERANGAN</label>
+<textarea x-model="gpsKeterangan" @input="gpsKeterangan = gpsKeterangan.toUpperCase()" rows="2" placeholder="Cth. GPS OFFLINE / TIDAK TERDETEKSI" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase" required></textarea>
+</div>
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">WAKTU</label>
+<input type="time" x-model="gpsWaktu" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none font-mono font-bold" required>
+</div>
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">TINDAKAN</label>
+<textarea x-model="gpsTindakan" @input="gpsTindakan = gpsTindakan.toUpperCase()" rows="2" placeholder="Cth. RESTART DEVICE GPS" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase" required></textarea>
+</div>
+<div class="flex justify-end space-x-3 pt-2">
+<button @click="newGpsModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl font-medium transition cursor-pointer">BATAL</button>
+<button @click="saveGps()" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl font-medium transition cursor-pointer" x-text="isGpsEditMode ? 'PERBARUI DATA' : 'SIMPAN DATA'"></button>
+</div>
+</div>
+</div>
+</div>
+
 <!-- Firebase SDKs -->
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -2049,6 +2112,52 @@ getUniqueUsersList() {
     return Array.from(usrs).filter(n => n.includes(q));
 },
 
+getUniqueArmadaDivisions() {
+    const divs = new Set();
+    Object.values(this.armadaData).forEach(item => {
+        if(item.divisi) divs.add(item.divisi.toUpperCase());
+    });
+    const q = (this.gpsDivisi || '').toUpperCase();
+    return Array.from(divs).filter(d => d.includes(q));
+},
+
+getFilteredArmadaNopol() {
+    const nopols = new Set();
+    const selectedDivisi = (this.gpsDivisi || '').trim().toUpperCase();
+    Object.values(this.armadaData).forEach(item => {
+        const itemDivisi = (item.divisi || '').trim().toUpperCase();
+        if (!selectedDivisi || itemDivisi === selectedDivisi) {
+            if (item.nopol) nopols.add(item.nopol.toUpperCase());
+        }
+    });
+    const q = (this.gpsNopol || '').toUpperCase();
+    return Array.from(nopols).filter(n => n.includes(q));
+},
+
+get sortedGpsData() {
+    let list = [];
+    const role = (this.currentUserRole || '').toUpperCase();
+    const user = (this.currentUser || '').toUpperCase();
+
+    for(let key in this.gpsData) {
+        const item = this.gpsData[key];
+        if (role === 'OPERATOR') {
+            if (item.createdBy && item.createdBy.toUpperCase() !== user) {
+                continue;
+            }
+        } else if (role === 'MANAJEMEN' || role === 'ADMIN') {
+            if (this.filterOperator && this.filterOperator !== 'ALL') {
+                if (!item.createdBy || item.createdBy.toUpperCase() !== this.filterOperator.toUpperCase()) {
+                    continue;
+                }
+            }
+        }
+        list.push({ firebaseKey: key, ...item });
+    }
+    list.sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
+    return list;
+},
+
 getUniqueInventarisFields(field) {
     const vals = new Set();
     const selectedKode = (this.newInvKode || '').trim().toUpperCase();
@@ -2635,6 +2744,67 @@ saveArmada() {
 deleteArmada(key) {
     if (confirm('HAPUS DATA ARMADA INI DARI FIREBASE?')) {
         firebase.database().ref('armadaData/' + key).remove();
+    }
+},
+
+// GPS Actions
+openAddGpsModal() {
+    this.isGpsEditMode = false;
+    this.editGpsKey = null;
+    this.gpsTanggal = new Date().toISOString().split('T')[0];
+    this.gpsNopol = '';
+    this.gpsDivisi = '';
+    this.gpsKeterangan = '';
+    this.gpsWaktu = '';
+    this.gpsTindakan = '';
+    this.newGpsModal = true;
+},
+
+editGps(key, item) {
+    this.isGpsEditMode = true;
+    this.editGpsKey = key;
+    this.gpsTanggal = item.tanggal || new Date().toISOString().split('T')[0];
+    this.gpsNopol = item.nopol || '';
+    this.gpsDivisi = item.divisi || '';
+    this.gpsKeterangan = item.keterangan || '';
+    this.gpsWaktu = item.waktu || '';
+    this.gpsTindakan = item.tindakan || '';
+    this.newGpsModal = true;
+},
+
+saveGps() {
+    if (!this.gpsNopol || !this.gpsKeterangan) {
+        alert('NOPOL DAN KETERANGAN WAJIB DIISI!');
+        return;
+    }
+    const payload = {
+        tanggal: this.gpsTanggal || '',
+        nopol: (this.gpsNopol || '').toUpperCase(),
+        divisi: (this.gpsDivisi || '-').toUpperCase(),
+        keterangan: (this.gpsKeterangan || '-').toUpperCase(),
+        waktu: (this.gpsWaktu || '').toUpperCase(),
+        tindakan: (this.gpsTindakan || '-').toUpperCase(),
+        createdBy: this.currentUser || 'ADMIN',
+        updatedAt: Date.now()
+    };
+    const dbRef = firebase.database().ref('gpsData');
+    let promise;
+    if (this.isGpsEditMode && this.editGpsKey) {
+        promise = dbRef.child(this.editGpsKey).update(payload);
+    } else {
+        payload.createdAt = Date.now();
+        promise = dbRef.push(payload);
+    }
+    promise.then(() => {
+        this.isGpsEditMode = false;
+        this.editGpsKey = null;
+        this.newGpsModal = false;
+    }).catch(err => alert('ERROR: ' + err.message));
+},
+
+deleteGps(key) {
+    if (confirm('HAPUS DATA LAPORAN GPS INI?')) {
+        firebase.database().ref('gpsData/' + key).remove();
     }
 },
 
