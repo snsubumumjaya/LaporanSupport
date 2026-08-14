@@ -535,38 +535,72 @@ MENAMPILKAN <span class="font-bold text-zinc-900" x-text="showingRangeStart"></s
 <h3 class="text-base font-bold text-zinc-900">TABEL DATA ARMADA KENDARAAN</h3>
 <p class="text-xs text-zinc-500 mt-0.5">KELOLA DATA DIVISI DAN NOMOR POLISI KENDARAAN.</p>
 </div>
+<div class="flex flex-wrap items-center gap-2">
+<input type="text" x-model="armadaSearchQuery" @input="armadaCurrentPage = 1" placeholder="CARI ARMADA..." class="bg-zinc-100 border-none rounded-xl px-3 py-2 text-xs text-zinc-900 outline-none uppercase">
+
+<div class="relative" x-data="{ viewDropdown: false }">
+<button @click="viewDropdown = !viewDropdown" class="flex items-center space-x-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">
+<span>VIEW: <span x-text="armadaRowsPerPage"></span></span>
+<i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-500"></i>
+</button>
+<div x-show="viewDropdown" @click.away="viewDropdown = false" class="absolute right-0 mt-1 w-28 bg-white border border-zinc-200 rounded-xl shadow-lg py-1 z-50 text-xs font-medium" x-cloak>
+<template x-for="num in [5, 10, 25, 50, 100]" :key="num">
+<div @click="armadaRowsPerPage = num; armadaCurrentPage = 1; viewDropdown = false" class="px-3 py-1.5 hover:bg-zinc-100 cursor-pointer flex items-center justify-between">
+<span x-text="num + ' DATA'"></span>
+<i data-lucide="check" class="w-3.5 h-3.5 text-zinc-500" x-show="armadaRowsPerPage === num"></i>
+</div>
+</template>
+</div>
+</div>
+
 <button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddArmadaModal()" class="inline-flex items-center justify-center px-3.5 py-2 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
 <i data-lucide="plus" class="w-3.5 h-3.5 mr-1.5"></i>
 TAMBAH ARMADA
 </button>
 </div>
+</div>
 <div class="overflow-x-auto">
-<table class="w-full text-left border-collapse border border-zinc-200 text-xs">
+<table class="w-full text-left border-collapse">
 <thead>
-<tr class="bg-zinc-100 text-zinc-800 font-extrabold text-[13px] text-center border-b border-zinc-200">
-<th class="py-3 px-3 border-r border-zinc-200">DIVISI</th>
-<th class="py-3 px-3 border-r border-zinc-200">NOPOL</th>
+<tr class="border-b border-zinc-100 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+<th class="py-3 px-3">DIVISI</th>
+<th class="py-3 px-3">NOPOL</th>
 <th x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-3 text-right">AKSI</th>
 </tr>
 </thead>
-<tbody class="divide-y divide-zinc-200 text-xs text-center align-middle" x-init="$watch('armadaData', () => setTimeout(() => lucide.createIcons(), 50))">
-<template x-for="(item, key) in armadaData" :key="key">
+<tbody class="divide-y divide-zinc-100 text-sm" x-init="$watch('paginatedArmadaList', () => setTimeout(() => lucide.createIcons(), 50))">
+<template x-for="item in paginatedArmadaList" :key="item.firebaseKey">
 <tr class="hover:bg-zinc-50/60 transition">
-<td class="py-3 px-3 border-r border-zinc-200 font-bold" x-text="(item.divisi || '-').toUpperCase()"></td>
-<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-zinc-900" x-text="(item.nopol || '-').toUpperCase()"></td>
-<td x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
-<button @click="editArmada(key, item)" class="text-zinc-400 hover:text-amber-600 transition cursor-pointer" title="EDIT"><i data-lucide="pencil" class="w-4 h-4 inline"></i></button>
-<button @click="deleteArmada(key)" class="text-zinc-400 hover:text-rose-600 transition cursor-pointer" title="HAPUS"><i data-lucide="trash-2" class="w-4 h-4 inline"></i></button>
+<td class="py-3.5 px-3 font-medium text-zinc-900 text-xs" x-text="(item.divisi || '-').toUpperCase()"></td>
+<td class="py-3.5 px-3 font-mono font-bold text-zinc-900 text-xs" x-text="(item.nopol || '-').toUpperCase()"></td>
+<td x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-3 text-right space-x-2 whitespace-nowrap">
+<button @click="editArmada(item.firebaseKey, item)" class="text-zinc-400 hover:text-amber-600 transition cursor-pointer" title="EDIT"><i data-lucide="pencil" class="w-4 h-4 inline"></i></button>
+<button @click="deleteArmada(item.firebaseKey)" class="text-zinc-400 hover:text-rose-600 transition cursor-pointer" title="HAPUS"><i data-lucide="trash-2" class="w-4 h-4 inline"></i></button>
 </td>
 </tr>
 </template>
-<template x-if="Object.keys(armadaData).length === 0">
+<template x-if="totalArmadaCount === 0">
 <tr>
 <td :colspan="currentUserRole === 'MANAJEMEN' ? 2 : 3" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA ARMADA DI FIREBASE.</td>
 </tr>
 </template>
 </tbody>
 </table>
+</div>
+
+<div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 mt-4 border-t border-zinc-100 text-xs text-zinc-500" x-show="totalArmadaCount > 0" x-init="$watch('paginatedArmadaList', () => setTimeout(() => lucide.createIcons(), 50))">
+<div>
+MENAMPILKAN <span class="font-bold text-zinc-900" x-text="showingArmadaStart"></span> - <span class="font-bold text-zinc-900" x-text="showingArmadaEnd"></span> DARI <span class="font-bold text-zinc-900" x-text="totalArmadaCount"></span> DATA
+</div>
+<div class="flex items-center space-x-2">
+<button @click="if(armadaCurrentPage > 1) armadaCurrentPage--" :disabled="armadaCurrentPage === 1" class="w-8 h-8 rounded-lg border border-zinc-200 hover:bg-zinc-100 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center font-bold">
+<i data-lucide="chevron-left" class="w-4 h-4"></i>
+</button>
+<span class="px-2 font-bold text-zinc-900" x-text="armadaCurrentPage + ' / ' + (totalArmadaPages || 1)"></span>
+<button @click="if(armadaCurrentPage < totalArmadaPages) armadaCurrentPage++" :disabled="armadaCurrentPage >= totalArmadaPages" class="w-8 h-8 rounded-lg border border-zinc-200 hover:bg-zinc-100 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center font-bold">
+<i data-lucide="chevron-right" class="w-4 h-4"></i>
+</button>
+</div>
 </div>
 </div>
 </div>
@@ -1588,6 +1622,16 @@ inventarisRowsPerPage: 5,
 inventarisCurrentPage: 1,
 inventarisSearchQuery: '',
 
+// Pagination & Search for Armada Table
+armadaRowsPerPage: 5,
+armadaCurrentPage: 1,
+armadaSearchQuery: '',
+
+// Pagination & Search for Armada Table
+armadaRowsPerPage: 5,
+armadaCurrentPage: 1,
+armadaSearchQuery: '',
+
 // Date Range Filter for Laporan Penanganan (Default: Bulan ini dari tgl 1 s/d akhir bulan)
 filterDateStart: (() => {
     const now = new Date();
@@ -2175,6 +2219,47 @@ getUniqueInventarisFields(field) {
 
     const q = (this[field === 'kode' ? 'newInvKode' : (field === 'name' ? 'newInvName' : 'newInvNoDymo')] || '').toUpperCase();
     return Array.from(vals).filter(v => v.includes(q));
+},
+
+// Computed for Armada Pagination & Search
+get filteredArmadaEntries() {
+    let list = [];
+    for(let key in this.armadaData) {
+        list.push({ firebaseKey: key, ...this.armadaData[key] });
+    }
+    const query = (this.armadaSearchQuery || '').trim().toUpperCase();
+    if (query) {
+        list = list.filter(item => 
+            (item.divisi || '').toUpperCase().includes(query) ||
+            (item.nopol || '').toUpperCase().includes(query)
+        );
+    }
+    list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    return list;
+},
+
+get totalArmadaCount() {
+    return this.filteredArmadaEntries.length;
+},
+
+get totalArmadaPages() {
+    return Math.ceil(this.totalArmadaCount / this.armadaRowsPerPage) || 1;
+},
+
+get paginatedArmadaList() {
+    const start = (this.armadaCurrentPage - 1) * this.armadaRowsPerPage;
+    const end = start + this.armadaRowsPerPage;
+    return this.filteredArmadaEntries.slice(start, end);
+},
+
+get showingArmadaStart() {
+    if (this.totalArmadaCount === 0) return 0;
+    return (this.armadaCurrentPage - 1) * this.armadaRowsPerPage + 1;
+},
+
+get showingArmadaEnd() {
+    const end = this.armadaCurrentPage * this.armadaRowsPerPage;
+    return end > this.totalArmadaCount ? this.totalArmadaCount : end;
 },
 
 // Computed for Inventaris Pagination & Search
