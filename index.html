@@ -160,6 +160,18 @@ MASUK SISTEM
 <span>PENANGANAN</span>
 </a>
 </template>
+<template x-if="hasLaporanAccess('penangananLuar')">
+<a @click="activeTab = 'laporan'; laporanSubTab = 'penangananLuar'" :class="(activeTab === 'laporan' && laporanSubTab === 'penangananLuar') ? 'text-zinc-900 font-semibold bg-zinc-50' : 'text-zinc-500 hover:text-zinc-900'" class="flex items-center space-x-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer">
+<span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+<span>PENANGANAN DILUAR JAM KERJA</span>
+</a>
+</template>
+<template x-if="hasLaporanAccess('pembelian')">
+<a @click="activeTab = 'laporan'; laporanSubTab = 'pembelian'" :class="(activeTab === 'laporan' && laporanSubTab === 'pembelian') ? 'text-zinc-900 font-semibold bg-zinc-50' : 'text-zinc-500 hover:text-zinc-900'" class="flex items-center space-x-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer">
+<span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+<span>PEMBELIAN INVENTARIS</span>
+</a>
+</template>
 <template x-if="hasLaporanAccess('maintance')">
 <a @click="activeTab = 'laporan'; laporanSubTab = 'maintance'" :class="(activeTab === 'laporan' && laporanSubTab === 'maintance') ? 'text-zinc-900 font-semibold bg-zinc-50' : 'text-zinc-500 hover:text-zinc-900'" class="flex items-center space-x-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer">
 <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
@@ -273,6 +285,12 @@ MASUK SISTEM
 </template>
 <template x-if="hasLaporanAccess('penanganan')">
 <a @click="activeTab = 'laporan'; laporanSubTab = 'penanganan'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">PENANGANAN</a>
+</template>
+<template x-if="hasLaporanAccess('penangananLuar')">
+<a @click="activeTab = 'laporan'; laporanSubTab = 'penangananLuar'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">PENANGANAN DILUAR JAM KERJA</a>
+</template>
+<template x-if="hasLaporanAccess('pembelian')">
+<a @click="activeTab = 'laporan'; laporanSubTab = 'pembelian'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">PEMBELIAN INVENTARIS</a>
 </template>
 <template x-if="hasLaporanAccess('maintance')">
 <a @click="activeTab = 'laporan'; laporanSubTab = 'maintance'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">MAINTANCE KOMPUTER</a>
@@ -1015,6 +1033,7 @@ TAMBAH LAPORAN GPS
 <table class="w-full text-left border-collapse border border-zinc-200 text-xs">
 <thead>
 <tr class="bg-zinc-100 text-zinc-800 font-extrabold text-[13px] text-center border-b border-zinc-200">
+<th class="py-3 px-3 border-r border-zinc-200">NO</th>
 <th class="py-3 px-3 border-r border-zinc-200">TANGGAL</th>
 <th class="py-3 px-3 border-r border-zinc-200">NOPOL</th>
 <th class="py-3 px-3 border-r border-zinc-200">DIVISI</th>
@@ -1026,8 +1045,9 @@ TAMBAH LAPORAN GPS
 </tr>
 </thead>
 <tbody class="divide-y divide-zinc-200 text-xs text-center align-middle" x-init="$watch('sortedGpsData', () => setTimeout(() => lucide.createIcons(), 50))">
-<template x-for="item in sortedGpsData" :key="item.firebaseKey">
+<template x-for="(item, idx) in sortedGpsData" :key="item.firebaseKey">
 <tr class="hover:bg-zinc-50/60 transition">
+<td class="py-3 px-3 border-r border-zinc-200 font-bold text-center" x-text="idx + 1"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono font-medium" x-text="formatDateDisplay(item.tanggal)"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-zinc-900" x-text="(item.nopol || '-').toUpperCase()"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-semibold" x-text="(item.divisi || '-').toUpperCase()"></td>
@@ -1043,7 +1063,7 @@ TAMBAH LAPORAN GPS
 </template>
 <template x-if="sortedGpsData.length === 0">
 <tr>
-<td :colspan="currentUserRole === 'MANAJEMEN' ? 7 : 8" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA LAPORAN GPS.</td>
+<td :colspan="currentUserRole === 'MANAJEMEN' ? 8 : 9" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA LAPORAN GPS.</td>
 </tr>
 </template>
 </tbody>
@@ -1356,6 +1376,7 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <table class="w-full text-left border-collapse border border-zinc-200 text-xs">
 <thead>
 <tr class="bg-zinc-100 text-zinc-800 font-extrabold text-[13px] text-center border-b border-zinc-200">
+<th class="py-3 px-3 border-r border-zinc-200">NO</th>
 <th class="py-3 px-3 border-r border-zinc-200">TANGGAL, BULAN & TAHUN</th>
 <th class="py-3 px-3 border-r border-zinc-200">PEMBELIAN KUOTA (GB)</th>
 <th class="py-3 px-3 border-r border-zinc-200">SISA KUOTA (GB)</th>
@@ -1368,6 +1389,7 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <tbody class="divide-y divide-zinc-200 text-xs text-center align-middle" x-init="$watch('sortedOrbitData', () => setTimeout(() => lucide.createIcons(), 50))">
 <template x-for="(item, idx) in sortedOrbitData" :key="item.firebaseKey">
 <tr class="hover:bg-zinc-50/60 transition">
+<td class="py-3 px-3 border-r border-zinc-200 font-bold text-center" x-text="idx + 1"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold" x-text="formatDateDisplay(item.tanggal)"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-emerald-600" x-text="item.beliGb !== '' && item.beliGb !== null && item.beliGb !== undefined && !isNaN(item.beliGb) && Number(item.beliGb) > 0 ? item.beliGb + ' GB' : '-'"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold" x-text="item.sisaGb !== '' && item.sisaGb !== null && item.sisaGb !== undefined && !isNaN(item.sisaGb) ? item.sisaGb + ' GB' : '-'"></td>
@@ -1382,7 +1404,7 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </template>
 <template x-if="sortedOrbitData.length === 0">
 <tr>
-<td :colspan="currentUserRole === 'MANAJEMEN' ? 7 : 8" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA PEMAKAIAN KUOTA ORBIT.</td>
+<td :colspan="currentUserRole === 'MANAJEMEN' ? 8 : 9" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA PEMAKAIAN KUOTA ORBIT.</td>
 </tr>
 </template>
 </tbody>
@@ -1489,6 +1511,7 @@ TAMBAH DATA AIR
 <table class="w-full text-left border-collapse border border-zinc-200 text-xs">
 <thead>
 <tr class="bg-zinc-100 text-zinc-800 font-extrabold text-[13px] text-center border-b border-zinc-200">
+<th class="py-3 px-3 border-r border-zinc-200">NO</th>
 <th class="py-3 px-3 border-r border-zinc-200">BULAN / TAHUN</th>
 <th class="py-3 px-3 border-r border-zinc-200">LOKASI</th>
 <th class="py-3 px-3 border-r border-zinc-200">METER AWAL (M3)</th>
@@ -1500,8 +1523,9 @@ TAMBAH DATA AIR
 </tr>
 </thead>
 <tbody class="divide-y divide-zinc-200 text-xs text-center align-middle" x-init="$watch('sortedAirData', () => setTimeout(() => lucide.createIcons(), 50))">
-<template x-for="item in sortedAirData" :key="item.firebaseKey">
+<template x-for="(item, idx) in sortedAirData" :key="item.firebaseKey">
 <tr class="hover:bg-zinc-50/60 transition">
+<td class="py-3 px-3 border-r border-zinc-200 font-bold text-center" x-text="idx + 1"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-bold font-mono" x-text="formatBulanDisplay(item.bulan)"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-semibold" x-text="(item.lokasi || '-').toUpperCase()"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono" x-text="item.meterAwal || 0"></td>
@@ -1517,7 +1541,7 @@ TAMBAH DATA AIR
 </template>
 <template x-if="sortedAirData.length === 0">
 <tr>
-<td :colspan="currentUserRole === 'MANAJEMEN' ? 7 : 8" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA PENGGUNAAN AIR.</td>
+<td :colspan="currentUserRole === 'MANAJEMEN' ? 8 : 9" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA PENGGUNAAN AIR.</td>
 </tr>
 </template>
 </tbody>
@@ -1596,13 +1620,14 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <table id="laporanTable" class="w-full text-left border-collapse border border-zinc-200 text-xs">
 <thead>
 <tr class="bg-zinc-100 text-zinc-800 font-extrabold text-[13px] text-center border-b border-zinc-200">
-<th colspan="5" class="py-3 px-2 border-r border-zinc-200 uppercase text-center tracking-wide font-extrabold">MASALAH</th>
+<th colspan="6" class="py-3 px-2 border-r border-zinc-200 uppercase text-center tracking-wide font-extrabold">MASALAH</th>
 <th colspan="2" class="py-3 px-2 border-r border-zinc-200 uppercase text-center tracking-wide font-extrabold">SOLUSI</th>
 <th rowspan="2" class="py-3 px-2 uppercase align-middle text-center tracking-wide font-extrabold text-[13px]">STATUS</th>
 <th x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" rowspan="2" class="py-3 px-2 uppercase align-middle text-center tracking-wide font-extrabold text-[13px]">AKUN</th>
 <th x-show="currentUserRole !== 'MANAJEMEN'" rowspan="2" class="py-3 px-2 uppercase align-middle text-right no-export tracking-wide font-extrabold text-[13px]">AKSI</th>
 </tr>
 <tr class="bg-zinc-50 text-zinc-800 font-bold text-[12px] border-b border-zinc-200 text-center">
+<th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">NO</th>
 <th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">TGL</th>
 <th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">DIVISI</th>
 <th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">KODE USER</th>
@@ -1613,8 +1638,9 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </tr>
 </thead>
 <tbody class="divide-y divide-zinc-200 text-xs align-middle" x-init="$watch('sortedLaporanPenanganans', () => setTimeout(() => lucide.createIcons(), 50))">
-<template x-for="item in sortedLaporanPenanganans" :key="item.firebaseKey">
+<template x-for="(item, idx) in sortedLaporanPenanganans" :key="item.firebaseKey">
 <tr class="hover:bg-zinc-50/60 transition">
+<td class="py-3 px-2 border-r border-zinc-200 font-bold text-center align-middle text-[11px]" x-text="idx + 1"></td>
 <td class="py-3 px-2 border-r border-zinc-200 font-medium text-center align-middle text-[11px]" x-text="formatDateDisplay(item.tglMasalah)"></td>
 <td class="py-3 px-2 border-r border-zinc-200 font-medium text-center align-middle text-[11px]" x-text="formatDivisiDisplay(item.divisi)"></td>
 <td class="py-3 px-2 border-r border-zinc-200 font-mono font-medium text-center align-middle text-[11px]" x-text="(item.kode || '-').toUpperCase()"></td>
@@ -1632,7 +1658,247 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </template>
 <template x-if="sortedLaporanPenanganans.length === 0">
 <tr>
-<td :colspan="currentUserRole === 'MANAJEMEN' ? 9 : (currentUserRole === 'ADMIN' ? 10 : 9)" class="py-12 text-center text-xs text-zinc-400">TIDAK ADA DATA LAPORAN PENANGANAN PADA RENTANG TANGGAL TERSEBUT.</td>
+<td :colspan="currentUserRole === 'MANAJEMEN' ? 10 : (currentUserRole === 'ADMIN' ? 11 : 10)" class="py-12 text-center text-xs text-zinc-400">TIDAK ADA DATA LAPORAN PENANGANAN PADA RENTANG TANGGAL TERSEBUT.</td>
+</tr>
+</template>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- Sub-view 3: Laporan Penanganan Diluar Jam Kerja (Multi-level Header Table) -->
+<div x-show="laporanSubTab === 'penangananLuar'" class="space-y-6" x-cloak>
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+<div>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 mb-2">
+<i data-lucide="alarm-clock" class="w-3 h-3 mr-1.5 text-amber-600"></i>
+DILUAR JAM KERJA
+</span>
+<h1 class="text-2xl font-bold tracking-tight text-zinc-900">LAPORAN PENANGANAN DILUAR JAM KERJA</h1>
+<p class="text-sm text-zinc-500 mt-0.5">REKAPITULASI MASALAH DAN SOLUSI YANG DITANGANI DI LUAR JAM KERJA.</p>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<!-- Date Range Filter Controls -->
+<div class="flex items-center space-x-2 bg-zinc-100 px-3 py-1.5 rounded-xl text-xs">
+<span class="font-semibold text-zinc-500">DARI:</span>
+<input type="date" x-model="filterLuarDateStart" class="bg-transparent outline-none font-mono text-xs font-bold text-zinc-800">
+<span class="font-semibold text-zinc-500">S/D:</span>
+<input type="date" x-model="filterLuarDateEnd" class="bg-transparent outline-none font-mono text-xs font-bold text-zinc-800">
+<button @click="resetLuarDateFilter()" class="text-zinc-400 hover:text-zinc-800 font-bold ml-1 text-xs px-1.5 py-0.5 bg-zinc-200 rounded" title="RESET BULAN INI">RESET</button>
+</div>
+
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddLaporanPenangananLuarModal()" class="inline-flex items-center justify-center px-3.5 py-2.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
+<i data-lucide="plus" class="w-3.5 h-3.5 mr-1.5"></i>
+TAMBAH LAPORAN
+</button>
+
+<!-- Export Dropdown (.xls, .csv, .pdf) -->
+<div class="relative" x-data="{ exportDropdown: false }">
+<button @click="exportDropdown = !exportDropdown" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-xs font-medium rounded-xl transition cursor-pointer">
+<i data-lucide="download" class="w-4 h-4 mr-2"></i>
+EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
+</button>
+<div x-show="exportDropdown" @click.away="exportDropdown = false" class="absolute right-0 mt-1 w-36 bg-white border border-zinc-200 rounded-xl shadow-xl py-1 z-50 text-xs font-medium" x-cloak>
+<div @click="exportTableLuar('xls'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
+<span>EXPORT .XLS</span>
+</div>
+<div @click="exportTableLuar('csv'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-600"></i>
+<span>EXPORT .CSV</span>
+</div>
+<div @click="exportTableLuar('pdf'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-code" class="w-3.5 h-3.5 text-rose-600"></i>
+<span>EXPORT .PDF</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Filter Operator Khusus Role Manajemen & Admin -->
+<div x-show="currentUserRole === 'MANAJEMEN' || currentUserRole === 'ADMIN'" class="bg-white p-4 rounded-2xl border border-zinc-200/80 shadow-xs flex items-center justify-center space-x-3 text-xs">
+<span class="font-semibold text-zinc-500 uppercase">FILTER AKUN OPERATOR:</span>
+<select x-model="filterOperator" class="bg-zinc-100 border border-zinc-200 rounded-xl px-4 py-2 font-bold text-zinc-800 outline-none uppercase">
+<option value="ALL">SEMUA OPERATOR</option>
+<template x-for="op in getRegisteredOperators()" :key="op">
+<option :value="op" x-text="op"></option>
+</template>
+</select>
+</div>
+
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-base font-bold text-zinc-900">TABEL LAPORAN MASALAH & SOLUSI (LUAR JAM KERJA)</h3>
+<span class="text-xs bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-lg font-semibold" x-text="'MENAMPILKAN ' + sortedLaporanPenangananLuar.length + ' DARI ' + roleFilteredLuarTotalCount + ' DATA'"></span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse border border-zinc-200 text-xs">
+<thead>
+<tr class="bg-zinc-100 text-zinc-800 font-extrabold text-[13px] text-center border-b border-zinc-200">
+<th colspan="7" class="py-3 px-2 border-r border-zinc-200 uppercase text-center tracking-wide font-extrabold">MASALAH</th>
+<th colspan="2" class="py-3 px-2 border-r border-zinc-200 uppercase text-center tracking-wide font-extrabold">SOLUSI</th>
+<th rowspan="2" class="py-3 px-2 uppercase align-middle text-center tracking-wide font-extrabold text-[13px]">STATUS</th>
+<th x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" rowspan="2" class="py-3 px-2 uppercase align-middle text-center tracking-wide font-extrabold text-[13px]">AKUN</th>
+<th x-show="currentUserRole !== 'MANAJEMEN'" rowspan="2" class="py-3 px-2 uppercase align-middle text-right no-export tracking-wide font-extrabold text-[13px]">AKSI</th>
+</tr>
+<tr class="bg-zinc-50 text-zinc-800 font-bold text-[12px] border-b border-zinc-200 text-center">
+<th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">NO</th>
+<th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">TGL</th>
+<th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">JAM</th>
+<th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">DIVISI</th>
+<th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">KODE USER</th>
+<th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">JENIS</th>
+<th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">KETERANGAN</th>
+<th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">TGL</th>
+<th class="py-2.5 px-2 border-r border-zinc-200 font-bold text-[12px]">KETERANGAN</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-zinc-200 text-xs align-middle" x-init="$watch('sortedLaporanPenangananLuar', () => setTimeout(() => lucide.createIcons(), 50))">
+<template x-for="(item, idx) in sortedLaporanPenangananLuar" :key="item.firebaseKey">
+<tr class="hover:bg-zinc-50/60 transition">
+<td class="py-3 px-2 border-r border-zinc-200 font-bold text-center align-middle text-[11px]" x-text="idx + 1"></td>
+<td class="py-3 px-2 border-r border-zinc-200 font-medium text-center align-middle text-[11px]" x-text="formatDateDisplay(item.tglMasalah)"></td>
+<td class="py-3 px-2 border-r border-zinc-200 font-mono font-medium text-center align-middle text-[11px]" x-text="(item.jam || '-').toUpperCase()"></td>
+<td class="py-3 px-2 border-r border-zinc-200 font-medium text-center align-middle text-[11px]" x-text="formatDivisiDisplay(item.divisi)"></td>
+<td class="py-3 px-2 border-r border-zinc-200 font-mono font-medium text-center align-middle text-[11px]" x-text="(item.kode || '-').toUpperCase()"></td>
+<td class="py-3 px-2 border-r border-zinc-200 font-medium text-center align-middle text-[11px]" x-text="(item.jenis || '-').toUpperCase()"></td>
+<td class="py-3 px-2 border-r border-zinc-200 font-normal text-center align-middle text-[11px] max-w-xs truncate" x-text="(item.keteranganMasalah || '-').toUpperCase()"></td>
+<td class="py-3 px-2 border-r border-zinc-200 font-medium text-center align-middle text-[11px]" x-text="formatDateDisplay(item.tglSolusi)"></td>
+<td class="py-3 px-2 border-r border-zinc-200 font-normal text-center align-middle text-[11px] max-w-xs truncate" x-text="(item.keteranganSolusi || '-').toUpperCase()"></td>
+<td class="py-3 px-2 text-center align-middle font-semibold text-[11px]" :class="item.status === 'OK' ? 'text-emerald-600' : 'text-amber-600'" x-text="(item.status || 'PENDING').toUpperCase()"></td>
+<td x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-2 text-center align-middle font-semibold text-[11px] text-zinc-600" x-text="(item.createdBy || '-').toUpperCase()"></td>
+<td x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-2 text-right space-x-1.5 whitespace-nowrap align-middle no-export">
+<button @click="editLaporanPenangananLuar(item.firebaseKey, item)" class="text-zinc-400 hover:text-amber-600 transition cursor-pointer" title="EDIT"><i data-lucide="pencil" class="w-4 h-4 inline"></i></button>
+<button @click="deleteLaporanPenangananLuar(item.firebaseKey)" class="text-zinc-400 hover:text-rose-600 transition cursor-pointer" title="HAPUS"><i data-lucide="trash-2" class="w-4 h-4 inline"></i></button>
+</td>
+</tr>
+</template>
+<template x-if="sortedLaporanPenangananLuar.length === 0">
+<tr>
+<td :colspan="currentUserRole === 'MANAJEMEN' ? 11 : (currentUserRole === 'ADMIN' ? 12 : 11)" class="py-12 text-center text-xs text-zinc-400">TIDAK ADA DATA LAPORAN PENANGANAN DILUAR JAM KERJA PADA RENTANG TANGGAL TERSEBUT.</td>
+</tr>
+</template>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- Sub-view: PEMBELIAN INVENTARIS -->
+<div x-show="laporanSubTab === 'pembelian'" class="space-y-6" x-cloak>
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-800 border border-zinc-200 mb-2">
+<i data-lucide="shopping-cart" class="w-3 h-3 mr-1.5 text-emerald-600"></i>
+PEMBELIAN INVENTARIS
+</span>
+<h1 class="text-2xl font-bold tracking-tight text-zinc-900">LAPORAN PEMBELIAN INVENTARIS</h1>
+<p class="text-sm text-zinc-500 mt-0.5">PENCATATAN PEMBELIAN BARANG INVENTARIS BARU.</p>
+</div>
+<div class="flex items-center space-x-3">
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddPembelianModal()" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
+<i data-lucide="plus" class="w-4 h-4 mr-1.5"></i>
+TAMBAH PEMBELIAN
+</button>
+
+<!-- Export Dropdown (.xls, .csv, .pdf) untuk Pembelian -->
+<div class="relative" x-data="{ exportDropdown: false }">
+<button @click="exportDropdown = !exportDropdown" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-xs font-medium rounded-xl transition cursor-pointer">
+<i data-lucide="download" class="w-4 h-4 mr-2"></i>
+EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
+</button>
+<div x-show="exportDropdown" @click.away="exportDropdown = false" class="absolute right-0 mt-1 w-36 bg-white border border-zinc-200 rounded-xl shadow-xl py-1 z-50 text-xs font-medium" x-cloak>
+<div @click="exportPembelianTable('xls'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
+<span>EXPORT .XLS</span>
+</div>
+<div @click="exportPembelianTable('csv'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-600"></i>
+<span>EXPORT .CSV</span>
+</div>
+<div @click="exportPembelianTable('pdf'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-code" class="w-3.5 h-3.5 text-rose-600"></i>
+<span>EXPORT .PDF</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Filter Operator & Divisi -->
+<div class="bg-white p-4 rounded-2xl border border-zinc-200/80 shadow-xs flex flex-wrap items-center justify-center gap-4 text-xs">
+<div x-show="currentUserRole === 'MANAJEMEN' || currentUserRole === 'ADMIN'" class="flex items-center space-x-3">
+<span class="font-semibold text-zinc-500 uppercase">FILTER AKUN OPERATOR:</span>
+<select x-model="filterOperator" class="bg-zinc-100 border border-zinc-200 rounded-xl px-4 py-2 font-bold text-zinc-800 outline-none uppercase">
+<option value="ALL">SEMUA OPERATOR</option>
+<template x-for="op in getRegisteredOperators()" :key="op">
+<option :value="op" x-text="op"></option>
+</template>
+</select>
+</div>
+<div class="flex items-center space-x-3">
+<span class="font-semibold text-zinc-500 uppercase">FILTER DIVISI:</span>
+<select x-model="filterPembelianDivisi" class="bg-zinc-100 border border-zinc-200 rounded-xl px-4 py-2 font-bold text-zinc-800 outline-none uppercase">
+<option value="ALL">SEMUA DIVISI</option>
+<template x-for="d in divisiOptions" :key="d">
+<option :value="d" x-text="d"></option>
+</template>
+</select>
+</div>
+<div class="flex items-center space-x-2 bg-zinc-100 px-3 py-1.5 rounded-xl">
+<span class="font-semibold text-zinc-500 uppercase">CARI:</span>
+<input type="text" x-model="pembelianSearchQuery" placeholder="NAMA BARANG / MERK / DYMO..." class="bg-transparent outline-none font-bold text-zinc-800 text-xs uppercase w-52">
+</div>
+</div>
+
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-base font-bold text-zinc-900">TABEL PEMBELIAN INVENTARIS</h3>
+<span class="text-xs bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-lg font-semibold" x-text="'MENAMPILKAN ' + sortedPembelianData.length + ' DATA'"></span>
+</div>
+<div class="overflow-x-auto w-full">
+<table class="w-full text-left border-collapse border border-zinc-200 text-xs whitespace-nowrap">
+<thead>
+<tr class="bg-zinc-100 text-zinc-800 font-extrabold text-[13px] text-center border-b border-zinc-200">
+<th class="py-3 px-3 border-r border-zinc-200">NO</th>
+<th class="py-3 px-3 border-r border-zinc-200">TANGGAL</th>
+<th class="py-3 px-3 border-r border-zinc-200">KODE</th>
+<th class="py-3 px-3 border-r border-zinc-200">NAMA BARANG</th>
+<th class="py-3 px-3 border-r border-zinc-200">MERK</th>
+<th class="py-3 px-3 border-r border-zinc-200">SPEK TAMBAHAN</th>
+<th class="py-3 px-3 border-r border-zinc-200">DEVISI</th>
+<th class="py-3 px-3 border-r border-zinc-200">USER</th>
+<th class="py-3 px-3 border-r border-zinc-200">KETERANGAN</th>
+<th class="py-3 px-3 border-r border-zinc-200">NO DYMO</th>
+<th x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-3 border-r border-zinc-200">AKUN</th>
+<th x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-3 text-right">AKSI</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-zinc-200 text-xs text-center align-middle" x-init="$watch('sortedPembelianData', () => setTimeout(() => lucide.createIcons(), 50))">
+<template x-for="(item, idx) in sortedPembelianData" :key="item.firebaseKey">
+<tr class="hover:bg-zinc-50/60 transition">
+<td class="py-3 px-3 border-r border-zinc-200 font-bold" x-text="idx + 1"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono font-medium" x-text="formatDateDisplay(item.tanggal)"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-zinc-900" x-text="(item.kode || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-semibold" x-text="(item.namaBarang || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200" x-text="(item.merk || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 max-w-xs truncate" x-text="(item.spekTambahan || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-bold" x-text="(item.divisi || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-medium" x-text="(item.user || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 max-w-xs truncate" x-text="(item.keterangan || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold" x-text="(item.noDymo || '-').toUpperCase()"></td>
+<td x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-2 border-r border-zinc-200 font-semibold text-zinc-600" x-text="(item.createdBy || '-').toUpperCase()"></td>
+<td x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
+<button @click="editPembelian(item.firebaseKey, item)" class="text-zinc-400 hover:text-amber-600 transition cursor-pointer" title="EDIT"><i data-lucide="pencil" class="w-4 h-4 inline"></i></button>
+<button @click="deletePembelian(item.firebaseKey)" class="text-zinc-400 hover:text-rose-600 transition cursor-pointer" title="HAPUS"><i data-lucide="trash-2" class="w-4 h-4 inline"></i></button>
+</td>
+</tr>
+</template>
+<template x-if="sortedPembelianData.length === 0">
+<tr>
+<td :colspan="currentUserRole === 'MANAJEMEN' ? 11 : 12" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA PEMBELIAN INVENTARIS.</td>
 </tr>
 </template>
 </tbody>
@@ -1681,6 +1947,14 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <label class="flex items-center space-x-2 cursor-pointer">
 <input type="checkbox" value="penanganan" x-model="sysUserLaporanAccess" class="rounded border-zinc-300 text-zinc-900 focus:ring-0">
 <span class="font-medium text-zinc-700">PENANGANAN</span>
+</label>
+<label class="flex items-center space-x-2 cursor-pointer">
+<input type="checkbox" value="penangananLuar" x-model="sysUserLaporanAccess" class="rounded border-zinc-300 text-zinc-900 focus:ring-0">
+<span class="font-medium text-zinc-700">PENANGANAN DILUAR JAM KERJA</span>
+</label>
+<label class="flex items-center space-x-2 cursor-pointer">
+<input type="checkbox" value="pembelian" x-model="sysUserLaporanAccess" class="rounded border-zinc-300 text-zinc-900 focus:ring-0">
+<span class="font-medium text-zinc-700">PEMBELIAN INVENTARIS</span>
 </label>
 <label class="flex items-center space-x-2 cursor-pointer">
 <input type="checkbox" value="maintance" x-model="sysUserLaporanAccess" class="rounded border-zinc-300 text-zinc-900 focus:ring-0">
@@ -2048,6 +2322,221 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <div class="flex justify-end space-x-3 pt-2">
 <button @click="newLaporanPenangananModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-xs font-medium transition cursor-pointer">BATAL</button>
 <button @click="saveLaporanPenanganan()" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl text-xs font-medium transition cursor-pointer" x-text="isLaporanPenangananEditMode ? 'PERBARUI DATA' : 'SIMPAN DATA'"></button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODAL: Tambah / Edit Laporan Penanganan Diluar Jam Kerja (Masalah & Solusi) -->
+<div x-show="newLaporanPenangananLuarModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
+<div @click="newLaporanPenangananLuarModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-lg p-6 z-10 max-h-[90vh] overflow-y-auto">
+<div class="flex items-center space-x-2 mb-4">
+<i data-lucide="alarm-clock" class="w-5 h-5 text-amber-600"></i>
+<h3 class="text-lg font-bold text-zinc-900" x-text="isLaporanPenangananLuarEditMode ? 'EDIT LAPORAN DILUAR JAM KERJA' : 'TAMBAH LAPORAN DILUAR JAM KERJA'"></h3>
+</div>
+<div class="space-y-4 text-xs">
+
+<!-- PILIH DATA PENDING (JIKA ADA) -->
+<div x-show="!isLaporanPenangananLuarEditMode && getPendingLaporanLuarList().length > 0" class="p-3 bg-amber-50 rounded-xl border border-amber-200 space-y-2">
+<label class="block font-bold text-amber-800 uppercase">PILIH DARI DATA PENANGANAN PENDING (OPSIONAL)</label>
+<select @change="applyPendingLaporanLuar($event.target.value); $event.target.value = '';" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 outline-none font-bold text-amber-900 uppercase">
+<option value="">-- PILIH LAPORAN PENDING --</option>
+<template x-for="item in getPendingLaporanLuarList()" :key="item.firebaseKey">
+<option :value="item.firebaseKey" x-text="item.tglMasalah + ' | ' + item.divisi + ' | ' + item.keteranganMasalah"></option>
+</template>
+</select>
+</div>
+
+<div class="p-3 bg-zinc-50 rounded-xl border border-zinc-200 space-y-3">
+<p class="font-bold text-zinc-900 uppercase">INFORMASI MASALAH</p>
+<div class="grid grid-cols-3 gap-3">
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">TGL MASALAH</label>
+<input type="date" x-model="luarTglMasalah" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 outline-none uppercase font-mono">
+</div>
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">JAM</label>
+<input type="time" x-model="luarJam" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 outline-none uppercase font-mono">
+</div>
+
+<!-- DIVISI DROPDOWN DARI FIREBASE USERS -->
+<div class="relative" x-data="{ openDivDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">DIVISI</label>
+<div class="relative flex items-center">
+<input type="text" x-model="luarDivisi" @input="luarDivisi = luarDivisi.toUpperCase(); luarKode = ''; openDivDropdown = true;" @focus="openDivDropdown = true" placeholder="PILIH/KETIK DIVISI" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 pr-8 outline-none uppercase">
+<button type="button" @click="openDivDropdown = !openDivDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+<div x-show="openDivDropdown && getReportDivisionsLuar().length > 0" @click.away="openDivDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="d in getReportDivisionsLuar()" :key="d">
+<div @click="luarDivisi = d; luarKode = ''; openDivDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer font-medium uppercase" x-text="d"></div>
+</template>
+</div>
+</div>
+</div>
+
+<div class="grid grid-cols-2 gap-3">
+<!-- KODE USER DROPDOWN DARI FIREBASE USERS DENGAN NAMA PENGGUNA -->
+<div class="relative" x-data="{ openKodeDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">KODE USER</label>
+<div class="relative flex items-center">
+<input type="text" x-model="luarKode" @input="luarKode = luarKode.toUpperCase(); openKodeDropdown = true;" @focus="openKodeDropdown = true" placeholder="PILIH KODE USER" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 pr-8 outline-none uppercase font-mono">
+<button type="button" @click="openKodeDropdown = !openKodeDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+<div x-show="openKodeDropdown && getReportCodesWithUserLuar().length > 0" @click.away="openKodeDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-48 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="item in getReportCodesWithUserLuar()" :key="item.kode">
+<div @click="luarKode = item.kode; openKodeDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase flex items-center justify-between">
+<span class="font-mono font-bold" x-text="item.kode"></span>
+<span class="text-[10px] text-zinc-500 font-medium" x-text="item.pengguna"></span>
+</div>
+</template>
+</div>
+</div>
+
+<!-- JENIS DROPDOWN DARI KODE JENIS PENANGANAN -->
+<div class="relative" x-data="{ openJenisDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">JENIS</label>
+<div class="relative flex items-center">
+<input type="text" x-model="luarJenis" @input="luarJenis = luarJenis.toUpperCase(); openJenisDropdown = true;" @focus="openJenisDropdown = true" placeholder="PILIH JENIS" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 pr-8 outline-none uppercase font-mono">
+<button type="button" @click="openJenisDropdown = !openJenisDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+<div x-show="openJenisDropdown && getReportJenisListLuar().length > 0" @click.away="openJenisDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="j in getReportJenisListLuar()" :key="j">
+<div @click="luarJenis = j; openJenisDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer font-mono uppercase" x-text="j"></div>
+</template>
+</div>
+</div>
+</div>
+
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">KETERANGAN MASALAH</label>
+<textarea x-model="luarKetMasalah" rows="2" placeholder="Cth. SERVER DOWN DI LUAR JAM KERJA" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 outline-none uppercase"></textarea>
+</div>
+</div>
+
+<div class="p-3 bg-zinc-50 rounded-xl border border-zinc-200 space-y-3">
+<p class="font-bold text-zinc-900 uppercase">INFORMASI SOLUSI</p>
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">TGL SOLUSI</label>
+<input type="date" x-model="luarTglSolusi" class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 outline-none uppercase font-mono">
+</div>
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">KETERANGAN SOLUSI</label>
+<textarea x-model="luarKetSolusi" rows="2" placeholder="Cth. DILAKUKAN RESTART SERVER REMOTE..." class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 outline-none uppercase"></textarea>
+</div>
+</div>
+
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">STATUS</label>
+<select x-model="luarStatus" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2.5 outline-none font-bold">
+<option value="PENDING">PENDING</option>
+<option value="OK">OK</option>
+</select>
+</div>
+
+<div class="flex justify-end space-x-3 pt-2">
+<button @click="newLaporanPenangananLuarModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-xs font-medium transition cursor-pointer">BATAL</button>
+<button @click="saveLaporanPenangananLuar()" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl text-xs font-medium transition cursor-pointer" x-text="isLaporanPenangananLuarEditMode ? 'PERBARUI DATA' : 'SIMPAN DATA'"></button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODAL: Tambah / Edit Data Pembelian Inventaris -->
+<div x-show="newPembelianModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
+<div @click="newPembelianModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-lg p-6 z-10 max-h-[90vh] overflow-y-auto">
+<div class="flex items-center space-x-2 mb-4">
+<i data-lucide="shopping-cart" class="w-5 h-5 text-emerald-600"></i>
+<h3 class="text-lg font-bold text-zinc-900" x-text="isPembelianEditMode ? 'EDIT PEMBELIAN INVENTARIS' : 'TAMBAH PEMBELIAN INVENTARIS'"></h3>
+</div>
+<div class="space-y-4 text-xs">
+
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">TANGGAL</label>
+<input type="date" x-model="pembelianTanggal" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none font-mono font-bold" required>
+</div>
+
+<!-- KODE (Dropdown dari sub menu Inventaris field kode) -->
+<div class="relative" x-data="{ openKodeDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">KODE (DARI DATA INVENTARIS)</label>
+<div class="relative flex items-center">
+<input type="text" x-model="pembelianKode" @input="pembelianKode = pembelianKode.toUpperCase(); openKodeDropdown = true;" @focus="openKodeDropdown = true" placeholder="PILIH ATAU KETIK KODE" autocomplete="off" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 pr-8 text-sm outline-none uppercase font-mono font-bold" required>
+<button type="button" @click="openKodeDropdown = !openKodeDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+<div x-show="openKodeDropdown && getPembelianKodeList().length > 0" @click.away="openKodeDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="item in getPembelianKodeList()" :key="item.kode">
+<div @click="pembelianKode = item.kode; if(!pembelianNamaBarang) pembelianNamaBarang = item.name; openKodeDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase flex items-center justify-between font-mono font-bold">
+<span x-text="item.kode"></span>
+<span class="text-[10px] text-zinc-500 font-sans" x-text="item.name"></span>
+</div>
+</template>
+</div>
+</div>
+
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">NAMA BARANG</label>
+<input type="text" x-model="pembelianNamaBarang" @input="pembelianNamaBarang = pembelianNamaBarang.toUpperCase()" placeholder="Cth. MONITOR LED 24 INCH" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase font-medium" required>
+</div>
+
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">MERK</label>
+<input type="text" x-model="pembelianMerk" @input="pembelianMerk = pembelianMerk.toUpperCase()" placeholder="Cth. ASUS / HP" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase font-bold">
+</div>
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">NO DYMO</label>
+<input type="text" x-model="pembelianNoDymo" @input="pembelianNoDymo = pembelianNoDymo.toUpperCase()" placeholder="Cth. DYM-1234" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase font-mono font-bold">
+</div>
+</div>
+
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">SPEK TAMBAHAN</label>
+<textarea x-model="pembelianSpek" @input="pembelianSpek = pembelianSpek.toUpperCase()" rows="2" placeholder="Cth. RAM 16GB, SSD 512GB, VGA 4GB" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase font-medium"></textarea>
+</div>
+
+<!-- DEVISI (Dropdown Statis) -->
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">DEVISI</label>
+<select x-model="pembelianDivisi" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none font-bold uppercase" required>
+<template x-for="d in divisiOptions" :key="d">
+<option :value="d" x-text="d"></option>
+</template>
+</select>
+</div>
+
+<!-- USER (Dropdown dari Data User) -->
+<div class="relative" x-data="{ openUserDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">USER (PEMAKAI)</label>
+<div class="relative flex items-center">
+<input type="text" x-model="pembelianUser" @input="pembelianUser = pembelianUser.toUpperCase(); openUserDropdown = true;" @focus="openUserDropdown = true" placeholder="PILIH ATAU KETIK NAMA USER" autocomplete="off" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 pr-8 text-sm outline-none uppercase font-medium">
+<button type="button" @click="openUserDropdown = !openUserDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+<div x-show="openUserDropdown && getPembelianUserList().length > 0" @click.away="openUserDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="usrName in getPembelianUserList()" :key="usrName">
+<div @click="pembelianUser = usrName; openUserDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase font-medium" x-text="usrName"></div>
+</template>
+</div>
+</div>
+
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">KETERANGAN</label>
+<textarea x-model="pembelianKeterangan" @input="pembelianKeterangan = pembelianKeterangan.toUpperCase()" rows="2" placeholder="Cth. PENGGANTIAN UNIT LAMA" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase font-medium"></textarea>
+</div>
+
+<div class="flex justify-end space-x-3 pt-2">
+<button @click="newPembelianModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-xs font-medium transition cursor-pointer">BATAL</button>
+<button @click="savePembelian()" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl text-xs font-medium transition cursor-pointer" x-text="isPembelianEditMode ? 'PERBARUI DATA' : 'SIMPAN DATA'"></button>
 </div>
 </div>
 </div>
@@ -2468,6 +2957,8 @@ newInventoryModal: false,
 newPenangananModal: false,
 viewPenangananModal: false,
 newLaporanPenangananModal: false,
+newLaporanPenangananLuarModal: false,
+newPembelianModal: false,
 systemUserModal: false,
 newArmadaModal: false,
 newAparModal: false,
@@ -2476,6 +2967,8 @@ users: {},
 inventaris: {},
 penanganans: {},
 laporanPenanganans: {},
+laporanPenangananLuar: {},
+pembelianData: {},
 airData: {},
 armadaData: {},
 gpsData: {},
@@ -2596,6 +3089,53 @@ lapTglSolusi: '',
 lapKetSolusi: '',
 lapStatus: 'PENDING',
 
+// Form bindings for Laporan Penanganan Diluar Jam Kerja
+isLaporanPenangananLuarEditMode: false,
+editLaporanPenangananLuarKey: null,
+luarTglMasalah: '',
+luarJam: '',
+luarDivisi: '',
+luarKode: '',
+luarJenis: '',
+luarKetMasalah: '',
+luarTglSolusi: '',
+luarKetSolusi: '',
+luarStatus: 'PENDING',
+
+// Opsi Divisi Statis untuk Pembelian Inventaris
+divisiOptions: ['DOMESTIK', 'INTERNASIONAL', 'DARAT', 'UMUM', 'ADMIN', 'OG'],
+
+// Form bindings for Pembelian Inventaris
+isPembelianEditMode: false,
+editPembelianKey: null,
+pembelianTanggal: new Date().toISOString().split('T')[0],
+pembelianKode: '',
+pembelianNamaBarang: '',
+pembelianMerk: '',
+pembelianSpek: '',
+pembelianDivisi: 'DOMESTIK',
+pembelianUser: '',
+pembelianKeterangan: '',
+pembelianNoDymo: '',
+filterPembelianDivisi: 'ALL',
+pembelianSearchQuery: '',
+
+// Date Range Filter for Laporan Diluar Jam Kerja (Default: Bulan ini)
+filterLuarDateStart: (() => {
+const now = new Date();
+const year = now.getFullYear();
+const month = String(now.getMonth() + 1).padStart(2, '0');
+return `${year}-${month}-01`;
+})(),
+filterLuarDateEnd: (() => {
+const now = new Date();
+const year = now.getFullYear();
+const month = now.getMonth() + 1;
+const lastDay = new Date(year, month, 0).getDate();
+const monthStr = String(month).padStart(2, '0');
+return `${year}-${monthStr}-${lastDay}`;
+})(),
+
 // Form bindings for Air Data
 newAirModal: false,
 isAirEditMode: false,
@@ -2671,7 +3211,7 @@ editSystemUserKey: null,
 sysUserUsername: '',
 sysUserPassword: '',
 sysUserRole: 'OPERATOR',
-sysUserLaporanAccess: ['rekapitulasi', 'penanganan', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'],
+sysUserLaporanAccess: ['rekapitulasi', 'penanganan', 'penangananLuar', 'pembelian', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'],
 
 init() {
 lucide.createIcons();
@@ -2773,11 +3313,12 @@ let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn
 html += '<table border="1">';
 html += '<thead>';
 html += '<tr>';
-html += '<th colspan="5" style="font-weight:bold; font-size:13px;">MASALAH</th>';
+html += '<th colspan="6" style="font-weight:bold; font-size:13px;">MASALAH</th>';
 html += '<th colspan="2" style="font-weight:bold; font-size:13px;">SOLUSI</th>';
 html += '<th rowspan="2" style="font-weight:bold; font-size:13px;">STATUS</th>';
 html += '</tr>';
 html += '<tr>';
+html += '<th style="font-weight:bold; font-size:12px;">NO</th>';
 html += '<th style="font-weight:bold; font-size:12px;">TGL</th>';
 html += '<th style="font-weight:bold; font-size:12px;">DIVISI</th>';
 html += '<th style="font-weight:bold; font-size:12px;">KODE USER</th>';
@@ -2789,8 +3330,9 @@ html += '</tr>';
 html += '</thead>';
 html += '<tbody>';
 
-data.forEach(item => {
+data.forEach((item, idx) => {
 html += '<tr>';
+html += `<td style="font-size:11px;">${idx + 1}</td>`;
 html += `<td style="font-size:11px;">${this.formatDateDisplay(item.tglMasalah)}</td>`;
 html += `<td style="font-size:11px;">${this.formatDivisiDisplay(item.divisi)}</td>`;
 html += `<td style="font-size:11px;">${(item.kode || '-').toUpperCase()}</td>`;
@@ -2813,10 +3355,11 @@ downloadLink.click();
 document.body.removeChild(downloadLink);
 } else if (type === 'csv') {
 let csv = [];
-csv.push('"MASALAH","","","","","SOLUSI","","STATUS"');
-csv.push('"TGL","DIVISI","KODE USER","JENIS","KETERANGAN","TGL","KETERANGAN",""');
-data.forEach(item => {
+csv.push('"MASALAH","","","","","","SOLUSI","","STATUS"');
+csv.push('"NO","TGL","DIVISI","KODE USER","JENIS","KETERANGAN","TGL","KETERANGAN",""');
+data.forEach((item, idx) => {
 const row = [
+'"' + (idx + 1) + '"',
 '"' + this.formatDateDisplay(item.tglMasalah) + '"',
 '"' + this.formatDivisiDisplay(item.divisi) + '"',
 '"' + (item.kode || '-').toUpperCase() + '"',
@@ -2845,11 +3388,12 @@ win.document.write('</head><body>');
 win.document.write('<h2>LAPORAN DATA PENANGANAN (MASALAH & SOLUSI)</h2>');
 
 let html = '<table border="1"><thead>';
-html += '<tr><th colspan="5" style="font-weight:bold; font-size:13px;">MASALAH</th><th colspan="2" style="font-weight:bold; font-size:13px;">SOLUSI</th><th rowspan="2" style="font-weight:bold; font-size:13px;">STATUS</th></tr>';
-html += '<tr><th style="font-weight:bold; font-size:12px;">TGL</th><th style="font-weight:bold; font-size:12px;">DIVISI</th><th style="font-weight:bold; font-size:12px;">KODE USER</th><th style="font-weight:bold; font-size:12px;">JENIS</th><th style="font-weight:bold; font-size:12px;">KETERANGAN</th><th style="font-weight:bold; font-size:12px;">TGL</th><th style="font-weight:bold; font-size:12px;">KETERANGAN</th></tr>';
+html += '<tr><th colspan="6" style="font-weight:bold; font-size:13px;">MASALAH</th><th colspan="2" style="font-weight:bold; font-size:13px;">SOLUSI</th><th rowspan="2" style="font-weight:bold; font-size:13px;">STATUS</th></tr>';
+html += '<tr><th style="font-weight:bold; font-size:12px;">NO</th><th style="font-weight:bold; font-size:12px;">TGL</th><th style="font-weight:bold; font-size:12px;">DIVISI</th><th style="font-weight:bold; font-size:12px;">KODE USER</th><th style="font-weight:bold; font-size:12px;">JENIS</th><th style="font-weight:bold; font-size:12px;">KETERANGAN</th><th style="font-weight:bold; font-size:12px;">TGL</th><th style="font-weight:bold; font-size:12px;">KETERANGAN</th></tr>';
 html += '</thead><tbody>';
-data.forEach(item => {
+data.forEach((item, idx) => {
 html += '<tr>';
+html += `<td>${idx + 1}</td>`;
 html += `<td>${this.formatDateDisplay(item.tglMasalah)}</td>`;
 html += `<td>${this.formatDivisiDisplay(item.divisi)}</td>`;
 html += `<td>${(item.kode || '-').toUpperCase()}</td>`;
@@ -3014,6 +3558,7 @@ let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn
 html += `<h3>${title}</h3>`;
 html += '<table border="1"><thead>';
 html += '<tr>';
+html += '<th>NO</th>';
 html += '<th>TANGGAL, BULAN & TAHUN</th>';
 html += '<th>PEMBELIAN KUOTA (GB)</th>';
 html += '<th>SISA KUOTA (GB)</th>';
@@ -3031,6 +3576,7 @@ const sisa = (item.sisaGb !== '' && item.sisaGb !== null && !isNaN(item.sisaGb))
 const harga = (item.harga !== '' && item.harga !== null && !isNaN(item.harga) && Number(item.harga) > 0) ? this.formatRupiah(item.harga) : '-';
 
 html += '<tr>';
+html += `<td>${idx + 1}</td>`;
 html += `<td>${this.formatDateDisplay(item.tanggal)}</td>`;
 html += `<td>${beli}</td>`;
 html += `<td>${sisa}</td>`;
@@ -3054,7 +3600,7 @@ document.body.removeChild(downloadLink);
 
 } else if (type === 'csv') {
 let csv = [];
-let header = ['TANGGAL, BULAN & TAHUN', 'PEMBELIAN KUOTA (GB)', 'SISA KUOTA (GB)', 'KUOTA TERPAKAI (GB)', 'HARGA (RP)'];
+let header = ['NO', 'TANGGAL, BULAN & TAHUN', 'PEMBELIAN KUOTA (GB)', 'SISA KUOTA (GB)', 'KUOTA TERPAKAI (GB)', 'HARGA (RP)'];
 if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') header.push('AKUN');
 csv.push(header.map(h => `"${h}"`).join(','));
 
@@ -3065,6 +3611,7 @@ const sisa = (item.sisaGb !== '' && item.sisaGb !== null && !isNaN(item.sisaGb))
 const harga = (item.harga !== '' && item.harga !== null && !isNaN(item.harga) && Number(item.harga) > 0) ? this.formatRupiah(item.harga) : '-';
 
 const row = [
+'"' + (idx + 1) + '"',
 '"' + this.formatDateDisplay(item.tanggal) + '"',
 '"' + beli + '"',
 '"' + sisa + '"',
@@ -3095,6 +3642,7 @@ win.document.write('</head><body>');
 win.document.write(`<h2>${title}</h2>`);
 
 let html = '<table border="1"><thead><tr>';
+html += '<th>NO</th>';
 html += '<th>TANGGAL, BULAN & TAHUN</th>';
 html += '<th>PEMBELIAN KUOTA (GB)</th>';
 html += '<th>SISA KUOTA (GB)</th>';
@@ -3112,6 +3660,7 @@ const sisa = (item.sisaGb !== '' && item.sisaGb !== null && !isNaN(item.sisaGb))
 const harga = (item.harga !== '' && item.harga !== null && !isNaN(item.harga) && Number(item.harga) > 0) ? this.formatRupiah(item.harga) : '-';
 
 html += '<tr>';
+html += `<td>${idx + 1}</td>`;
 html += `<td>${this.formatDateDisplay(item.tanggal)}</td>`;
 html += `<td>${beli}</td>`;
 html += `<td>${sisa}</td>`;
@@ -3843,6 +4392,22 @@ setTimeout(() => lucide.createIcons(), 50);
 this.errorMsg = "GAGAL MEMUAT LAPORAN PENANGANAN: " + err.message;
 });
 
+db.ref('laporanPenangananLuar').on('value', (snapshot) => {
+this.laporanPenangananLuar = snapshot.val() || {};
+this.loading = false;
+setTimeout(() => lucide.createIcons(), 50);
+}, (err) => {
+this.errorMsg = "GAGAL MEMUAT LAPORAN PENANGANAN DILUAR JAM KERJA: " + err.message;
+});
+
+db.ref('pembelianData').on('value', (snapshot) => {
+this.pembelianData = snapshot.val() || {};
+this.loading = false;
+setTimeout(() => lucide.createIcons(), 50);
+}, (err) => {
+this.errorMsg = "GAGAL MEMUAT DATA PEMBELIAN INVENTARIS: " + err.message;
+});
+
 db.ref('airData').on('value', (snapshot) => {
 this.airData = snapshot.val() || {};
 this.loading = false;
@@ -3933,7 +4498,7 @@ this.editSystemUserKey = null;
 this.sysUserUsername = '';
 this.sysUserPassword = '';
 this.sysUserRole = 'OPERATOR';
-this.sysUserLaporanAccess = ['rekapitulasi', 'penanganan', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'];
+this.sysUserLaporanAccess = ['rekapitulasi', 'penanganan', 'penangananLuar', 'pembelian', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'];
 this.systemUserModal = true;
 },
 
@@ -3943,7 +4508,7 @@ this.editSystemUserKey = key;
 this.sysUserUsername = usr.username || '';
 this.sysUserPassword = usr.password || '';
 this.sysUserRole = usr.role || 'OPERATOR';
-this.sysUserLaporanAccess = usr.laporanAccess || ['rekapitulasi', 'penanganan', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'];
+this.sysUserLaporanAccess = usr.laporanAccess || ['rekapitulasi', 'penanganan', 'penangananLuar', 'pembelian', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'];
 this.systemUserModal = true;
 },
 
@@ -4230,6 +4795,602 @@ this.newLaporanPenangananModal = false;
 deleteLaporanPenanganan(key) {
 if (confirm('HAPUS LAPORAN PENANGANAN INI DARI FIREBASE?')) {
 firebase.database().ref('laporanPenanganans/' + key).remove();
+}
+},
+
+// Laporan Penanganan Diluar Jam Kerja Actions
+get roleFilteredLuarEntries() {
+const entries = Object.entries(this.laporanPenangananLuar);
+const role = (this.currentUserRole || '').toUpperCase();
+const user = (this.currentUser || '').toUpperCase();
+
+return entries.filter(([key, item]) => {
+if (role === 'OPERATOR') {
+if (item.createdBy && item.createdBy.toUpperCase() !== user) {
+return false;
+}
+} else if (role === 'MANAJEMEN' || role === 'ADMIN') {
+if (this.filterOperator && this.filterOperator !== 'ALL') {
+if (!item.createdBy || item.createdBy.toUpperCase() !== this.filterOperator.toUpperCase()) {
+return false;
+}
+}
+}
+return true;
+});
+},
+
+get roleFilteredLuarTotalCount() {
+return this.roleFilteredLuarEntries.length;
+},
+
+resetLuarDateFilter() {
+const now = new Date();
+const year = now.getFullYear();
+const month = now.getMonth() + 1;
+const monthStr = String(month).padStart(2, '0');
+const lastDay = new Date(year, month, 0).getDate();
+this.filterLuarDateStart = `${year}-${monthStr}-01`;
+this.filterLuarDateEnd = `${year}-${monthStr}-${lastDay}`;
+},
+
+get sortedLaporanPenangananLuar() {
+const entries = this.roleFilteredLuarEntries;
+const start = this.filterLuarDateStart ? this.filterLuarDateStart : null;
+const end = this.filterLuarDateEnd ? this.filterLuarDateEnd : null;
+
+return entries.filter(([key, item]) => {
+if (!item.tglMasalah) return true;
+const itemDate = item.tglMasalah;
+if (start && itemDate < start) return false;
+if (end && itemDate > end) return false;
+return true;
+}).sort((a, b) => {
+const dateA = a[1].tglMasalah || '';
+const dateB = b[1].tglMasalah || '';
+return dateA.localeCompare(dateB);
+}).map(([firebaseKey, val]) => {
+return { firebaseKey, ...val };
+});
+},
+
+getReportDivisionsLuar() {
+const divs = new Set();
+Object.values(this.users).forEach(u => {
+if (u.divisi && u.divisi !== '-') divs.add(u.divisi.toUpperCase());
+});
+const q = (this.luarDivisi || '').toUpperCase();
+return Array.from(divs).filter(d => d.includes(q));
+},
+
+getReportCodesWithUserLuar() {
+const results = [];
+const selectedDivisi = (this.luarDivisi || '').trim().toUpperCase();
+const q = (this.luarKode || '').trim().toUpperCase();
+
+Object.values(this.users).forEach(u => {
+if (u.kode && u.kode !== '-') {
+const uDiv = (u.divisi || '').trim().toUpperCase();
+const uKode = u.kode.toUpperCase();
+const uensk = (u.namaUser || '-').toUpperCase();
+
+if (!selectedDivisi || uDiv === selectedDivisi) {
+if (!q || uKode.includes(q)) {
+results.push({
+kode: uKode,
+divisi: uDiv,
+namaUser: uensk
+});
+}
+}
+}
+});
+const unique = [];
+const seen = new Set();
+results.forEach(item => {
+if (!seen.has(item.kode)) {
+seen.add(item.kode);
+unique.push(item);
+}
+});
+return unique;
+},
+
+getReportJenisListLuar() {
+const jenis = new Set();
+Object.values(this.inventaris).forEach(inv => {
+if (inv.kode && inv.kode !== '-') {
+jenis.add(inv.kode.toUpperCase());
+}
+});
+Object.values(this.penanganans).forEach(p => {
+if (p.kodeJenis) jenis.add(p.kodeJenis.toUpperCase());
+});
+const q = (this.luarJenis || '').toUpperCase();
+return Array.from(jenis).filter(j => j.includes(q));
+},
+
+getPendingLaporanLuarList() {
+let list = [];
+const resolvedKeterangan = new Set();
+Object.values(this.laporanPenangananLuar).forEach(item => {
+if((item.status || '').toUpperCase() === 'OK' && item.keteranganMasalah) {
+resolvedKeterangan.add(item.keteranganMasalah.trim().toUpperCase());
+}
+});
+
+for(let key in this.laporanPenangananLuar) {
+const item = this.laporanPenangananLuar[key];
+const status = (item.status || '').toUpperCase();
+const ketMasalah = (item.keteranganMasalah || '').trim().toUpperCase();
+
+if(status === 'PENDING' && !resolvedKeterangan.has(ketMasalah)) {
+list.push({ firebaseKey: key, ...item });
+}
+}
+return list;
+},
+
+applyPendingLaporanLuar(key) {
+if(!key) return;
+const item = this.laporanPenangananLuar[key];
+if(!item) return;
+
+this.luarTglMasalah = item.tglMasalah || new Date().toISOString().split('T')[0];
+this.luarJam = item.jam || '';
+this.luarDivisi = item.divisi || '';
+this.luarKode = item.kode || '';
+this.luarJenis = item.jenis || '';
+this.luarKetMasalah = item.keteranganMasalah || '';
+this.luarTglSolusi = new Date().toISOString().split('T')[0];
+this.luarKetSolusi = '';
+this.luarStatus = 'OK';
+this.editLaporanPenangananLuarKey = null;
+this.isLaporanPenangananLuarEditMode = false;
+},
+
+openAddLaporanPenangananLuarModal() {
+this.isLaporanPenangananLuarEditMode = false;
+this.editLaporanPenangananLuarKey = null;
+const today = new Date().toISOString().split('T')[0];
+this.luarTglMasalah = today;
+this.luarJam = '';
+this.luarDivisi = '';
+this.luarKode = '';
+this.luarJenis = '';
+this.luarKetMasalah = '';
+this.luarTglSolusi = today;
+this.luarKetSolusi = '';
+this.luarStatus = 'PENDING';
+this.newLaporanPenangananLuarModal = true;
+},
+
+editLaporanPenangananLuar(key, item) {
+this.isLaporanPenangananLuarEditMode = true;
+this.editLaporanPenangananLuarKey = key;
+this.luarTglMasalah = item.tglMasalah || '';
+this.luarJam = item.jam || '';
+this.luarDivisi = item.divisi || '';
+this.luarKode = item.kode || '';
+this.luarJenis = item.jenis || '';
+this.luarKetMasalah = item.keteranganMasalah || '';
+this.luarTglSolusi = item.tglSolusi || '';
+this.luarKetSolusi = item.keteranganSolusi || '';
+this.luarStatus = item.status || 'PENDING';
+this.newLaporanPenangananLuarModal = true;
+},
+
+saveLaporanPenangananLuar() {
+const newKetMasalah = (this.luarKetMasalah || '').trim().toUpperCase();
+const dbRef = firebase.database().ref('laporanPenangananLuar');
+
+const payload = {
+tglMasalah: this.luarTglMasalah || '',
+jam: (this.luarJam || '').toUpperCase(),
+divisi: (this.luarDivisi || '-').toUpperCase(),
+kode: (this.luarKode || '-').toUpperCase(),
+jenis: (this.luarJenis || '').toUpperCase(),
+keteranganMasalah: newKetMasalah,
+tglSolusi: this.luarTglSolusi || '',
+keteranganSolusi: (this.luarKetSolusi || '-').toUpperCase(),
+status: (this.luarStatus || 'PENDING').toUpperCase(),
+createdBy: this.currentUser || 'ADMIN',
+updatedAt: Date.now()
+};
+
+let promise;
+if (this.isLaporanPenangananLuarEditMode && this.editLaporanPenangananLuarKey) {
+promise = dbRef.child(this.editLaporanPenangananLuarKey).update(payload);
+} else {
+payload.createdAt = Date.now();
+promise = dbRef.push(payload);
+}
+
+promise.then(() => {
+this.isLaporanPenangananLuarEditMode = false;
+this.editLaporanPenangananLuarKey = null;
+this.newLaporanPenangananLuarModal = false;
+}).catch(err => alert('ERROR: ' + err.message));
+},
+
+deleteLaporanPenangananLuar(key) {
+if (confirm('HAPUS LAPORAN PENANGANAN DILUAR JAM KERJA INI DARI FIREBASE?')) {
+firebase.database().ref('laporanPenangananLuar/' + key).remove();
+}
+},
+
+exportTableLuar(type) {
+const data = this.sortedLaporanPenangananLuar;
+if (data.length === 0) {
+alert('TIDAK ADA DATA UNTUK DIEXPORT!');
+return;
+}
+
+if (type === 'xls') {
+let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"/><style>table { border-collapse: collapse; font-family: sans-serif; font-size: 11px; } th, td { border: 1px solid #000000; padding: 6px; text-align: center; vertical-align: middle; } th { background-color: #f0f0f0; font-weight: bold; font-size: 13px; }</style></head><body>';
+html += '<h3>LAPORAN PENANGANAN DILUAR JAM KERJA</h3>';
+html += '<table border="1">';
+html += '<thead>';
+html += '<tr>';
+html += '<th colspan="7" style="font-weight:bold; font-size:13px;">MASALAH</th>';
+html += '<th colspan="2" style="font-weight:bold; font-size:13px;">SOLUSI</th>';
+html += '<th rowspan="2" style="font-weight:bold; font-size:13px;">STATUS</th>';
+html += '</tr>';
+html += '<tr>';
+html += '<th style="font-weight:bold; font-size:12px;">NO</th>';
+html += '<th style="font-weight:bold; font-size:12px;">TGL</th>';
+html += '<th style="font-weight:bold; font-size:12px;">JAM</th>';
+html += '<th style="font-weight:bold; font-size:12px;">DIVISI</th>';
+html += '<th style="font-weight:bold; font-size:12px;">KODE USER</th>';
+html += '<th style="font-weight:bold; font-size:12px;">JENIS</th>';
+html += '<th style="font-weight:bold; font-size:12px;">KETERANGAN</th>';
+html += '<th style="font-weight:bold; font-size:12px;">TGL</th>';
+html += '<th style="font-weight:bold; font-size:12px;">KETERANGAN</th>';
+html += '</tr>';
+html += '</thead>';
+html += '<tbody>';
+
+data.forEach((item, idx) => {
+html += '<tr>';
+html += `<td style="font-size:11px;">${idx + 1}</td>`;
+html += `<td style="font-size:11px;">${this.formatDateDisplay(item.tglMasalah)}</td>`;
+html += `<td style="font-size:11px;">${(item.jam || '-').toUpperCase()}</td>`;
+html += `<td style="font-size:11px;">${this.formatDivisiDisplay(item.divisi)}</td>`;
+html += `<td style="font-size:11px;">${(item.kode || '-').toUpperCase()}</td>`;
+html += `<td style="font-size:11px;">${(item.jenis || '-').toUpperCase()}</td>`;
+html += `<td style="font-size:11px;">${(item.keteranganMasalah || '-').toUpperCase()}</td>`;
+html += `<td style="font-size:11px;">${this.formatDateDisplay(item.tglSolusi)}</td>`;
+html += `<td style="font-size:11px;">${(item.keteranganSolusi || '-').toUpperCase()}</td>`;
+html += `<td style="text-align:center; font-weight:bold; font-size:11px;">${(item.status || 'PENDING').toUpperCase()}</td>`;
+html += '</tr>';
+});
+
+html += '</tbody></table></body></html>';
+
+const uri = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(html);
+const downloadLink = document.createElement("a");
+downloadLink.href = uri;
+downloadLink.download = `laporan_penanganan_luar_jam_kerja_${Date.now()}.xls`;
+document.body.appendChild(downloadLink);
+downloadLink.click();
+document.body.removeChild(downloadLink);
+} else if (type === 'csv') {
+let csv = [];
+csv.push('"MASALAH","","","","","","","SOLUSI","","STATUS"');
+csv.push('"NO","TGL","JAM","DIVISI","KODE USER","JENIS","KETERANGAN","TGL","KETERANGAN",""');
+data.forEach((item, idx) => {
+const row = [
+'"' + (idx + 1) + '"',
+'"' + this.formatDateDisplay(item.tglMasalah) + '"',
+'"' + (item.jam || '-').toUpperCase() + '"',
+'"' + this.formatDivisiDisplay(item.divisi) + '"',
+'"' + (item.kode || '-').toUpperCase() + '"',
+'"' + (item.jenis || '-').toUpperCase() + '"',
+'"' + (item.keteranganMasalah || '-').toUpperCase() + '"',
+'"' + this.formatDateDisplay(item.tglSolusi) + '"',
+'"' + (item.keteranganSolusi || '-').toUpperCase() + '"',
+'"' + (item.status || 'PENDING').toUpperCase() + '"'
+];
+csv.push(row.join(','));
+});
+const csvString = csv.join('\n');
+const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+const url = URL.createObjectURL(blob);
+const downloadLink = document.createElement("a");
+downloadLink.href = url;
+downloadLink.download = `laporan_penanganan_luar_jam_kerja_${Date.now()}.csv`;
+document.body.appendChild(downloadLink);
+downloadLink.click();
+document.body.removeChild(downloadLink);
+} else if (type === 'pdf') {
+const win = window.open('', '', 'height=700,width=900');
+win.document.write('<html><head><title>LAPORAN PENANGANAN DILUAR JAM KERJA</title>');
+win.document.write('<style>body{font-family:sans-serif;font-size:11px;text-transform:uppercase;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #999;padding:6px;text-align:center;vertical-align:middle;} th{background:#eee;font-weight:bold;font-size:13px;} td{font-size:11px;}</style>');
+win.document.write('</head><body>');
+win.document.write('<h2>LAPORAN PENANGANAN DILUAR JAM KERJA (MASALAH & SOLUSI)</h2>');
+
+let html = '<table border="1"><thead>';
+html += '<tr><th colspan="7" style="font-weight:bold; font-size:13px;">MASALAH</th><th colspan="2" style="font-weight:bold; font-size:13px;">SOLUSI</th><th rowspan="2" style="font-weight:bold; font-size:13px;">STATUS</th></tr>';
+html += '<tr><th style="font-weight:bold; font-size:12px;">NO</th><th style="font-weight:bold; font-size:12px;">TGL</th><th style="font-weight:bold; font-size:12px;">JAM</th><th style="font-weight:bold; font-size:12px;">DIVISI</th><th style="font-weight:bold; font-size:12px;">KODE USER</th><th style="font-weight:bold; font-size:12px;">JENIS</th><th style="font-weight:bold; font-size:12px;">KETERANGAN</th><th style="font-weight:bold; font-size:12px;">TGL</th><th style="font-weight:bold; font-size:12px;">KETERANGAN</th></tr>';
+html += '</thead><tbody>';
+data.forEach((item, idx) => {
+html += '<tr>';
+html += `<td>${idx + 1}</td>`;
+html += `<td>${this.formatDateDisplay(item.tglMasalah)}</td>`;
+html += `<td>${(item.jam || '-').toUpperCase()}</td>`;
+html += `<td>${this.formatDivisiDisplay(item.divisi)}</td>`;
+html += `<td>${(item.kode || '-').toUpperCase()}</td>`;
+html += `<td>${(item.jenis || '-').toUpperCase()}</td>`;
+html += `<td>${(item.keteranganMasalah || '-').toUpperCase()}</td>`;
+html += `<td>${this.formatDateDisplay(item.tglSolusi)}</td>`;
+html += `<td>${(item.keteranganSolusi || '-').toUpperCase()}</td>`;
+html += `<td style="text-align:center; font-weight:bold;">${(item.status || 'PENDING').toUpperCase()}</td>`;
+html += '</tr>';
+});
+html += '</tbody></table>';
+
+win.document.write(html);
+win.document.write('</body></html>');
+win.document.close();
+win.document.focus();
+setTimeout(() => {
+win.print();
+win.close();
+}, 500);
+}
+},
+
+// Pembelian Inventaris Actions
+get sortedPembelianData() {
+let list = [];
+const role = (this.currentUserRole || '').toUpperCase();
+const user = (this.currentUser || '').toUpperCase();
+
+for(let key in this.pembelianData) {
+const item = this.pembelianData[key];
+if (role === 'OPERATOR') {
+if (item.createdBy && item.createdBy.toUpperCase() !== user) {
+continue;
+}
+} else if (role === 'MANAJEMEN' || role === 'ADMIN') {
+if (this.filterOperator && this.filterOperator !== 'ALL') {
+if (!item.createdBy || item.createdBy.toUpperCase() !== this.filterOperator.toUpperCase()) {
+continue;
+}
+}
+}
+if (this.filterPembelianDivisi && this.filterPembelianDivisi !== 'ALL') {
+if ((item.divisi || '').toUpperCase() !== this.filterPembelianDivisi.toUpperCase()) {
+continue;
+}
+}
+const q = (this.pembelianSearchQuery || '').trim().toUpperCase();
+if (q) {
+const hay = [
+item.kode, item.namaBarang, item.merk, item.spekTambahan,
+item.divisi, item.user, item.keterangan, item.noDymo
+].map(v => (v || '').toString().toUpperCase()).join(' ');
+if (!hay.includes(q)) continue;
+}
+list.push({ firebaseKey: key, ...item });
+}
+list.sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || '') || (b.createdAt || 0) - (a.createdAt || 0));
+return list;
+},
+
+getPembelianKodeList() {
+const list = [];
+const seen = new Set();
+Object.values(this.inventaris).forEach(inv => {
+if (inv.kode && inv.kode !== '-') {
+const k = inv.kode.toUpperCase();
+if (!seen.has(k)) {
+seen.add(k);
+list.push({ kode: k, name: (inv.name || '-').toUpperCase() });
+}
+}
+});
+const q = (this.pembelianKode || '').trim().toUpperCase();
+if (q) {
+return list.filter(i => i.kode.includes(q));
+}
+return list;
+},
+
+getPembelianUserList() {
+const usrs = new Set();
+Object.values(this.users).forEach(u => {
+if (u.namaUser) usrs.add(u.namaUser.toUpperCase());
+});
+Object.values(this.inventaris).forEach(inv => {
+if (inv.user && inv.user !== '-') usrs.add(inv.user.toUpperCase());
+});
+const q = (this.pembelianUser || '').toUpperCase();
+return Array.from(usrs).filter(n => n.includes(q));
+},
+
+openAddPembelianModal() {
+this.isPembelianEditMode = false;
+this.editPembelianKey = null;
+this.pembelianTanggal = new Date().toISOString().split('T')[0];
+this.pembelianKode = '';
+this.pembelianNamaBarang = '';
+this.pembelianMerk = '';
+this.pembelianSpek = '';
+this.pembelianDivisi = 'DOMESTIK';
+this.pembelianUser = '';
+this.pembelianKeterangan = '';
+this.pembelianNoDymo = '';
+this.newPembelianModal = true;
+},
+
+editPembelian(key, item) {
+this.isPembelianEditMode = true;
+this.editPembelianKey = key;
+this.pembelianTanggal = item.tanggal || new Date().toISOString().split('T')[0];
+this.pembelianKode = item.kode || '';
+this.pembelianNamaBarang = item.namaBarang || '';
+this.pembelianMerk = item.merk || '';
+this.pembelianSpek = item.spekTambahan || '';
+this.pembelianDivisi = item.divisi || 'DOMESTIK';
+this.pembelianUser = item.user || '';
+this.pembelianKeterangan = item.keterangan || '';
+this.pembelianNoDymo = item.noDymo || '';
+this.newPembelianModal = true;
+},
+
+savePembelian() {
+if (!this.pembelianKode || !this.pembelianNamaBarang) {
+alert('KODE DAN NAMA BARANG WAJIB DIISI!');
+return;
+}
+const payload = {
+tanggal: this.pembelianTanggal || '',
+kode: (this.pembelianKode || '').toUpperCase(),
+namaBarang: (this.pembelianNamaBarang || '').toUpperCase(),
+merk: (this.pembelianMerk || '-').toUpperCase(),
+spekTambahan: (this.pembelianSpek || '-').toUpperCase(),
+divisi: (this.pembelianDivisi || 'DOMESTIK').toUpperCase(),
+user: (this.pembelianUser || '-').toUpperCase(),
+keterangan: (this.pembelianKeterangan || '-').toUpperCase(),
+noDymo: (this.pembelianNoDymo || '-').toUpperCase(),
+createdBy: this.currentUser || 'ADMIN',
+updatedAt: Date.now()
+};
+const dbRef = firebase.database().ref('pembelianData');
+let promise;
+if (this.isPembelianEditMode && this.editPembelianKey) {
+promise = dbRef.child(this.editPembelianKey).update(payload);
+} else {
+payload.createdAt = Date.now();
+promise = dbRef.push(payload);
+}
+promise.then(() => {
+this.isPembelianEditMode = false;
+this.editPembelianKey = null;
+this.newPembelianModal = false;
+}).catch(err => alert('ERROR: ' + err.message));
+},
+
+deletePembelian(key) {
+if (confirm('HAPUS DATA PEMBELIAN INVENTARIS INI?')) {
+firebase.database().ref('pembelianData/' + key).remove();
+}
+},
+
+exportPembelianTable(type) {
+const data = this.sortedPembelianData;
+if (data.length === 0) {
+alert('TIDAK ADA DATA PEMBELIAN UNTUK DIEXPORT!');
+return;
+}
+const title = 'LAPORAN PEMBELIAN INVENTARIS';
+const showAkun = (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN');
+
+if (type === 'xls') {
+let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"/><style>table { border-collapse: collapse; font-family: sans-serif; font-size: 11px; } th, td { border: 1px solid #000000; padding: 6px; text-align: center; vertical-align: middle; } th { background-color: #f0f0f0; font-weight: bold; font-size: 13px; }</style></head><body>';
+html += `<h3>${title}</h3>`;
+html += '<table border="1"><thead><tr>';
+html += '<th>NO</th><th>TANGGAL</th><th>KODE</th><th>NAMA BARANG</th><th>MERK</th><th>SPEK TAMBAHAN</th><th>DEVISI</th><th>USER</th><th>KETERANGAN</th><th>NO DYMO</th>';
+if (showAkun) html += '<th>AKUN</th>';
+html += '</tr></thead><tbody>';
+
+data.forEach((item, idx) => {
+html += '<tr>';
+html += `<td>${idx + 1}</td>`;
+html += `<td>${this.formatDateDisplay(item.tanggal)}</td>`;
+html += `<td>${(item.kode || '-').toUpperCase()}</td>`;
+html += `<td>${(item.namaBarang || '-').toUpperCase()}</td>`;
+html += `<td>${(item.merk || '-').toUpperCase()}</td>`;
+html += `<td>${(item.spekTambahan || '-').toUpperCase()}</td>`;
+html += `<td>${(item.divisi || '-').toUpperCase()}</td>`;
+html += `<td>${(item.user || '-').toUpperCase()}</td>`;
+html += `<td>${(item.keterangan || '-').toUpperCase()}</td>`;
+html += `<td>${(item.noDymo || '-').toUpperCase()}</td>`;
+if (showAkun) html += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
+html += '</tr>';
+});
+
+html += '</tbody></table></body></html>';
+
+const uri = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(html);
+const downloadLink = document.createElement("a");
+downloadLink.href = uri;
+downloadLink.download = `laporan_pembelian_inventaris_${Date.now()}.xls`;
+document.body.appendChild(downloadLink);
+downloadLink.click();
+document.body.removeChild(downloadLink);
+
+} else if (type === 'csv') {
+let csv = [];
+let header = ['NO', 'TANGGAL', 'KODE', 'NAMA BARANG', 'MERK', 'SPEK TAMBAHAN', 'DEVISI', 'USER', 'KETERANGAN', 'NO DYMO'];
+if (showAkun) header.push('AKUN');
+csv.push(header.map(h => `"${h}"`).join(','));
+
+data.forEach((item, idx) => {
+const row = [
+'"' + (idx + 1) + '"',
+'"' + this.formatDateDisplay(item.tanggal) + '"',
+'"' + (item.kode || '-').toUpperCase() + '"',
+'"' + (item.namaBarang || '-').toUpperCase() + '"',
+'"' + (item.merk || '-').toUpperCase() + '"',
+'"' + (item.spekTambahan || '-').toUpperCase() + '"',
+'"' + (item.divisi || '-').toUpperCase() + '"',
+'"' + (item.user || '-').toUpperCase() + '"',
+'"' + (item.keterangan || '-').toUpperCase() + '"',
+'"' + (item.noDymo || '-').toUpperCase() + '"'
+];
+if (showAkun) row.push('"' + (item.createdBy || '-').toUpperCase() + '"');
+csv.push(row.join(','));
+});
+
+const csvString = csv.join('\n');
+const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+const url = URL.createObjectURL(blob);
+const downloadLink = document.createElement("a");
+downloadLink.href = url;
+downloadLink.download = `laporan_pembelian_inventaris_${Date.now()}.csv`;
+document.body.appendChild(downloadLink);
+downloadLink.click();
+document.body.removeChild(downloadLink);
+
+} else if (type === 'pdf') {
+const win = window.open('', '', 'height=700,width=1100');
+win.document.write('<html><head><title>LAPORAN PEMBELIAN INVENTARIS</title>');
+win.document.write('<style>body{font-family:sans-serif;font-size:10px;text-transform:uppercase;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #999;padding:4px;text-align:center;vertical-align:middle;} th{background:#eee;font-weight:bold;font-size:11px;} td{font-size:10px;}</style>');
+win.document.write('</head><body>');
+win.document.write(`<h2>${title}</h2>`);
+
+let html = '<table border="1"><thead><tr>';
+html += '<th>NO</th><th>TANGGAL</th><th>KODE</th><th>NAMA BARANG</th><th>MERK</th><th>SPEK TAMBAHAN</th><th>DEVISI</th><th>USER</th><th>KETERANGAN</th><th>NO DYMO</th>';
+if (showAkun) html += '<th>AKUN</th>';
+html += '</tr></thead><tbody>';
+
+data.forEach((item, idx) => {
+html += '<tr>';
+html += `<td>${idx + 1}</td>`;
+html += `<td>${this.formatDateDisplay(item.tanggal)}</td>`;
+html += `<td>${(item.kode || '-').toUpperCase()}</td>`;
+html += `<td>${(item.namaBarang || '-').toUpperCase()}</td>`;
+html += `<td>${(item.merk || '-').toUpperCase()}</td>`;
+html += `<td>${(item.spekTambahan || '-').toUpperCase()}</td>`;
+html += `<td>${(item.divisi || '-').toUpperCase()}</td>`;
+html += `<td>${(item.user || '-').toUpperCase()}</td>`;
+html += `<td>${(item.keterangan || '-').toUpperCase()}</td>`;
+html += `<td>${(item.noDymo || '-').toUpperCase()}</td>`;
+if (showAkun) html += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
+html += '</tr>';
+});
+
+html += '</tbody></table>';
+win.document.write(html);
+win.document.write('</body></html>');
+win.document.close();
+win.document.focus();
+setTimeout(() => {
+win.print();
+win.close();
+}, 500);
 }
 },
 
