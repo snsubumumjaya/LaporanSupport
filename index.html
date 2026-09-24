@@ -27,6 +27,104 @@ input, select, textarea { text-transform: uppercase; }
 .no-export, aside, header, .flex.space-x-2 { display: none !important; }
 body { background: white !important; color: black !important; }
 }
+
+/* ================= TEMA HIJAU MUDA SIDEBAR ================= */
+#sideNav, #mobileNav {
+background:
+radial-gradient(circle at 0% 0%, rgba(16, 185, 129, .11), transparent 46%),
+radial-gradient(circle at 100% 100%, rgba(45, 212, 191, .09), transparent 48%),
+linear-gradient(172deg, rgba(221, 252, 233, .90) 0%, rgba(199, 244, 216, .78) 55%, rgba(184, 240, 205, .72) 100%);
+border-right: 1px solid rgba(16, 185, 129, .28);
+color: #064e3b;
+}
+
+/* Header sidebar */
+#sideNav > div:first-child, #mobileNav > div:first-child {
+border-bottom: 1px solid rgba(16, 185, 129, .18) !important;
+}
+#sideNav span.text-zinc-900, #mobileNav span.text-zinc-900 { color: #064e3b !important; }
+
+/* Kontainer logo */
+#sideNav div.bg-zinc-100, #mobileNav div.bg-zinc-100 {
+background: rgba(255, 255, 255, .80) !important;
+border: 1px solid rgba(16, 185, 129, .24);
+}
+
+/* Tombol toggle & tutup */
+#sideNav button, #mobileNav button {
+color: rgba(6, 78, 59, .55) !important;
+transition: background-color .2s ease, color .2s ease;
+}
+#sideNav button:hover, #mobileNav button:hover {
+color: #065f46 !important;
+background: rgba(255, 255, 255, .75) !important;
+}
+
+/* Label seksi */
+#sideNav p, #mobileNav p {
+color: rgba(5, 120, 87, .62) !important;
+letter-spacing: .12em;
+}
+
+/* ---------- ITEM MENU (link & baris induk DATA/LAPORAN) ---------- */
+#sideNav :is(a, div.cursor-pointer),
+#mobileNav :is(a, div.cursor-pointer) {
+position: relative;
+color: rgba(6, 78, 59, .78) !important;
+transition: background-color .2s ease, color .2s ease;
+}
+
+/* Hover — tenang dan elegan */
+#sideNav :is(a, div.cursor-pointer):hover,
+#mobileNav :is(a, div.cursor-pointer):hover {
+color: #065f46 !important;
+background: rgba(255, 255, 255, .72) !important;
+}
+
+/* Status AKTIF (parent & sub-menu) */
+#sideNav :is(a, div.cursor-pointer).bg-zinc-100,
+#mobileNav :is(a, div.cursor-pointer).bg-zinc-100,
+#sideNav :is(a, div.cursor-pointer).bg-zinc-50,
+#mobileNav :is(a, div.cursor-pointer).bg-zinc-50 {
+background: rgba(16, 185, 129, .17) !important;
+color: #065f46 !important;
+}
+#sideNav :is(a, div.cursor-pointer).bg-zinc-100::before,
+#mobileNav :is(a, div.cursor-pointer).bg-zinc-100::before,
+#sideNav :is(a, div.cursor-pointer).bg-zinc-50::before,
+#mobileNav :is(a, div.cursor-pointer).bg-zinc-50::before {
+content: '';
+position: absolute;
+left: 0; top: 24%; bottom: 24%;
+width: 3px;
+border-radius: 0 3px 3px 0;
+background: #10b981;
+}
+
+/* Ikon menu aktif */
+#sideNav :is(a, div.cursor-pointer).bg-zinc-100 svg,
+#mobileNav :is(a, div.cursor-pointer).bg-zinc-100 svg,
+#sideNav :is(a, div.cursor-pointer).bg-zinc-50 svg,
+#mobileNav :is(a, div.cursor-pointer).bg-zinc-50 svg { color: #059669 !important; }
+
+/* Titik bullet sub-menu */
+#sideNav :is(a, div.cursor-pointer) span.w-1\.5,
+#mobileNav :is(a, div.cursor-pointer) span.w-1\.5 {
+background: rgba(16, 185, 129, .40) !important;
+}
+#sideNav :is(a, div.cursor-pointer):hover span.w-1\.5,
+#mobileNav :is(a, div.cursor-pointer):hover span.w-1\.5 { background: #059669 !important; }
+#sideNav :is(a, div.cursor-pointer).bg-zinc-50 span.w-1\.5,
+#mobileNav :is(a, div.cursor-pointer).bg-zinc-50 span.w-1\.5 { background: #059669 !important; }
+
+/* Scrollbar sidebar */
+#sideNav ::-webkit-scrollbar, #mobileNav ::-webkit-scrollbar { width: 4px; }
+#sideNav ::-webkit-scrollbar-track, #mobileNav ::-webkit-scrollbar-track { background: transparent; }
+#sideNav ::-webkit-scrollbar-thumb, #mobileNav ::-webkit-scrollbar-thumb {
+background: rgba(16, 185, 129, .28);
+border-radius: 9999px;
+}
+#sideNav ::-webkit-scrollbar-thumb:hover, #mobileNav ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, .48); }
 </style>
 </head>
 <body class="bg-zinc-50 text-zinc-900 min-h-screen flex flex-col">
@@ -66,14 +164,14 @@ MASUK SISTEM
 <div class="flex h-screen overflow-hidden" x-show="isLoggedIn" x-cloak>
 
 <!-- Sidebar (Desktop) -->
-<aside :class="sidebarOpen ? 'w-64' : 'w-20'" class="hidden md:flex flex-col border-r border-zinc-200 bg-white transition-all duration-300 z-30">
+<aside id="sideNav" :class="sidebarOpen ? 'w-64' : 'w-20'" class="hidden md:flex flex-col relative overflow-hidden transition-all duration-300 z-30">
 <!-- Sidebar Header -->
 <div class="h-16 flex items-center justify-between px-6 border-b border-zinc-100">
 <div class="flex items-center space-x-3 overflow-hidden">
 <div class="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center shrink-0 shadow-xs p-1">
 <img src="https://cdn-icons-png.flaticon.com/512/18631/18631482.png" alt="Logo" class="w-full h-full object-contain">
 </div>
-<span x-show="sidebarOpen" x-transition class="font-bold text-lg tracking-tight text-zinc-900">SUPPROT</span>
+<span x-show="sidebarOpen" x-transition class="font-bold text-lg tracking-tight text-zinc-900">SUPPORT</span>
 </div>
 <button @click="sidebarOpen = !sidebarOpen" class="text-zinc-400 hover:text-zinc-900 p-1 rounded-md hover:bg-zinc-100 transition">
 <i data-lucide="panel-left" class="w-5 h-5"></i>
@@ -172,6 +270,12 @@ MASUK SISTEM
 <span>PEMBELIAN INVENTARIS</span>
 </a>
 </template>
+<template x-if="hasLaporanAccess('backup')">
+<a @click="activeTab = 'laporan'; laporanSubTab = 'backup'; backupView = 'list'" :class="(activeTab === 'laporan' && laporanSubTab === 'backup') ? 'text-zinc-900 font-semibold bg-zinc-50' : 'text-zinc-500 hover:text-zinc-900'" class="flex items-center space-x-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer">
+<span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+<span>BACKUP DATA</span>
+</a>
+</template>
 <template x-if="hasLaporanAccess('maintance')">
 <a @click="activeTab = 'laporan'; laporanSubTab = 'maintance'" :class="(activeTab === 'laporan' && laporanSubTab === 'maintance') ? 'text-zinc-900 font-semibold bg-zinc-50' : 'text-zinc-500 hover:text-zinc-900'" class="flex items-center space-x-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer">
 <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
@@ -213,31 +317,18 @@ MASUK SISTEM
 </div>
 </div>
 
-<!-- Sidebar Footer / Status Firebase -->
-<div class="p-4 border-t border-zinc-100">
-<div x-show="sidebarOpen" class="bg-zinc-50 p-3 rounded-xl border border-zinc-200/60 flex items-center space-x-3">
-<div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
-<div>
-<p class="text-xs font-semibold text-zinc-800">FIREBASE RTDB</p>
-<p class="text-[11px] text-zinc-400" x-text="loading ? 'MENGHUBUNGKAN...' : 'TERHUBUNG'"></p>
-</div>
-</div>
-<div x-show="!sidebarOpen" class="flex justify-center">
-<div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" title="FIREBASE TERHUBUNG"></div>
-</div>
-</div>
 </aside>
 
 <!-- Mobile Drawer Navigation -->
 <div x-show="mobileMenu" class="fixed inset-0 z-50 flex md:hidden" x-cloak>
 <div @click="mobileMenu = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
-<div class="relative w-72 bg-white h-full shadow-2xl flex flex-col z-10">
+<div id="mobileNav" class="relative w-72 h-full shadow-2xl flex flex-col z-10">
 <div class="h-16 flex items-center justify-between px-6 border-b border-zinc-100">
 <div class="flex items-center space-x-3">
 <div class="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center shrink-0 shadow-xs p-1">
 <img src="https://cdn-icons-png.flaticon.com/512/18631/18631482.png" alt="Logo" class="w-full h-full object-contain">
 </div>
-<span class="font-bold text-lg tracking-tight">SUPPROT</span>
+<span class="font-bold text-lg tracking-tight">SUPPORT</span>
 </div>
 <button @click="mobileMenu = false" class="text-zinc-400 hover:text-zinc-900">
 <i data-lucide="x" class="w-5 h-5"></i>
@@ -292,6 +383,9 @@ MASUK SISTEM
 <template x-if="hasLaporanAccess('pembelian')">
 <a @click="activeTab = 'laporan'; laporanSubTab = 'pembelian'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">PEMBELIAN INVENTARIS</a>
 </template>
+<template x-if="hasLaporanAccess('backup')">
+<a @click="activeTab = 'laporan'; laporanSubTab = 'backup'; backupView = 'list'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">BACKUP DATA</a>
+</template>
 <template x-if="hasLaporanAccess('maintance')">
 <a @click="activeTab = 'laporan'; laporanSubTab = 'maintance'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">MAINTANCE KOMPUTER</a>
 </template>
@@ -336,11 +430,6 @@ MASUK SISTEM
 
 <!-- Right Action Icons & Profile -->
 <div class="flex items-center space-x-3">
-<div class="hidden sm:flex text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-full font-medium items-center space-x-1.5">
-<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-<span>RTDB CONNECTED</span>
-</div>
-
 <!-- User Profile -->
 <div class="relative" x-data="{ open: false }">
 <button @click="open = !open" class="flex items-center space-x-3 p-1.5 hover:bg-zinc-100 rounded-xl transition">
@@ -351,7 +440,7 @@ MASUK SISTEM
 <div x-show="open" @click.away="open = false" x-transition.origin.top.right class="absolute right-0 mt-2 w-56 bg-white border border-zinc-200 rounded-2xl shadow-xl py-2 z-50" x-cloak>
 <div class="px-4 py-2 border-b border-zinc-100">
 <p class="text-xs font-semibold text-zinc-900" x-text="currentUser"></p>
-<p class="text-[11px] text-zinc-400 truncate lowercase" x-text="currentUserRole + '@SUPPROT'"></p>
+<p class="text-[11px] text-zinc-400 truncate lowercase" x-text="currentUserRole + '@SUPPORT'"></p>
 </div>
 <div class="border-t border-zinc-100 py-1">
 <button @click="handleLogout()" class="w-full flex items-center space-x-2 px-4 py-2 text-sm text-rose-600 hover:bg-zinc-100 cursor-pointer font-medium">
@@ -377,58 +466,102 @@ MASUK SISTEM
 
 <!-- TAB 0: DASHBOARD (DEFAULT FIRST PAGE) -->
 <div x-show="activeTab === 'dashboard'" x-transition.opacity class="space-y-6">
-<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
-<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-800 border border-zinc-200 mb-2">
-<i data-lucide="layout-dashboard" class="w-3 h-3 mr-1.5"></i>
-DASHBOARD UTAMA
+<!-- WELCOME HERO -->
+<div class="relative overflow-hidden rounded-2xl border border-emerald-900/70 bg-gradient-to-br from-emerald-950 via-[#07362c] to-teal-900 px-6 py-8 md:py-10 shadow-lg shadow-emerald-950/30">
+<!-- Dekorasi latar -->
+<div class="pointer-events-none absolute inset-0 opacity-[0.08] text-emerald-300" aria-hidden="true">
+<svg class="absolute -top-10 -left-10 w-64 h-64" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.9L21 11l-6.6 2.1L12 20l-2.4-6.9L3 11l6.6-2.1L12 2z"/></svg>
+<svg class="absolute -bottom-16 -right-8 w-80 h-80" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11"/></svg>
+<svg class="absolute top-1/2 right-1/4 w-32 h-32" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>
+</div>
+<div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-300/40 to-transparent" aria-hidden="true"></div>
+
+<div class="relative text-center space-y-4">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-400/10 border border-emerald-300/20 backdrop-blur-sm">
+<span class="relative flex w-1.5 h-1.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
+<span class="relative inline-flex rounded-full w-1.5 h-1.5 bg-emerald-300"></span>
 </span>
-<h1 class="text-2xl font-bold tracking-tight text-zinc-900">SELAMAT DATANG DI SUPPORT PAGE</h1>
-<p class="text-sm text-zinc-500 mt-0.5">SUPPORT EVERYTHING FOR BETTER WORK.</p>
+<span class="text-[10px] font-semibold tracking-[0.2em] text-emerald-200/80">DASHBOARD UTAMA</span>
 </div>
 
-<!-- Quick Stats Grid -->
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs flex items-center justify-between">
-<div>
-<p class="text-xs font-semibold text-zinc-400 uppercase">TOTAL USER</p>
-<h3 class="text-3xl font-extrabold text-zinc-900 mt-1" x-text="Object.keys(users).length"></h3>
-</div>
-<div class="w-12 h-12 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-900">
-<i data-lucide="users" class="w-6 h-6"></i>
-</div>
+<h1 class="text-xl md:text-2xl font-bold tracking-[0.02em] leading-snug">
+<span class="text-emerald-100/70 font-light">SELAMAT DATANG DI </span>
+<span class="bg-gradient-to-r from-emerald-100 via-lime-100 to-teal-200 bg-clip-text text-transparent font-extrabold">SUPPORT UMUM</span>
+</h1>
+
+<div class="flex items-center justify-center gap-3" aria-hidden="true">
+<span class="h-px w-10 bg-gradient-to-r from-transparent to-emerald-500/50"></span>
+<span class="w-1 h-1 rounded-full bg-emerald-400/70"></span>
+<span class="h-px w-10 bg-gradient-to-l from-transparent to-emerald-500/50"></span>
 </div>
 
-<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs flex items-center justify-between">
-<div>
-<p class="text-xs font-semibold text-zinc-400 uppercase">TOTAL INVENTARIS</p>
-<h3 class="text-3xl font-extrabold text-zinc-900 mt-1" x-text="Object.keys(inventaris).length"></h3>
-</div>
-<div class="w-12 h-12 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-900">
-<i data-lucide="package" class="w-6 h-6"></i>
-</div>
-</div>
+<p class="text-[11px] text-emerald-100/50 max-w-md mx-auto leading-relaxed tracking-[0.15em]">
+SUPPORT EVERYTHING FOR BETTER WORK.
+</p>
 
-<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs flex items-center justify-between">
-<div>
-<p class="text-xs font-semibold text-zinc-400 uppercase">TOTAL PENANGANAN</p>
-<h3 class="text-3xl font-extrabold text-zinc-900 mt-1" x-text="Object.keys(penanganans).length"></h3>
+<div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-emerald-300/15 text-[10px] font-semibold text-emerald-100/70">
+<i data-lucide="shield-check" class="w-3 h-3 text-emerald-300"></i>
+<span x-text="(currentUserRole || 'ADMIN')"></span>
 </div>
-<div class="w-12 h-12 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-900">
-<i data-lucide="wrench" class="w-6 h-6"></i>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-emerald-300/15 text-[10px] font-semibold text-emerald-100/70">
+<i data-lucide="user-round" class="w-3 h-3 text-teal-300"></i>
+<span x-text="currentUser"></span>
+</div>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-emerald-300/15 text-[10px] font-semibold text-emerald-100/70">
+<i data-lucide="calendar-days" class="w-3 h-3 text-lime-300"></i>
+<span class="font-mono" x-text="todayId"></span>
+</div>
 </div>
 </div>
 </div>
 
-<!-- Welcome Banner & Quick Links -->
-<div class="bg-zinc-900 text-white p-8 rounded-2xl shadow-lg flex flex-col sm:flex-row items-center justify-between gap-6">
-<div class="space-y-2">
-<h2 class="text-xl font-bold">KELOLA DATABASE DENGAN CEPAT</h2>
-<p class="text-xs text-zinc-400 max-w-xl leading-relaxed">GUNAKAN MENU DI SEBELAH KIRI ATAU DRAWER NAVIGASI UNTUK MENGAKSES TABEL USER, INVENTARIS, PENANGANAN, SERTA PUSAT LAPORAN.</p>
+<!-- Quick Access Cards -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+<button @click="activeTab = 'user'" class="group relative bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs text-left transition-all hover:-translate-y-1 hover:shadow-md hover:border-zinc-300 cursor-pointer overflow-hidden">
+<div class="absolute top-0 right-0 w-16 h-16 bg-zinc-50 rounded-bl-[40px] group-hover:bg-zinc-100 transition-colors" aria-hidden="true"></div>
+<div class="relative">
+<div class="w-10 h-10 rounded-xl bg-zinc-900 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+<i data-lucide="users" class="w-5 h-5 text-white"></i>
 </div>
-<div class="flex items-center space-x-3 shrink-0">
-<button @click="activeTab = 'user'" class="px-4 py-2.5 bg-white text-zinc-900 hover:bg-zinc-100 rounded-xl text-xs font-bold transition cursor-pointer">KELOLA USER</button>
-<button @click="activeTab = 'inventaris'" class="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl text-xs font-bold transition cursor-pointer">KELOLA INVENTARIS</button>
+<p class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">TOTAL USER</p>
+<p class="text-2xl font-extrabold text-zinc-900 mt-0.5" x-text="Object.keys(users).length"></p>
 </div>
+</button>
+
+<button @click="activeTab = 'inventaris'" class="group relative bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs text-left transition-all hover:-translate-y-1 hover:shadow-md hover:border-zinc-300 cursor-pointer overflow-hidden">
+<div class="absolute top-0 right-0 w-16 h-16 bg-zinc-50 rounded-bl-[40px] group-hover:bg-zinc-100 transition-colors" aria-hidden="true"></div>
+<div class="relative">
+<div class="w-10 h-10 rounded-xl bg-zinc-900 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+<i data-lucide="package" class="w-5 h-5 text-white"></i>
+</div>
+<p class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">TOTAL INVENTARIS</p>
+<p class="text-2xl font-extrabold text-zinc-900 mt-0.5" x-text="Object.keys(inventaris).length"></p>
+</div>
+</button>
+
+<button @click="activeTab = 'armada'" class="group relative bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs text-left transition-all hover:-translate-y-1 hover:shadow-md hover:border-zinc-300 cursor-pointer overflow-hidden">
+<div class="absolute top-0 right-0 w-16 h-16 bg-zinc-50 rounded-bl-[40px] group-hover:bg-zinc-100 transition-colors" aria-hidden="true"></div>
+<div class="relative">
+<div class="w-10 h-10 rounded-xl bg-zinc-900 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+<i data-lucide="truck" class="w-5 h-5 text-white"></i>
+</div>
+<p class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">TOTAL ARMADA</p>
+<p class="text-2xl font-extrabold text-zinc-900 mt-0.5" x-text="Object.keys(armadaData).length"></p>
+</div>
+</button>
+
+<button @click="activeTab = 'apar'" class="group relative bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs text-left transition-all hover:-translate-y-1 hover:shadow-md hover:border-zinc-300 cursor-pointer overflow-hidden">
+<div class="absolute top-0 right-0 w-16 h-16 bg-zinc-50 rounded-bl-[40px] group-hover:bg-zinc-100 transition-colors" aria-hidden="true"></div>
+<div class="relative">
+<div class="w-10 h-10 rounded-xl bg-zinc-900 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+<i data-lucide="flame" class="w-5 h-5 text-white"></i>
+</div>
+<p class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">TOTAL APAR</p>
+<p class="text-2xl font-extrabold text-zinc-900 mt-0.5" x-text="Object.keys(aparData).length"></p>
+</div>
+</button>
 </div>
 </div>
 
@@ -454,22 +587,32 @@ TAMBAH AKUN
 <div class="overflow-x-auto">
 <table class="w-full text-left border-collapse table-fixed">
 <colgroup>
-<col class="w-[35%]">
-<col class="w-[35%]">
-<col class="w-[30%]">
+<col class="w-[26%]">
+<col class="w-[24%]">
+<col class="w-[26%]">
+<col class="w-[24%]">
 </colgroup>
 <thead>
 <tr class="border-b border-zinc-100 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
 <th class="py-3 px-3 truncate">USERNAME</th>
 <th class="py-3 px-3 truncate">ROLE / HAK AKSES</th>
+<th class="py-3 px-3 truncate">STATUS AKUN</th>
 <th class="py-3 px-3 text-right truncate">AKSI</th>
 </tr>
 </thead>
 <tbody class="divide-y divide-zinc-100 text-sm" x-init="$watch('systemUsers', () => setTimeout(() => lucide.createIcons(), 50))">
 <template x-for="(usr, key) in systemUsers" :key="key">
-<tr class="hover:bg-zinc-50/60 transition">
+<tr class="hover:bg-zinc-50/60 transition" :class="(usr.status || 'AKTIF').toUpperCase() !== 'AKTIF' ? 'opacity-60 bg-rose-50/40' : ''">
 <td class="py-3.5 px-3 font-semibold text-zinc-900 text-xs truncate" x-text="(usr.username || '').toUpperCase()"></td>
 <td class="py-3.5 px-3 text-xs text-zinc-600 truncate" x-text="(usr.role || 'OPERATOR').toUpperCase()"></td>
+<td class="py-3.5 px-3 text-xs truncate">
+<button @click="toggleSystemUserStatus(key, usr)" :title="(usr.status || 'AKTIF').toUpperCase() === 'AKTIF' ? 'KLIK UNTUK NON-AKTIFKAN' : 'KLIK UNTUK AKTIFKAN'"
+:class="(usr.status || 'AKTIF').toUpperCase() === 'AKTIF' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'"
+class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full border font-bold cursor-pointer transition hover:shadow-xs">
+<span class="w-2 h-2 rounded-full" :class="(usr.status || 'AKTIF').toUpperCase() === 'AKTIF' ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'"></span>
+<span x-text="(usr.status || 'AKTIF').toUpperCase() === 'AKTIF' ? 'AKTIF' : 'NON-AKTIF'"></span>
+</button>
+</td>
 <td class="py-3.5 px-3 text-right space-x-2 truncate">
 <button @click="editSystemUser(key, usr)" class="text-zinc-400 hover:text-amber-600 transition cursor-pointer" title="EDIT"><i data-lucide="pencil" class="w-4 h-4 inline"></i></button>
 <button @click="deleteSystemUser(key)" class="text-zinc-400 hover:text-rose-600 transition cursor-pointer" title="HAPUS"><i data-lucide="trash-2" class="w-4 h-4 inline"></i></button>
@@ -826,10 +969,6 @@ MENAMPILKAN <span class="font-bold text-zinc-900" x-text="showingInventarisStart
 <div x-show="laporanSubTab === 'rekapitulasi'" class="space-y-6">
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
 <div>
-<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-800 border border-zinc-200 mb-2">
-<i data-lucide="file-text" class="w-3 h-3 mr-1.5"></i>
-FIREBASE RTDB
-</span>
 <h1 class="text-2xl font-bold tracking-tight text-zinc-900">PUSAT LAPORAN & EXPORT</h1>
 <p class="text-sm text-zinc-500 mt-0.5">ANALISIS DAN LAPORAN REKAPITULASI DATA DARI FIREBASE REALTIME DATABASE.</p>
 </div>
@@ -1007,10 +1146,21 @@ LAPORAN GPS
 <h1 class="text-2xl font-bold tracking-tight text-zinc-900">MONITORING & LAPORAN GPS</h1>
 <p class="text-sm text-zinc-500 mt-0.5">PENCATATAN DAN KENDALA KENDARAAN BERDASARKAN GPS.</p>
 </div>
+<div class="flex flex-wrap items-center gap-3">
+<!-- Date Range Filter Controls -->
+<div class="flex items-center space-x-2 bg-zinc-100 px-3 py-1.5 rounded-xl text-xs">
+<span class="font-semibold text-zinc-500">DARI:</span>
+<input type="date" x-model="filterGpsDateStart" class="bg-transparent outline-none font-mono text-xs font-bold text-zinc-800">
+<span class="font-semibold text-zinc-500">S/D:</span>
+<input type="date" x-model="filterGpsDateEnd" class="bg-transparent outline-none font-mono text-xs font-bold text-zinc-800">
+<button @click="resetGpsDateFilter()" class="text-zinc-400 hover:text-zinc-800 font-bold ml-1 text-xs px-1.5 py-0.5 bg-zinc-200 rounded" title="RESET BULAN INI">RESET</button>
+</div>
+
 <button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddGpsModal()" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
 <i data-lucide="plus" class="w-4 h-4 mr-1.5"></i>
 TAMBAH LAPORAN GPS
 </button>
+</div>
 </div>
 
 <!-- Filter Operator Khusus Role Manajemen & Admin pada Menu GPS -->
@@ -1027,7 +1177,7 @@ TAMBAH LAPORAN GPS
 <div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
 <div class="flex items-center justify-between mb-4">
 <h3 class="text-base font-bold text-zinc-900">TABEL LAPORAN GPS</h3>
-<span class="text-xs bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-lg font-semibold" x-text="'MENAMPILKAN ' + sortedGpsData.length + ' DATA'"></span>
+<span class="text-xs bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-lg font-semibold" x-text="'MENAMPILKAN ' + sortedGpsData.length + ' DARI ' + roleFilteredGpsTotalCount + ' DATA'"></span>
 </div>
 <div class="overflow-x-auto">
 <table class="w-full text-left border-collapse border border-zinc-200 text-xs">
@@ -1063,7 +1213,7 @@ TAMBAH LAPORAN GPS
 </template>
 <template x-if="sortedGpsData.length === 0">
 <tr>
-<td :colspan="currentUserRole === 'MANAJEMEN' ? 8 : 9" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA LAPORAN GPS.</td>
+<td :colspan="currentUserRole === 'MANAJEMEN' ? 8 : 9" class="py-12 text-center text-xs text-zinc-400">TIDAK ADA DATA LAPORAN GPS PADA RENTANG TANGGAL TERSEBUT.</td>
 </tr>
 </template>
 </tbody>
@@ -1393,7 +1543,7 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold" x-text="formatDateDisplay(item.tanggal)"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-emerald-600" x-text="item.beliGb !== '' && item.beliGb !== null && item.beliGb !== undefined && !isNaN(item.beliGb) && Number(item.beliGb) > 0 ? item.beliGb + ' GB' : '-'"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold" x-text="item.sisaGb !== '' && item.sisaGb !== null && item.sisaGb !== undefined && !isNaN(item.sisaGb) ? item.sisaGb + ' GB' : '-'"></td>
-<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-blue-600" x-text="calculateTerpakai(idx, sortedOrbitData) + ' GB'"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold" :class="calculateTerpakai(idx, sortedOrbitData) === null ? 'text-zinc-400' : (calculateTerpakai(idx, sortedOrbitData) < 0 ? 'text-emerald-600' : 'text-blue-600')" :title="terpakaiRefInfo(idx, sortedOrbitData)" x-text="formatTerpakai(idx, sortedOrbitData) + (isPrevBulanBeda(idx, sortedOrbitData) ? ' ⤴' : '')"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono" x-text="item.harga !== '' && item.harga !== null && item.harga !== undefined && !isNaN(item.harga) && Number(item.harga) > 0 ? formatRupiah(item.harga) : '-'"></td>
 <td x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-2 border-r border-zinc-200 font-semibold text-zinc-600" x-text="(item.createdBy || '-').toUpperCase()"></td>
 <td x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
@@ -1554,10 +1704,6 @@ TAMBAH DATA AIR
 <div x-show="laporanSubTab === 'penanganan'" class="space-y-6" x-cloak>
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
 <div>
-<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-800 border border-zinc-200 mb-2">
-<i data-lucide="file-text" class="w-3 h-3 mr-1.5"></i>
-FIREBASE RTDB
-</span>
 <h1 class="text-2xl font-bold tracking-tight text-zinc-900">LAPORAN DATA PENANGANAN</h1>
 <p class="text-sm text-zinc-500 mt-0.5">REKAPITULASI MASALAH DAN SOLUSI PENANGANAN.</p>
 </div>
@@ -1907,6 +2053,171 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </div>
 </div>
 
+<!-- Sub-view: BACKUP DATA -->
+<div x-show="laporanSubTab === 'backup'" class="space-y-6" x-cloak>
+
+<!-- ============ HALAMAN 1: DAFTAR USER BACKUP ============ -->
+<div x-show="backupView === 'list'" class="space-y-6">
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-800 border border-zinc-200 mb-2">
+<i data-lucide="hard-drive-download" class="w-3 h-3 mr-1.5 text-indigo-600"></i>
+BACKUP DATA
+</span>
+<h1 class="text-2xl font-bold tracking-tight text-zinc-900">LAPORAN BACKUP DATA</h1>
+<p class="text-sm text-zinc-500 mt-0.5">DAFTAR USER YANG DILAKUKAN BACKUP DATA PER LOKASI.</p>
+</div>
+<div class="flex items-center space-x-3">
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddBackupUserModal()" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
+<i data-lucide="plus" class="w-4 h-4 mr-1.5"></i>
+TAMBAH USER BACKUP
+</button>
+</div>
+</div>
+
+<!-- Pilihan Lokasi (JUANDA / MEIKO) -->
+<div class="flex flex-wrap items-center justify-center gap-2 pb-2">
+<button @click="backupLokasi = 'JUANDA'" :class="backupLokasi === 'JUANDA' ? 'bg-zinc-900 text-white' : 'bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-50'" class="px-6 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer shadow-xs">JUANDA</button>
+<button @click="backupLokasi = 'MEIKO'" :class="backupLokasi === 'MEIKO' ? 'bg-zinc-900 text-white' : 'bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-50'" class="px-6 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer shadow-xs">MEIKO</button>
+</div>
+
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+<h3 class="text-base font-bold text-zinc-900" x-text="'TABEL USER BACKUP - ' + backupLokasi"></h3>
+<div class="flex items-center space-x-2">
+<input type="text" x-model="backupSearchQuery" placeholder="CARI KODE / USER / DIVISI..." class="bg-zinc-100 border-none rounded-xl px-3 py-2 text-xs text-zinc-900 outline-none uppercase">
+<span class="text-xs bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-lg font-semibold" x-text="'MENAMPILKAN ' + sortedBackupUsers.length + ' DATA'"></span>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse border border-zinc-200 text-xs">
+<thead>
+<tr class="bg-zinc-100 text-zinc-800 font-extrabold text-[13px] text-center border-b border-zinc-200">
+<th class="py-3 px-3 border-r border-zinc-200">NO</th>
+<th class="py-3 px-3 border-r border-zinc-200">KODE</th>
+<th class="py-3 px-3 border-r border-zinc-200">DIVISI</th>
+<th class="py-3 px-3 border-r border-zinc-200">NAMA USER</th>
+<th class="py-3 px-3 border-r border-zinc-200">TOTAL BACKUP</th>
+<th class="py-3 px-3 text-center">AKSI</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-zinc-200 text-xs text-center align-middle" x-init="$watch('sortedBackupUsers', () => setTimeout(() => lucide.createIcons(), 50))">
+<template x-for="(item, idx) in sortedBackupUsers" :key="item.firebaseKey">
+<tr class="hover:bg-zinc-50/60 transition">
+<td class="py-3 px-3 border-r border-zinc-200 font-bold" x-text="idx + 1"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-zinc-900" x-text="(item.kode || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-semibold" x-text="(item.divisi || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-medium" x-text="(item.namaUser || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-indigo-600" x-text="countBackupDetail(item.firebaseKey) + ' DATA'"></td>
+<td class="py-3 px-3 text-center whitespace-nowrap space-x-1.5">
+<button @click="openBackupDetail(item)" class="inline-flex items-center px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[11px] font-bold transition cursor-pointer" title="LIHAT & INPUT DATA BACKUP">
+<i data-lucide="folder-open" class="w-3.5 h-3.5 mr-1"></i>
+DATA BACKUP
+</button>
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="editBackupUser(item.firebaseKey, item)" class="text-zinc-400 hover:text-amber-600 transition cursor-pointer align-middle" title="EDIT"><i data-lucide="pencil" class="w-4 h-4 inline"></i></button>
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="deleteBackupUser(item.firebaseKey)" class="text-zinc-400 hover:text-rose-600 transition cursor-pointer align-middle" title="HAPUS"><i data-lucide="trash-2" class="w-4 h-4 inline"></i></button>
+</td>
+</tr>
+</template>
+<template x-if="sortedBackupUsers.length === 0">
+<tr>
+<td colspan="6" class="py-12 text-center text-xs text-zinc-400" x-text="'BELUM ADA USER BACKUP DI LOKASI ' + backupLokasi + '.'"></td>
+</tr>
+</template>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- ============ HALAMAN 2: DETAIL DATA BACKUP PER USER ============ -->
+<div x-show="backupView === 'detail'" class="space-y-6" x-cloak>
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div>
+<button @click="backupView = 'list'" class="inline-flex items-center text-xs font-bold text-zinc-500 hover:text-zinc-900 mb-2 transition cursor-pointer">
+<i data-lucide="arrow-left" class="w-3.5 h-3.5 mr-1.5"></i>
+KEMBALI KE DAFTAR USER
+</button>
+<h1 class="text-2xl font-bold tracking-tight text-zinc-900" x-text="'DATA BACKUP — ' + (selectedBackupUser.namaUser || '-')"></h1>
+<div class="flex flex-wrap items-center gap-2 mt-2">
+<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-100 text-zinc-700 border border-zinc-200 font-mono" x-text="'KODE: ' + (selectedBackupUser.kode || '-')"></span>
+<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-100 text-zinc-700 border border-zinc-200" x-text="'DIVISI: ' + (selectedBackupUser.divisi || '-')"></span>
+<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200" x-text="'LOKASI: ' + (selectedBackupUser.lokasi || backupLokasi)"></span>
+</div>
+</div>
+<div class="flex items-center space-x-3">
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddBackupDetailModal()" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
+<i data-lucide="plus" class="w-4 h-4 mr-1.5"></i>
+INPUT DATA BACKUP
+</button>
+
+<!-- Export Dropdown -->
+<div class="relative" x-data="{ exportDropdown: false }">
+<button @click="exportDropdown = !exportDropdown" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-xs font-medium rounded-xl transition cursor-pointer">
+<i data-lucide="download" class="w-4 h-4 mr-2"></i>
+EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
+</button>
+<div x-show="exportDropdown" @click.away="exportDropdown = false" class="absolute right-0 mt-1 w-36 bg-white border border-zinc-200 rounded-xl shadow-xl py-1 z-50 text-xs font-medium" x-cloak>
+<div @click="exportBackupTable('xls'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i><span>EXPORT .XLS</span>
+</div>
+<div @click="exportBackupTable('csv'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-600"></i><span>EXPORT .CSV</span>
+</div>
+<div @click="exportBackupTable('pdf'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-code" class="w-3.5 h-3.5 text-rose-600"></i><span>EXPORT .PDF</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-base font-bold text-zinc-900">RIWAYAT BACKUP DATA</h3>
+<span class="text-xs bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-lg font-semibold" x-text="'MENAMPILKAN ' + sortedBackupDetail.length + ' DATA'"></span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse border border-zinc-200 text-xs">
+<thead>
+<tr class="bg-zinc-100 text-zinc-800 font-extrabold text-[13px] text-center border-b border-zinc-200">
+<th class="py-3 px-3 border-r border-zinc-200">NO</th>
+<th class="py-3 px-3 border-r border-zinc-200">TGL</th>
+<th class="py-3 px-3 border-r border-zinc-200">KODE</th>
+<th class="py-3 px-3 border-r border-zinc-200">NAMA USER</th>
+<th class="py-3 px-3 border-r border-zinc-200">KAPASITAS DATA</th>
+<th x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-3 border-r border-zinc-200">AKUN</th>
+<th x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-3 text-right">AKSI</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-zinc-200 text-xs text-center align-middle" x-init="$watch('sortedBackupDetail', () => setTimeout(() => lucide.createIcons(), 50))">
+<template x-for="(item, idx) in sortedBackupDetail" :key="item.firebaseKey">
+<tr class="hover:bg-zinc-50/60 transition">
+<td class="py-3 px-3 border-r border-zinc-200 font-bold" x-text="idx + 1"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono font-medium" x-text="formatDateDisplay(item.tanggal)"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-zinc-900" x-text="(item.kode || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-medium" x-text="(item.namaUser || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-indigo-600" x-text="(item.kapasitas || '-').toUpperCase()"></td>
+<td x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-2 border-r border-zinc-200 font-semibold text-zinc-600" x-text="(item.createdBy || '-').toUpperCase()"></td>
+<td x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
+<button @click="editBackupDetail(item.firebaseKey, item)" class="text-zinc-400 hover:text-amber-600 transition cursor-pointer" title="EDIT"><i data-lucide="pencil" class="w-4 h-4 inline"></i></button>
+<button @click="deleteBackupDetail(item.firebaseKey)" class="text-zinc-400 hover:text-rose-600 transition cursor-pointer" title="HAPUS"><i data-lucide="trash-2" class="w-4 h-4 inline"></i></button>
+</td>
+</tr>
+</template>
+<template x-if="sortedBackupDetail.length === 0">
+<tr>
+<td :colspan="currentUserRole === 'MANAJEMEN' ? 5 : 6" class="py-12 text-center text-xs text-zinc-400">BELUM ADA RIWAYAT BACKUP UNTUK USER INI. KLIK "INPUT DATA BACKUP".</td>
+</tr>
+</template>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+</div>
+
 </div>
 
 </main>
@@ -1938,6 +2249,14 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </select>
 </div>
 <div>
+<label class="block font-semibold text-zinc-600 mb-1">STATUS AKUN</label>
+<select x-model="sysUserStatus" :class="sysUserStatus === 'AKTIF' ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-rose-300 bg-rose-50 text-rose-800'" class="w-full border rounded-xl px-4 py-2.5 text-sm outline-none font-bold">
+<option value="AKTIF">AKTIF</option>
+<option value="NONAKTIF">NON-AKTIF</option>
+</select>
+<p class="text-[10px] text-zinc-400 mt-1 leading-relaxed">*AKUN NON-AKTIF TIDAK DAPAT LOGIN, TIDAK DAPAT MENGELOLA DATA, DAN SELURUH DATA LAPORAN YANG PERNAH DIINPUT TIDAK AKAN DITAMPILKAN.</p>
+</div>
+<div>
 <label class="block font-semibold text-zinc-600 mb-1">HAK AKSES MENU LAPORAN</label>
 <div class="space-y-2 bg-zinc-50 p-3 rounded-xl border border-zinc-200">
 <label class="flex items-center space-x-2 cursor-pointer">
@@ -1955,6 +2274,10 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <label class="flex items-center space-x-2 cursor-pointer">
 <input type="checkbox" value="pembelian" x-model="sysUserLaporanAccess" class="rounded border-zinc-300 text-zinc-900 focus:ring-0">
 <span class="font-medium text-zinc-700">PEMBELIAN INVENTARIS</span>
+</label>
+<label class="flex items-center space-x-2 cursor-pointer">
+<input type="checkbox" value="backup" x-model="sysUserLaporanAccess" class="rounded border-zinc-300 text-zinc-900 focus:ring-0">
+<span class="font-medium text-zinc-700">BACKUP DATA</span>
 </label>
 <label class="flex items-center space-x-2 cursor-pointer">
 <input type="checkbox" value="maintance" x-model="sysUserLaporanAccess" class="rounded border-zinc-300 text-zinc-900 focus:ring-0">
@@ -2226,9 +2549,10 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <select @change="applyPendingLaporan($event.target.value); $event.target.value = '';" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 outline-none font-bold text-amber-900 uppercase">
 <option value="">-- PILIH LAPORAN PENDING --</option>
 <template x-for="item in getPendingLaporanList()" :key="item.firebaseKey">
-<option :value="item.firebaseKey" x-text="item.tglMasalah + ' | ' + item.divisi + ' | ' + item.keteranganMasalah"></option>
+<option :value="item.firebaseKey" x-text="item.tglMasalah + ' | ' + item.divisi + ' | ' + item.keteranganMasalah + ((currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN') ? ' [' + (item.createdBy || '-') + ']' : '')"></option>
 </template>
 </select>
+<p class="text-[10px] text-amber-700 mt-1" x-show="getPendingLaporanList().length > 0" x-text="'HANYA MENAMPILKAN LAPORAN PENDING YANG DIINPUT OLEH AKUN ' + (currentUserRole === 'OPERATOR' ? currentUser : (filterOperator !== 'ALL' ? filterOperator : 'SEMUA OPERATOR'))"></p>
 </div>
 
 <div class="p-3 bg-zinc-50 rounded-xl border border-zinc-200 space-y-3">
@@ -2268,12 +2592,17 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </div>
 <div x-show="openKodeDropdown && getReportCodesWithUser().length > 0" @click.away="openKodeDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-48 overflow-y-auto z-50 py-1" x-cloak>
 <template x-for="item in getReportCodesWithUser()" :key="item.kode">
-<div @click="lapKode = item.kode; openKodeDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase flex items-center justify-between">
-<span class="font-mono font-bold" x-text="item.kode"></span>
-<span class="text-[10px] text-zinc-500 font-medium" x-text="item.pengguna"></span>
+<div @click="lapKode = item.kode; openKodeDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase flex items-center justify-between gap-2">
+<span class="font-mono font-bold shrink-0" x-text="item.kode"></span>
+<span class="text-[10px] text-zinc-600 font-semibold text-right truncate" x-text="item.namaUser || '-'"></span>
 </div>
 </template>
 </div>
+<!-- Nama user dari kode yang dipilih -->
+<p x-show="getNamaUserByKode(lapKode)" class="mt-1 text-[10px] font-bold text-emerald-700 flex items-center gap-1 truncate" x-cloak>
+<i data-lucide="user-check" class="w-3 h-3 shrink-0"></i>
+<span x-text="getNamaUserByKode(lapKode)"></span>
+</p>
 </div>
 
 <!-- JENIS DROPDOWN DARI KODE JENIS PENANGANAN -->
@@ -2343,9 +2672,10 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <select @change="applyPendingLaporanLuar($event.target.value); $event.target.value = '';" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 outline-none font-bold text-amber-900 uppercase">
 <option value="">-- PILIH LAPORAN PENDING --</option>
 <template x-for="item in getPendingLaporanLuarList()" :key="item.firebaseKey">
-<option :value="item.firebaseKey" x-text="item.tglMasalah + ' | ' + item.divisi + ' | ' + item.keteranganMasalah"></option>
+<option :value="item.firebaseKey" x-text="item.tglMasalah + ' | ' + item.divisi + ' | ' + item.keteranganMasalah + ((currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN') ? ' [' + (item.createdBy || '-') + ']' : '')"></option>
 </template>
 </select>
+<p class="text-[10px] text-amber-700 mt-1" x-show="getPendingLaporanLuarList().length > 0" x-text="'HANYA MENAMPILKAN LAPORAN PENDING YANG DIINPUT OLEH AKUN ' + (currentUserRole === 'OPERATOR' ? currentUser : (filterOperator !== 'ALL' ? filterOperator : 'SEMUA OPERATOR'))"></p>
 </div>
 
 <div class="p-3 bg-zinc-50 rounded-xl border border-zinc-200 space-y-3">
@@ -2389,12 +2719,17 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </div>
 <div x-show="openKodeDropdown && getReportCodesWithUserLuar().length > 0" @click.away="openKodeDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-48 overflow-y-auto z-50 py-1" x-cloak>
 <template x-for="item in getReportCodesWithUserLuar()" :key="item.kode">
-<div @click="luarKode = item.kode; openKodeDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase flex items-center justify-between">
-<span class="font-mono font-bold" x-text="item.kode"></span>
-<span class="text-[10px] text-zinc-500 font-medium" x-text="item.pengguna"></span>
+<div @click="luarKode = item.kode; openKodeDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase flex items-center justify-between gap-2">
+<span class="font-mono font-bold shrink-0" x-text="item.kode"></span>
+<span class="text-[10px] text-zinc-600 font-semibold text-right truncate" x-text="item.namaUser || '-'"></span>
 </div>
 </template>
 </div>
+<!-- Nama user dari kode yang dipilih -->
+<p x-show="getNamaUserByKode(luarKode)" class="mt-1 text-[10px] font-bold text-emerald-700 flex items-center gap-1 truncate" x-cloak>
+<i data-lucide="user-check" class="w-3 h-3 shrink-0"></i>
+<span x-text="getNamaUserByKode(luarKode)"></span>
+</p>
 </div>
 
 <!-- JENIS DROPDOWN DARI KODE JENIS PENANGANAN -->
@@ -2443,6 +2778,95 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <div class="flex justify-end space-x-3 pt-2">
 <button @click="newLaporanPenangananLuarModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-xs font-medium transition cursor-pointer">BATAL</button>
 <button @click="saveLaporanPenangananLuar()" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl text-xs font-medium transition cursor-pointer" x-text="isLaporanPenangananLuarEditMode ? 'PERBARUI DATA' : 'SIMPAN DATA'"></button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODAL: Tambah / Edit User Backup -->
+<div x-show="newBackupUserModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
+<div @click="newBackupUserModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-md p-6 z-10 max-h-[90vh] overflow-y-auto">
+<div class="flex items-center space-x-2 mb-4">
+<i data-lucide="hard-drive-download" class="w-5 h-5 text-indigo-600"></i>
+<h3 class="text-lg font-bold text-zinc-900" x-text="isBackupUserEditMode ? 'EDIT USER BACKUP' : 'TAMBAH USER BACKUP'"></h3>
+</div>
+<div class="space-y-4 text-xs">
+
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">LOKASI</label>
+<select x-model="backupUserLokasi" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none font-bold uppercase">
+<option value="JUANDA">JUANDA</option>
+<option value="MEIKO">MEIKO</option>
+</select>
+</div>
+
+<!-- KODE (Dropdown dari menu USER) -->
+<div class="relative" x-data="{ openKodeDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">KODE (DARI DATA USER)</label>
+<div class="relative flex items-center">
+<input type="text" x-model="backupUserKode" @input="backupUserKode = backupUserKode.toUpperCase(); openKodeDropdown = true;" @focus="openKodeDropdown = true" placeholder="PILIH ATAU KETIK KODE USER" autocomplete="off" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 pr-8 text-sm outline-none uppercase font-mono font-bold" required>
+<button type="button" @click="openKodeDropdown = !openKodeDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+<div x-show="openKodeDropdown && getBackupKodeList().length > 0" @click.away="openKodeDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-48 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="item in getBackupKodeList()" :key="item.kode">
+<div @click="backupUserKode = item.kode; backupUserDivisi = item.divisi; backupUserNama = item.namaUser; openKodeDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase flex items-center justify-between gap-2">
+<span class="font-mono font-bold shrink-0" x-text="item.kode"></span>
+<span class="text-[10px] text-zinc-600 font-semibold text-right truncate" x-text="item.namaUser"></span>
+</div>
+</template>
+</div>
+</div>
+
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">DIVISI</label>
+<input type="text" x-model="backupUserDivisi" @input="backupUserDivisi = backupUserDivisi.toUpperCase()" placeholder="OTOMATIS DARI KODE" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase font-bold">
+</div>
+
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">NAMA USER</label>
+<input type="text" x-model="backupUserNama" @input="backupUserNama = backupUserNama.toUpperCase()" placeholder="OTOMATIS DARI KODE" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase font-medium" required>
+</div>
+
+<div class="flex justify-end space-x-3 pt-2">
+<button @click="newBackupUserModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-xs font-medium transition cursor-pointer">BATAL</button>
+<button @click="saveBackupUser()" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl text-xs font-medium transition cursor-pointer" x-text="isBackupUserEditMode ? 'PERBARUI DATA' : 'SIMPAN DATA'"></button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODAL: Tambah / Edit Detail Backup -->
+<div x-show="newBackupDetailModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
+<div @click="newBackupDetailModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-md p-6 z-10 max-h-[90vh] overflow-y-auto">
+<div class="flex items-center space-x-2 mb-4">
+<i data-lucide="database-backup" class="w-5 h-5 text-indigo-600"></i>
+<h3 class="text-lg font-bold text-zinc-900" x-text="isBackupDetailEditMode ? 'EDIT DATA BACKUP' : 'INPUT DATA BACKUP'"></h3>
+</div>
+<div class="space-y-4 text-xs">
+
+<div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 space-y-1">
+<p class="font-bold text-indigo-900 uppercase" x-text="(selectedBackupUser.namaUser || '-')"></p>
+<p class="text-[10px] text-indigo-700 font-semibold font-mono" x-text="'KODE: ' + (selectedBackupUser.kode || '-') + ' | DIVISI: ' + (selectedBackupUser.divisi || '-') + ' | ' + (selectedBackupUser.lokasi || '-')"></p>
+</div>
+
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">TGL</label>
+<input type="date" x-model="backupDetailTanggal" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none font-mono font-bold" required>
+</div>
+
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">KAPASITAS DATA</label>
+<input type="text" x-model="backupDetailKapasitas" @input="backupDetailKapasitas = backupDetailKapasitas.toUpperCase()" placeholder="Cth. 250 GB / 1.5 TB / 800 MB" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase font-mono font-bold" required>
+<p class="text-[10px] text-zinc-400 mt-1">*TULIS LENGKAP DENGAN SATUAN (MB / GB / TB)</p>
+</div>
+
+<div class="flex justify-end space-x-3 pt-2">
+<button @click="newBackupDetailModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-xs font-medium transition cursor-pointer">BATAL</button>
+<button @click="saveBackupDetail()" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl text-xs font-medium transition cursor-pointer" x-text="isBackupDetailEditMode ? 'PERBARUI DATA' : 'SIMPAN DATA'"></button>
 </div>
 </div>
 </div>
@@ -2560,6 +2984,16 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <div>
 <label class="block font-semibold text-zinc-600 mb-1">SISA KUOTA (GB)</label>
 <input type="number" x-model.number="orbitSisaGb" placeholder="25" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none font-mono font-bold" required>
+</div>
+
+<!-- PRATINJAU KUOTA TERPAKAI (OTOMATIS) -->
+<div class="p-3 rounded-xl border" :class="orbitTerpakaiPreview === null ? 'bg-zinc-50 border-zinc-200' : 'bg-blue-50 border-blue-200'">
+<div class="flex items-center justify-between">
+<span class="font-bold uppercase" :class="orbitTerpakaiPreview === null ? 'text-zinc-500' : 'text-blue-800'">KUOTA TERPAKAI (OTOMATIS)</span>
+<span class="font-mono font-extrabold text-sm" :class="orbitTerpakaiPreview === null ? 'text-zinc-400' : 'text-blue-700'" x-text="orbitTerpakaiPreview === null ? '-' : orbitTerpakaiPreview + ' GB'"></span>
+</div>
+<p class="text-[10px] mt-1 leading-relaxed" :class="orbitTerpakaiPreview === null ? 'text-zinc-400' : 'text-blue-600'"
+x-text="orbitPrevSisa === null ? '*BELUM ADA DATA SEBELUMNYA PADA JENIS INI. KUOTA TERPAKAI AKAN TAMPIL SETELAH ADA DATA BERIKUTNYA.' : ((orbitPrevBulanBeda ? '*BEDA BULAN — ACUAN: DATA TERAKHIR BULAN SEBELUMNYA (' : '*ACUAN: SISA KUOTA SEBELUMNYA (') + orbitPrevSisa + ' GB, ' + formatDateDisplay(orbitPrevTanggal) + ') - SISA KUOTA YANG DIINPUT = KUOTA TERPAKAI')"></p>
 </div>
 <div>
 <label class="block font-semibold text-zinc-600 mb-1">HARGA (RP)</label>
@@ -2959,6 +3393,8 @@ viewPenangananModal: false,
 newLaporanPenangananModal: false,
 newLaporanPenangananLuarModal: false,
 newPembelianModal: false,
+newBackupUserModal: false,
+newBackupDetailModal: false,
 systemUserModal: false,
 newArmadaModal: false,
 newAparModal: false,
@@ -2969,6 +3405,8 @@ penanganans: {},
 laporanPenanganans: {},
 laporanPenangananLuar: {},
 pembelianData: {},
+backupUsers: {},
+backupDetail: {},
 airData: {},
 armadaData: {},
 gpsData: {},
@@ -2978,8 +3416,8 @@ upsData: {},
 maintanceData: {},
 sparepartData: {},
 systemUsers: {
-'admin_default': { username: 'ADMIN', password: 'ADMIN123', role: 'ADMIN' },
-'operator_default': { username: 'OPERATOR', password: 'OP123', role: 'OPERATOR' }
+'admin_default': { username: 'ADMIN', password: 'ADMIN123', role: 'ADMIN', status: 'AKTIF' },
+'operator_default': { username: 'OPERATOR', password: 'OP123', role: 'OPERATOR', status: 'AKTIF' }
 },
 loading: true,
 errorMsg: '',
@@ -3120,6 +3558,23 @@ pembelianNoDymo: '',
 filterPembelianDivisi: 'ALL',
 pembelianSearchQuery: '',
 
+// ===== BACKUP DATA =====
+backupView: 'list',
+backupLokasi: 'JUANDA',
+backupSearchQuery: '',
+selectedBackupUser: {},
+selectedBackupUserKey: null,
+isBackupUserEditMode: false,
+editBackupUserKey: null,
+backupUserLokasi: 'JUANDA',
+backupUserKode: '',
+backupUserDivisi: '',
+backupUserNama: '',
+isBackupDetailEditMode: false,
+editBackupDetailKey: null,
+backupDetailTanggal: new Date().toISOString().split('T')[0],
+backupDetailKapasitas: '',
+
 // Date Range Filter for Laporan Diluar Jam Kerja (Default: Bulan ini)
 filterLuarDateStart: (() => {
 const now = new Date();
@@ -3128,6 +3583,22 @@ const month = String(now.getMonth() + 1).padStart(2, '0');
 return `${year}-${month}-01`;
 })(),
 filterLuarDateEnd: (() => {
+const now = new Date();
+const year = now.getFullYear();
+const month = now.getMonth() + 1;
+const lastDay = new Date(year, month, 0).getDate();
+const monthStr = String(month).padStart(2, '0');
+return `${year}-${monthStr}-${lastDay}`;
+})(),
+
+// Date Range Filter for Laporan GPS (Default: Bulan ini dari tgl 1 s/d akhir bulan)
+filterGpsDateStart: (() => {
+const now = new Date();
+const year = now.getFullYear();
+const month = String(now.getMonth() + 1).padStart(2, '0');
+return `${year}-${month}-01`;
+})(),
+filterGpsDateEnd: (() => {
 const now = new Date();
 const year = now.getFullYear();
 const month = now.getMonth() + 1;
@@ -3211,11 +3682,25 @@ editSystemUserKey: null,
 sysUserUsername: '',
 sysUserPassword: '',
 sysUserRole: 'OPERATOR',
-sysUserLaporanAccess: ['rekapitulasi', 'penanganan', 'penangananLuar', 'pembelian', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'],
+sysUserStatus: 'AKTIF',
+sysUserLaporanAccess: ['rekapitulasi', 'penanganan', 'penangananLuar', 'pembelian', 'backup', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'],
+
+// Daftar resmi seluruh sub-menu laporan (dipakai untuk sinkronisasi hak akses akun lama)
+laporanMenuKeys: ['rekapitulasi', 'penanganan', 'penangananLuar', 'pembelian', 'backup', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'],
+
+// Tanggal hari ini (format Indonesia)
+get todayId() {
+const now = new Date();
+const hari = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'][now.getDay()];
+const bulan = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'][now.getMonth()];
+return `${hari}, ${now.getDate()} ${bulan} ${now.getFullYear()}`;
+},
 
 init() {
 lucide.createIcons();
 this.initFirebaseData();
+// Pantau perubahan status akun: jika dinonaktifkan/dihapus -> paksa logout
+this.$watch('systemUsers', () => setTimeout(() => this.ensureActiveSession(), 150));
 this.$watch('filterDateStart', () => setTimeout(() => lucide.createIcons(), 50));
 this.$watch('filterDateEnd', () => setTimeout(() => lucide.createIcons(), 50));
 this.$watch('activeTab', () => {
@@ -3233,11 +3718,20 @@ const u = (this.loginUsername || '').trim().toUpperCase();
 const p = (this.loginPassword || '').trim().toUpperCase();
 
 let matchedRole = null;
+let matchedAccount = null;
 Object.values(this.systemUsers).forEach(usr => {
 if ((usr.username || '').toUpperCase() === u && (usr.password || '').toUpperCase() === p) {
 matchedRole = usr.role || 'OPERATOR';
+matchedAccount = usr;
 }
 });
+
+// BLOKIR LOGIN JIKA AKUN NON-AKTIF
+if (matchedAccount && (matchedAccount.status || 'AKTIF').toUpperCase() !== 'AKTIF') {
+this.loginError = 'AKUN ANDA NON-AKTIF! SILAKAN HUBUNGI ADMINISTRATOR.';
+this.loginPassword = '';
+return;
+}
 
 if (matchedRole || (u === 'ADMIN' && p === 'ADMIN123')) {
 const role = matchedRole || (u === 'ADMIN' ? 'ADMIN' : 'OPERATOR');
@@ -3570,7 +4064,7 @@ html += '<th>AKUN</th>';
 html += '</tr></thead><tbody>';
 
 data.forEach((item, idx) => {
-const terpakai = this.calculateTerpakai(idx, data);
+const terpakai = this.formatTerpakai(idx, data);
 const beli = (item.beliGb !== '' && item.beliGb !== null && !isNaN(item.beliGb) && Number(item.beliGb) > 0) ? item.beliGb + ' GB' : '-';
 const sisa = (item.sisaGb !== '' && item.sisaGb !== null && !isNaN(item.sisaGb)) ? item.sisaGb + ' GB' : '-';
 const harga = (item.harga !== '' && item.harga !== null && !isNaN(item.harga) && Number(item.harga) > 0) ? this.formatRupiah(item.harga) : '-';
@@ -3580,7 +4074,7 @@ html += `<td>${idx + 1}</td>`;
 html += `<td>${this.formatDateDisplay(item.tanggal)}</td>`;
 html += `<td>${beli}</td>`;
 html += `<td>${sisa}</td>`;
-html += `<td>${terpakai} GB</td>`;
+html += `<td>${terpakai}</td>`;
 html += `<td>${harga}</td>`;
 if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
 html += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
@@ -3605,7 +4099,7 @@ if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') he
 csv.push(header.map(h => `"${h}"`).join(','));
 
 data.forEach((item, idx) => {
-const terpakai = this.calculateTerpakai(idx, data);
+const terpakai = this.formatTerpakai(idx, data);
 const beli = (item.beliGb !== '' && item.beliGb !== null && !isNaN(item.beliGb) && Number(item.beliGb) > 0) ? item.beliGb + ' GB' : '-';
 const sisa = (item.sisaGb !== '' && item.sisaGb !== null && !isNaN(item.sisaGb)) ? item.sisaGb + ' GB' : '-';
 const harga = (item.harga !== '' && item.harga !== null && !isNaN(item.harga) && Number(item.harga) > 0) ? this.formatRupiah(item.harga) : '-';
@@ -3615,7 +4109,7 @@ const row = [
 '"' + this.formatDateDisplay(item.tanggal) + '"',
 '"' + beli + '"',
 '"' + sisa + '"',
-'"' + terpakai + ' GB"',
+'"' + terpakai + '"',
 '"' + harga + '"'
 ];
 if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
@@ -3654,7 +4148,7 @@ html += '<th>AKUN</th>';
 html += '</tr></thead><tbody>';
 
 data.forEach((item, idx) => {
-const terpakai = this.calculateTerpakai(idx, data);
+const terpakai = this.formatTerpakai(idx, data);
 const beli = (item.beliGb !== '' && item.beliGb !== null && !isNaN(item.beliGb) && Number(item.beliGb) > 0) ? item.beliGb + ' GB' : '-';
 const sisa = (item.sisaGb !== '' && item.sisaGb !== null && !isNaN(item.sisaGb)) ? item.sisaGb + ' GB' : '-';
 const harga = (item.harga !== '' && item.harga !== null && !isNaN(item.harga) && Number(item.harga) > 0) ? this.formatRupiah(item.harga) : '-';
@@ -3664,7 +4158,7 @@ html += `<td>${idx + 1}</td>`;
 html += `<td>${this.formatDateDisplay(item.tanggal)}</td>`;
 html += `<td>${beli}</td>`;
 html += `<td>${sisa}</td>`;
-html += `<td>${terpakai} GB</td>`;
+html += `<td>${terpakai}</td>`;
 html += `<td>${harga}</td>`;
 if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
 html += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
@@ -3690,6 +4184,7 @@ const role = (this.currentUserRole || '').toUpperCase();
 const user = (this.currentUser || '').toUpperCase();
 
 return entries.filter(([key, item]) => {
+if (!this.isCreatorActive(item.createdBy)) return false;
 if (role === 'OPERATOR') {
 if (item.createdBy && item.createdBy.toUpperCase() !== user) {
 return false;
@@ -3707,6 +4202,47 @@ return true;
 
 get roleFilteredTotalCount() {
 return this.roleFilteredEntries.length;
+},
+
+// Cek apakah pemilik data (createdBy) masih terdaftar & berstatus AKTIF
+isCreatorActive(createdBy) {
+const cb = (createdBy || '').trim().toUpperCase();
+if (!cb || cb === '-') return true;
+let found = null;
+for (let k in this.systemUsers) {
+const su = this.systemUsers[k];
+if ((su.username || '').trim().toUpperCase() === cb) { found = su; break; }
+}
+if (!found) return false; // AKUN SUDAH DIHAPUS -> DATA TIDAK DITAMPILKAN
+return (found.status || 'AKTIF').toUpperCase() === 'AKTIF';
+},
+
+// Status akun yang sedang login
+get isCurrentUserActive() {
+return this.isCreatorActive(this.currentUser);
+},
+
+// Boleh mengelola data (tambah/edit/hapus)?
+canManage() {
+if (!this.isCurrentUserActive) {
+alert('AKUN ANDA NON-AKTIF ATAU SUDAH DIHAPUS! ANDA TIDAK DAPAT MENGELOLA DATA.');
+this.handleLogout();
+return false;
+}
+if ((this.currentUserRole || '').toUpperCase() === 'MANAJEMEN') {
+alert('ROLE MANAJEMEN HANYA DAPAT MELIHAT DATA.');
+return false;
+}
+return true;
+},
+
+// Paksa keluar jika akun dinonaktifkan / dihapus saat sesi berjalan
+ensureActiveSession() {
+if (!this.isLoggedIn) return;
+if (!this.isCreatorActive(this.currentUser)) {
+alert('AKUN ANDA TELAH DINONAKTIFKAN ATAU DIHAPUS OLEH ADMINISTRATOR. SESI ANDA DIAKHIRI.');
+this.handleLogout();
+}
 },
 
 hasLaporanAccess(subName) {
@@ -3732,6 +4268,16 @@ const monthStr = String(month).padStart(2, '0');
 const lastDay = new Date(year, month, 0).getDate();
 this.filterDateStart = `${year}-${monthStr}-01`;
 this.filterDateEnd = `${year}-${monthStr}-${lastDay}`;
+},
+
+resetGpsDateFilter() {
+const now = new Date();
+const year = now.getFullYear();
+const month = now.getMonth() + 1;
+const monthStr = String(month).padStart(2, '0');
+const lastDay = new Date(year, month, 0).getDate();
+this.filterGpsDateStart = `${year}-${monthStr}-01`;
+this.filterGpsDateEnd = `${year}-${monthStr}-${lastDay}`;
 },
 
 get sortedLaporanPenanganans() {
@@ -3766,12 +4312,12 @@ return Array.from(divs).filter(d => d.includes(q));
 getRegisteredOperators() {
 const ops = new Set();
 Object.values(this.systemUsers).forEach(u => {
-if (u.username && (u.role || 'OPERATOR').toUpperCase() === 'OPERATOR') {
+if (u.username && (u.role || 'OPERATOR').toUpperCase() === 'OPERATOR' && (u.status || 'AKTIF').toUpperCase() === 'AKTIF') {
 ops.add(u.username.toUpperCase());
 }
 });
 Object.values(this.laporanPenanganans).forEach(l => {
-if (l.createdBy) {
+if (l.createdBy && this.isCreatorActive(l.createdBy)) {
 let foundAsOp = false;
 for(let k in this.systemUsers) {
 const su = this.systemUsers[k];
@@ -3821,6 +4367,19 @@ unique.push(item);
 return unique;
 },
 
+// Ambil NAMA USER berdasarkan KODE dari database Data User
+getNamaUserByKode(kode) {
+const k = (kode || '').trim().toUpperCase();
+if (!k) return '';
+let nama = '';
+Object.values(this.users).forEach(u => {
+if ((u.kode || '').trim().toUpperCase() === k) {
+nama = (u.namaUser || '').toUpperCase();
+}
+});
+return nama && nama !== '-' ? nama : '';
+},
+
 getUniqueUserCodes() {
 let list = [];
 Object.values(this.users).forEach(u => {
@@ -3846,6 +4405,7 @@ const user = (this.currentUser || '').toUpperCase();
 
 for(let key in this.maintanceData) {
 const item = this.maintanceData[key];
+if (!this.isCreatorActive(item.createdBy)) continue;
 if (role === 'OPERATOR') {
 if (item.createdBy && item.createdBy.toUpperCase() !== user) {
 continue;
@@ -3891,6 +4451,10 @@ return Array.from(jenis).filter(j => j.includes(q));
 
 getPendingLaporanList() {
 let list = [];
+const role = (this.currentUserRole || '').toUpperCase();
+const user = (this.currentUser || '').toUpperCase();
+
+// Kumpulkan keterangan masalah yang sudah berstatus OK (sudah pernah ditangani)
 const resolvedKeterangan = new Set();
 Object.values(this.laporanPenanganans).forEach(item => {
 if((item.status || '').toUpperCase() === 'OK' && item.keteranganMasalah) {
@@ -3902,6 +4466,18 @@ for(let key in this.laporanPenanganans) {
 const item = this.laporanPenanganans[key];
 const status = (item.status || '').toUpperCase();
 const ketMasalah = (item.keteranganMasalah || '').trim().toUpperCase();
+
+// Data dari akun yang sudah dihapus / non-aktif tidak ditampilkan
+if (!this.isCreatorActive(item.createdBy)) continue;
+
+// FILTER AKUN: hanya tampil sesuai akun yang menginput laporan pending
+if (role === 'OPERATOR') {
+if ((item.createdBy || '').trim().toUpperCase() !== user) continue;
+} else if (role === 'MANAJEMEN' || role === 'ADMIN') {
+if (this.filterOperator && this.filterOperator !== 'ALL') {
+if ((item.createdBy || '').trim().toUpperCase() !== this.filterOperator.toUpperCase()) continue;
+}
+}
 
 if(status === 'PENDING' && !resolvedKeterangan.has(ketMasalah)) {
 list.push({ firebaseKey: key, ...item });
@@ -3934,6 +4510,7 @@ const user = (this.currentUser || '').toUpperCase();
 
 for(let key in this.airData) {
 const item = this.airData[key];
+if (!this.isCreatorActive(item.createdBy)) continue;
 if (role === 'OPERATOR') {
 if (item.createdBy && item.createdBy.toUpperCase() !== user) {
 continue;
@@ -3960,13 +4537,15 @@ const q = (this.airLokasi || '').toUpperCase();
 return Array.from(locs).filter(l => l.includes(q));
 },
 
-get sortedOrbitData() {
-let list = [];
+// Seluruh data orbit sesuai role/status akun/jenis provider (TANPA filter bulan) - urut tanggal menaik
+get orbitReferenceList() {
 const role = (this.currentUserRole || '').toUpperCase();
 const user = (this.currentUser || '').toUpperCase();
+const list = [];
 
 for(let key in this.orbitData) {
 const item = this.orbitData[key];
+if (!this.isCreatorActive(item.createdBy)) continue;
 if (role === 'OPERATOR') {
 if (item.createdBy && item.createdBy.toUpperCase() !== user) {
 continue;
@@ -3982,24 +4561,32 @@ const itemType = (item.type || 'ORBIT DOMESTIK').toUpperCase();
 if (itemType !== (this.orbitType || 'ORBIT DOMESTIK').toUpperCase()) {
 continue;
 }
+list.push({ firebaseKey: key, tanggal: (item.tanggal || '').trim(), sisaGb: item.sisaGb });
+}
+list.sort((a, b) => (a.tanggal || '').localeCompare(b.tanggal || ''));
+return list;
+},
 
-if (this.filterOrbitBulan) {
+// Peta acuan: firebaseKey -> data terakhir SEBELUM tanggal baris tsb (dari seluruh data, LINTAS BULAN)
+// Sehingga bila beda bulan, acuan otomatis = DATA TERAKHIR BULAN SEBELUMNYA
+get orbitPrevSisaMap() {
+const ref = this.orbitReferenceList;
+const map = {};
+ref.forEach((row, i) => { map[row.firebaseKey] = i > 0 ? ref[i - 1] : null; });
+return map;
+},
+
+get sortedOrbitData() {
+return this.orbitReferenceList.filter(item => {
+if (!this.filterOrbitBulan) return true;
 const itemBulan = (item.bulan || '').trim();
 const itemTanggal = (item.tanggal || '').trim();
 const derivedBulan = itemTanggal ? itemTanggal.substring(0, 7) : itemBulan;
-if (derivedBulan !== this.filterOrbitBulan) {
-continue;
-}
-}
-
-list.push({ firebaseKey: key, ...item });
-}
-list.sort((a, b) => {
-const dateA = a.tanggal || '';
-const dateB = b.tanggal || '';
-return dateA.localeCompare(dateB);
+return derivedBulan === this.filterOrbitBulan;
+}).map(item => {
+const full = this.orbitData[item.firebaseKey] || {};
+return { firebaseKey: item.firebaseKey, ...full };
 });
-return list;
 },
 
 get sortedUpsData() {
@@ -4009,6 +4596,7 @@ const user = (this.currentUser || '').toUpperCase();
 
 for(let key in this.upsData) {
 const item = this.upsData[key];
+if (!this.isCreatorActive(item.createdBy)) continue;
 if (role === 'OPERATOR') {
 if (item.createdBy && item.createdBy.toUpperCase() !== user) {
 continue;
@@ -4026,14 +4614,96 @@ list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 return list;
 },
 
+// Pembulatan maksimal 2 angka setelah koma (tanpa nol berlebih di belakang)
+roundTerpakai(val) {
+if (val === null || val === undefined || isNaN(val)) return null;
+return Math.round((Number(val) + Number.EPSILON) * 100) / 100;
+},
+
+// KUOTA TERPAKAI = SISA KUOTA dari data terakhir SEBELUM tanggal baris tsb - SISA KUOTA yang diinput
+// Acuan diambil dari seluruh data (bukan hanya yang tampil), jadi kalau BEDA BULAN
+// maka otomatis memakai DATA TERAKHIR BULAN SEBELUMNYA.
 calculateTerpakai(index, list) {
-if (index > 0) {
-const currentSisa = Number(list[index].sisaGb || 0);
-const prevSisa = Number(list[index - 1].sisaGb || 0);
-const diff = prevSisa - currentSisa;
-return diff >= 0 ? diff : 0;
-}
-return 0;
+if (!Array.isArray(list) || index < 0) return null;
+
+const curItem = list[index] || {};
+if (!curItem.firebaseKey) return null;
+
+const prev = this.orbitPrevSisaMap[curItem.firebaseKey] || null;
+if (!prev) return null;
+
+const prevRaw = prev.sisaGb;
+const curRaw = curItem.sisaGb;
+
+const prevValid = (prevRaw !== '' && prevRaw !== null && prevRaw !== undefined && !isNaN(prevRaw));
+const curValid = (curRaw !== '' && curRaw !== null && curRaw !== undefined && !isNaN(curRaw));
+if (!prevValid || !curValid) return null;
+
+return this.roundTerpakai(Number(prevRaw) - Number(curRaw));
+},
+
+// Apakah acuan kuota terpakai berasal dari bulan yang berbeda?
+isPrevBulanBeda(index, list) {
+const cur = (list || [])[index];
+if (!cur || !cur.tanggal) return false;
+const prev = this.orbitPrevSisaMap[cur.firebaseKey];
+if (!prev || !prev.tanggal) return false;
+return prev.tanggal.substring(0, 7) !== cur.tanggal.substring(0, 7);
+},
+
+// Keterangan acuan untuk tooltip kolom KUOTA TERPAKAI
+terpakaiRefInfo(index, list) {
+const cur = (list || [])[index];
+if (!cur) return '';
+const prev = this.orbitPrevSisaMap[cur.firebaseKey];
+if (!prev) return 'BELUM ADA DATA SEBELUMNYA PADA JENIS INI';
+return 'ACUAN: ' + this.formatDateDisplay(prev.tanggal) + ' (' + prev.sisaGb + ' GB)'
++ (this.isPrevBulanBeda(index, list) ? ' — DATA TERAKHIR BULAN SEBELUMNYA' : '');
+},
+
+// Format tampilan kuota terpakai
+formatTerpakai(index, list) {
+const val = this.calculateTerpakai(index, list);
+if (val === null) return '-';
+return val + ' GB';
+},
+
+// Pratinjau perhitungan di form input (mengacu data sebelum tanggal yang dipilih)
+get orbitPrevSisa() {
+const tgl = this.orbitTanggal || '';
+if (!tgl) return null;
+const ref = this.orbitReferenceList.filter(r => !(this.isOrbitEditMode && r.firebaseKey === this.editOrbitKey));
+let prev = null;
+ref.forEach(r => { if (r.tanggal && r.tanggal < tgl) prev = r; });
+if (!prev) return null;
+const raw = prev.sisaGb;
+if (raw === '' || raw === null || raw === undefined || isNaN(raw)) return null;
+return Number(raw);
+},
+
+get orbitPrevTanggal() {
+const tgl = this.orbitTanggal || '';
+if (!tgl) return '';
+const ref = this.orbitReferenceList.filter(r => !(this.isOrbitEditMode && r.firebaseKey === this.editOrbitKey));
+let prev = null;
+ref.forEach(r => { if (r.tanggal && r.tanggal < tgl) prev = r; });
+return prev ? prev.tanggal : '';
+},
+
+// Pratinjau: apakah acuan berasal dari bulan sebelumnya?
+get orbitPrevBulanBeda() {
+const p = this.orbitPrevTanggal;
+const t = this.orbitTanggal || '';
+if (!p || !t) return false;
+return p.substring(0, 7) !== t.substring(0, 7);
+},
+
+get orbitTerpakaiPreview() {
+const prev = this.orbitPrevSisa;
+if (prev === null) return null;
+const cur = this.orbitSisaGb;
+if (cur === '' || cur === null || cur === undefined || isNaN(cur)) return null;
+return this.roundTerpakai(prev - Number(cur));
 },
 
 getUniqueUsersList() {
@@ -4094,13 +4764,15 @@ const q = (this.gpsNopol || '').toUpperCase();
 return Array.from(nopols).filter(n => n.includes(q));
 },
 
-get sortedGpsData() {
+// Data GPS setelah filter role, status akun & filter operator (sebelum filter tanggal)
+get roleFilteredGpsEntries() {
 let list = [];
 const role = (this.currentUserRole || '').toUpperCase();
 const user = (this.currentUser || '').toUpperCase();
 
 for(let key in this.gpsData) {
 const item = this.gpsData[key];
+if (!this.isCreatorActive(item.createdBy)) continue;
 if (role === 'OPERATOR') {
 if (item.createdBy && item.createdBy.toUpperCase() !== user) {
 continue;
@@ -4114,8 +4786,24 @@ continue;
 }
 list.push({ firebaseKey: key, ...item });
 }
-list.sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
 return list;
+},
+
+get roleFilteredGpsTotalCount() {
+return this.roleFilteredGpsEntries.length;
+},
+
+get sortedGpsData() {
+const start = this.filterGpsDateStart ? this.filterGpsDateStart : null;
+const end = this.filterGpsDateEnd ? this.filterGpsDateEnd : null;
+
+return this.roleFilteredGpsEntries.filter(item => {
+if (!item.tanggal) return true;
+const itemDate = item.tanggal;
+if (start && itemDate < start) return false;
+if (end && itemDate > end) return false;
+return true;
+}).sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
 },
 
 getUniqueInventarisFields(field) {
@@ -4408,6 +5096,22 @@ setTimeout(() => lucide.createIcons(), 50);
 this.errorMsg = "GAGAL MEMUAT DATA PEMBELIAN INVENTARIS: " + err.message;
 });
 
+db.ref('backupUsers').on('value', (snapshot) => {
+this.backupUsers = snapshot.val() || {};
+this.loading = false;
+setTimeout(() => lucide.createIcons(), 50);
+}, (err) => {
+this.errorMsg = "GAGAL MEMUAT DATA USER BACKUP: " + err.message;
+});
+
+db.ref('backupDetail').on('value', (snapshot) => {
+this.backupDetail = snapshot.val() || {};
+this.loading = false;
+setTimeout(() => lucide.createIcons(), 50);
+}, (err) => {
+this.errorMsg = "GAGAL MEMUAT DATA BACKUP: " + err.message;
+});
+
 db.ref('airData').on('value', (snapshot) => {
 this.airData = snapshot.val() || {};
 this.loading = false;
@@ -4475,8 +5179,8 @@ this.errorMsg = "GAGAL MEMUAT DATA GPS: " + err.message;
 db.ref('systemUsers').once('value', (snapshot) => {
 if (!snapshot.val()) {
 db.ref('systemUsers').set({
-'admin_default': { username: 'ADMIN', password: 'ADMIN123', role: 'ADMIN' },
-'operator_default': { username: 'OPERATOR', password: 'OP123', role: 'OPERATOR' }
+'admin_default': { username: 'ADMIN', password: 'ADMIN123', role: 'ADMIN', status: 'AKTIF' },
+'operator_default': { username: 'OPERATOR', password: 'OP123', role: 'OPERATOR', status: 'AKTIF' }
 });
 }
 });
@@ -4485,6 +5189,26 @@ db.ref('systemUsers').on('value', (snapshot) => {
 const val = snapshot.val();
 if (val) {
 this.systemUsers = val;
+
+// SINKRONISASI HAK AKSES: akun yang menyimpan daftar laporanAccess lama
+// otomatis ditambah menu baru yang belum dikenal (mis. BACKUP DATA)
+const fixes = {};
+for (let k in val) {
+const acc = val[k] || {};
+if (Array.isArray(acc.laporanAccess)) {
+const missing = this.laporanMenuKeys.filter(m => !acc.laporanAccess.includes(m));
+if (missing.length > 0) {
+fixes['systemUsers/' + k + '/laporanAccess'] = [...new Set([...acc.laporanAccess, ...missing])];
+}
+}
+}
+if (Object.keys(fixes).length > 0) {
+firebase.database().ref().update(fixes).catch(() => {});
+}
+
+// Cek status akun yang sedang login secara realtime
+setTimeout(() => this.ensureActiveSession(), 100);
+setTimeout(() => lucide.createIcons(), 50);
 }
 });
 
@@ -4498,7 +5222,8 @@ this.editSystemUserKey = null;
 this.sysUserUsername = '';
 this.sysUserPassword = '';
 this.sysUserRole = 'OPERATOR';
-this.sysUserLaporanAccess = ['rekapitulasi', 'penanganan', 'penangananLuar', 'pembelian', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'];
+this.sysUserStatus = 'AKTIF';
+this.sysUserLaporanAccess = ['rekapitulasi', 'penanganan', 'penangananLuar', 'pembelian', 'backup', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'];
 this.systemUserModal = true;
 },
 
@@ -4508,7 +5233,8 @@ this.editSystemUserKey = key;
 this.sysUserUsername = usr.username || '';
 this.sysUserPassword = usr.password || '';
 this.sysUserRole = usr.role || 'OPERATOR';
-this.sysUserLaporanAccess = usr.laporanAccess || ['rekapitulasi', 'penanganan', 'penangananLuar', 'pembelian', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'];
+this.sysUserStatus = (usr.status || 'AKTIF').toUpperCase();
+this.sysUserLaporanAccess = usr.laporanAccess || ['rekapitulasi', 'penanganan', 'penangananLuar', 'pembelian', 'backup', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'];
 this.systemUserModal = true;
 },
 
@@ -4522,6 +5248,7 @@ const payload = {
 username: (this.sysUserUsername || '').trim().toUpperCase(),
 password: (this.sysUserPassword || '').trim().toUpperCase(),
 role: (this.sysUserRole || 'OPERATOR').toUpperCase(),
+status: (this.sysUserStatus || 'AKTIF').toUpperCase(),
 laporanAccess: this.sysUserLaporanAccess || [],
 updatedAt: Date.now()
 };
@@ -4539,18 +5266,81 @@ promise.then(() => {
 this.sysUserUsername = '';
 this.sysUserPassword = '';
 this.sysUserRole = 'OPERATOR';
+this.sysUserStatus = 'AKTIF';
 this.isSystemUserEditMode = false;
 this.editSystemUserKey = null;
 this.systemUserModal = false;
+setTimeout(() => this.ensureActiveSession(), 300);
+}).catch(err => alert('ERROR: ' + err.message));
+},
+
+// Toggle cepat AKTIF <-> NON-AKTIF langsung dari tabel
+toggleSystemUserStatus(key, usr) {
+const current = (usr.status || 'AKTIF').toUpperCase();
+const next = current === 'AKTIF' ? 'NONAKTIF' : 'AKTIF';
+const nama = (usr.username || '').toUpperCase();
+const pesan = next === 'AKTIF'
+? `AKTIFKAN KEMBALI AKUN "${nama}"?\n\nAKUN DAPAT LOGIN KEMBALI DAN SELURUH DATA LAPORANNYA AKAN DITAMPILKAN LAGI.`
+: `NON-AKTIFKAN AKUN "${nama}"?\n\nAKUN TIDAK DAPAT LOGIN, TIDAK DAPAT MENGELOLA DATA, DAN SELURUH DATA LAPORAN YANG PERNAH DIINPUT AKAN DISEMBUNYIKAN.`;
+if (!confirm(pesan)) return;
+
+firebase.database().ref('systemUsers/' + key).update({
+status: next,
+updatedAt: Date.now()
+}).then(() => {
+setTimeout(() => this.ensureActiveSession(), 300);
 }).catch(err => alert('ERROR: ' + err.message));
 },
 
 deleteSystemUser(key) {
-if (confirm('HAPUS AKUN PENGGUNA SISTEM INI?')) {
-firebase.database().ref('systemUsers/' + key).remove().then(() => {
-delete this.systemUsers[key];
-});
+const usr = this.systemUsers[key] || {};
+const nama = (usr.username || '').trim().toUpperCase();
+
+if (!confirm(`HAPUS AKUN "${nama}"?\n\nPERINGATAN: SELURUH DATA LAPORAN YANG PERNAH DIINPUT OLEH AKUN INI AKAN IKUT TERHAPUS PERMANEN DARI SEMUA MENU LAPORAN!`)) {
+return;
 }
+
+const db = firebase.database();
+const nodes = [
+'laporanPenanganans', 'laporanPenangananLuar', 'pembelianData',
+'maintanceData', 'airData', 'gpsData', 'orbitData',
+'upsData', 'sparepartData', 'aparData'
+];
+const localMap = {
+'laporanPenanganans': this.laporanPenanganans,
+'laporanPenangananLuar': this.laporanPenangananLuar,
+'pembelianData': this.pembelianData,
+'maintanceData': this.maintanceData,
+'airData': this.airData,
+'gpsData': this.gpsData,
+'orbitData': this.orbitData,
+'upsData': this.upsData,
+'sparepartData': this.sparepartData,
+'aparData': this.aparData
+};
+
+const updates = {};
+let totalHapus = 0;
+nodes.forEach(node => {
+const src = localMap[node] || {};
+for (let k in src) {
+const cb = (src[k].createdBy || '').trim().toUpperCase();
+if (nama && cb === nama) {
+updates[`${node}/${k}`] = null;
+totalHapus++;
+}
+}
+});
+
+const purge = Object.keys(updates).length > 0 ? db.ref().update(updates) : Promise.resolve();
+
+purge.then(() => {
+return db.ref('systemUsers/' + key).remove();
+}).then(() => {
+delete this.systemUsers[key];
+alert(`AKUN "${nama}" BERHASIL DIHAPUS.\n${totalHapus} DATA LAPORAN TERKAIT IKUT DIHAPUS.`);
+setTimeout(() => this.ensureActiveSession(), 300);
+}).catch(err => alert('ERROR: ' + err.message));
 },
 
 // User Actions
@@ -4805,6 +5595,7 @@ const role = (this.currentUserRole || '').toUpperCase();
 const user = (this.currentUser || '').toUpperCase();
 
 return entries.filter(([key, item]) => {
+if (!this.isCreatorActive(item.createdBy)) return false;
 if (role === 'OPERATOR') {
 if (item.createdBy && item.createdBy.toUpperCase() !== user) {
 return false;
@@ -4912,6 +5703,9 @@ return Array.from(jenis).filter(j => j.includes(q));
 
 getPendingLaporanLuarList() {
 let list = [];
+const role = (this.currentUserRole || '').toUpperCase();
+const user = (this.currentUser || '').toUpperCase();
+
 const resolvedKeterangan = new Set();
 Object.values(this.laporanPenangananLuar).forEach(item => {
 if((item.status || '').toUpperCase() === 'OK' && item.keteranganMasalah) {
@@ -4923,6 +5717,17 @@ for(let key in this.laporanPenangananLuar) {
 const item = this.laporanPenangananLuar[key];
 const status = (item.status || '').toUpperCase();
 const ketMasalah = (item.keteranganMasalah || '').trim().toUpperCase();
+
+if (!this.isCreatorActive(item.createdBy)) continue;
+
+// FILTER AKUN: hanya tampil sesuai akun yang menginput laporan pending
+if (role === 'OPERATOR') {
+if ((item.createdBy || '').trim().toUpperCase() !== user) continue;
+} else if (role === 'MANAJEMEN' || role === 'ADMIN') {
+if (this.filterOperator && this.filterOperator !== 'ALL') {
+if ((item.createdBy || '').trim().toUpperCase() !== this.filterOperator.toUpperCase()) continue;
+}
+}
 
 if(status === 'PENDING' && !resolvedKeterangan.has(ketMasalah)) {
 list.push({ firebaseKey: key, ...item });
@@ -5140,6 +5945,250 @@ win.close();
 }
 },
 
+// ==================== BACKUP DATA ACTIONS ====================
+get sortedBackupUsers() {
+let list = [];
+const q = (this.backupSearchQuery || '').trim().toUpperCase();
+for (let key in this.backupUsers) {
+const item = this.backupUsers[key];
+if ((item.lokasi || 'JUANDA').toUpperCase() !== (this.backupLokasi || 'JUANDA').toUpperCase()) continue;
+if (q) {
+const hay = [item.kode, item.divisi, item.namaUser].map(v => (v || '').toString().toUpperCase()).join(' ');
+if (!hay.includes(q)) continue;
+}
+list.push({ firebaseKey: key, ...item });
+}
+list.sort((a, b) => (a.kode || '').localeCompare(b.kode || ''));
+return list;
+},
+
+countBackupDetail(userKey) {
+let n = 0;
+for (let k in this.backupDetail) {
+if (this.backupDetail[k].userKey === userKey) n++;
+}
+return n;
+},
+
+get sortedBackupDetail() {
+let list = [];
+for (let key in this.backupDetail) {
+const item = this.backupDetail[key];
+if (item.userKey !== this.selectedBackupUserKey) continue;
+list.push({ firebaseKey: key, ...item });
+}
+list.sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
+return list;
+},
+
+getBackupKodeList() {
+const list = [];
+const seen = new Set();
+Object.values(this.users).forEach(u => {
+if (u.kode && u.kode !== '-') {
+const k = u.kode.toUpperCase();
+if (!seen.has(k)) {
+seen.add(k);
+list.push({ kode: k, divisi: (u.divisi || '-').toUpperCase(), namaUser: (u.namaUser || '-').toUpperCase() });
+}
+}
+});
+const q = (this.backupUserKode || '').trim().toUpperCase();
+return q ? list.filter(i => i.kode.includes(q)) : list;
+},
+
+openAddBackupUserModal() {
+if (!this.canManage()) return;
+this.isBackupUserEditMode = false;
+this.editBackupUserKey = null;
+this.backupUserLokasi = this.backupLokasi || 'JUANDA';
+this.backupUserKode = '';
+this.backupUserDivisi = '';
+this.backupUserNama = '';
+this.newBackupUserModal = true;
+},
+
+editBackupUser(key, item) {
+if (!this.canManage()) return;
+this.isBackupUserEditMode = true;
+this.editBackupUserKey = key;
+this.backupUserLokasi = item.lokasi || 'JUANDA';
+this.backupUserKode = item.kode || '';
+this.backupUserDivisi = item.divisi || '';
+this.backupUserNama = item.namaUser || '';
+this.newBackupUserModal = true;
+},
+
+saveBackupUser() {
+if (!this.backupUserKode || !this.backupUserNama) {
+alert('KODE DAN NAMA USER WAJIB DIISI!');
+return;
+}
+const payload = {
+lokasi: (this.backupUserLokasi || 'JUANDA').toUpperCase(),
+kode: (this.backupUserKode || '').toUpperCase(),
+divisi: (this.backupUserDivisi || '-').toUpperCase(),
+namaUser: (this.backupUserNama || '').toUpperCase(),
+createdBy: this.currentUser || 'ADMIN',
+updatedAt: Date.now()
+};
+const dbRef = firebase.database().ref('backupUsers');
+let promise;
+if (this.isBackupUserEditMode && this.editBackupUserKey) {
+promise = dbRef.child(this.editBackupUserKey).update(payload);
+} else {
+payload.createdAt = Date.now();
+promise = dbRef.push(payload);
+}
+promise.then(() => {
+this.backupLokasi = payload.lokasi;
+this.isBackupUserEditMode = false;
+this.editBackupUserKey = null;
+this.newBackupUserModal = false;
+}).catch(err => alert('ERROR: ' + err.message));
+},
+
+deleteBackupUser(key) {
+if (!this.canManage()) return;
+const jml = this.countBackupDetail(key);
+if (!confirm(`HAPUS USER BACKUP INI?\n\n${jml} RIWAYAT DATA BACKUP MILIK USER INI AKAN IKUT TERHAPUS.`)) return;
+
+const updates = {};
+for (let k in this.backupDetail) {
+if (this.backupDetail[k].userKey === key) updates['backupDetail/' + k] = null;
+}
+updates['backupUsers/' + key] = null;
+firebase.database().ref().update(updates).catch(err => alert('ERROR: ' + err.message));
+},
+
+openBackupDetail(item) {
+this.selectedBackupUser = item;
+this.selectedBackupUserKey = item.firebaseKey;
+this.backupView = 'detail';
+setTimeout(() => lucide.createIcons(), 50);
+},
+
+openAddBackupDetailModal() {
+if (!this.canManage()) return;
+this.isBackupDetailEditMode = false;
+this.editBackupDetailKey = null;
+this.backupDetailTanggal = new Date().toISOString().split('T')[0];
+this.backupDetailKapasitas = '';
+this.newBackupDetailModal = true;
+},
+
+editBackupDetail(key, item) {
+if (!this.canManage()) return;
+this.isBackupDetailEditMode = true;
+this.editBackupDetailKey = key;
+this.backupDetailTanggal = item.tanggal || new Date().toISOString().split('T')[0];
+this.backupDetailKapasitas = item.kapasitas || '';
+this.newBackupDetailModal = true;
+},
+
+saveBackupDetail() {
+if (!this.backupDetailTanggal || !this.backupDetailKapasitas) {
+alert('TANGGAL DAN KAPASITAS DATA WAJIB DIISI!');
+return;
+}
+const u = this.selectedBackupUser || {};
+const payload = {
+userKey: this.selectedBackupUserKey,
+lokasi: (u.lokasi || this.backupLokasi || 'JUANDA').toUpperCase(),
+tanggal: this.backupDetailTanggal || '',
+kode: (u.kode || '-').toUpperCase(),
+namaUser: (u.namaUser || '-').toUpperCase(),
+divisi: (u.divisi || '-').toUpperCase(),
+kapasitas: (this.backupDetailKapasitas || '-').toUpperCase(),
+createdBy: this.currentUser || 'ADMIN',
+updatedAt: Date.now()
+};
+const dbRef = firebase.database().ref('backupDetail');
+let promise;
+if (this.isBackupDetailEditMode && this.editBackupDetailKey) {
+promise = dbRef.child(this.editBackupDetailKey).update(payload);
+} else {
+payload.createdAt = Date.now();
+promise = dbRef.push(payload);
+}
+promise.then(() => {
+this.isBackupDetailEditMode = false;
+this.editBackupDetailKey = null;
+this.newBackupDetailModal = false;
+}).catch(err => alert('ERROR: ' + err.message));
+},
+
+deleteBackupDetail(key) {
+if (!this.canManage()) return;
+if (confirm('HAPUS RIWAYAT BACKUP INI?')) {
+firebase.database().ref('backupDetail/' + key).remove().catch(err => alert('ERROR: ' + err.message));
+}
+},
+
+exportBackupTable(type) {
+const data = this.sortedBackupDetail;
+if (data.length === 0) { alert('TIDAK ADA DATA BACKUP UNTUK DIEXPORT!'); return; }
+const u = this.selectedBackupUser || {};
+const title = 'LAPORAN BACKUP DATA - ' + (u.namaUser || '-') + ' (' + (u.lokasi || '-') + ')';
+const showAkun = (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN');
+
+const buildRows = (tdOpen) => {
+let s = '';
+data.forEach((item, idx) => {
+s += '<tr>';
+s += `<${tdOpen}>${idx + 1}</td>`;
+s += `<${tdOpen}>${this.formatDateDisplay(item.tanggal)}</td>`;
+s += `<${tdOpen}>${(item.kode || '-').toUpperCase()}</td>`;
+s += `<${tdOpen}>${(item.namaUser || '-').toUpperCase()}</td>`;
+s += `<${tdOpen}>${(item.kapasitas || '-').toUpperCase()}</td>`;
+if (showAkun) s += `<${tdOpen}>${(item.createdBy || '-').toUpperCase()}</td>`;
+s += '</tr>';
+});
+return s;
+};
+
+let head = '<tr><th>NO</th><th>TGL</th><th>KODE</th><th>NAMA USER</th><th>KAPASITAS DATA</th>' + (showAkun ? '<th>AKUN</th>' : '') + '</tr>';
+
+if (type === 'xls') {
+let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"/><style>table{border-collapse:collapse;font-family:sans-serif;font-size:11px;} th,td{border:1px solid #000;padding:6px;text-align:center;} th{background:#f0f0f0;font-weight:bold;}</style></head><body>';
+html += `<h3>${title}</h3><table border="1"><thead>${head}</thead><tbody>${buildRows('td')}</tbody></table></body></html>`;
+const a = document.createElement('a');
+a.href = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(html);
+a.download = `laporan_backup_${Date.now()}.xls`;
+document.body.appendChild(a); a.click(); document.body.removeChild(a);
+} else if (type === 'csv') {
+let csv = [];
+let header = ['NO', 'TGL', 'KODE', 'NAMA USER', 'KAPASITAS DATA'];
+if (showAkun) header.push('AKUN');
+csv.push(header.map(h => `"${h}"`).join(','));
+data.forEach((item, idx) => {
+const row = [
+'"' + (idx + 1) + '"',
+'"' + this.formatDateDisplay(item.tanggal) + '"',
+'"' + (item.kode || '-').toUpperCase() + '"',
+'"' + (item.namaUser || '-').toUpperCase() + '"',
+'"' + (item.kapasitas || '-').toUpperCase() + '"'
+];
+if (showAkun) row.push('"' + (item.createdBy || '-').toUpperCase() + '"');
+csv.push(row.join(','));
+});
+const blob = new Blob([csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = `laporan_backup_${Date.now()}.csv`;
+document.body.appendChild(a); a.click(); document.body.removeChild(a);
+} else if (type === 'pdf') {
+const win = window.open('', '', 'height=700,width=900');
+win.document.write('<html><head><title>LAPORAN BACKUP DATA</title>');
+win.document.write('<style>body{font-family:sans-serif;font-size:11px;text-transform:uppercase;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #999;padding:6px;text-align:center;} th{background:#eee;font-weight:bold;}</style>');
+win.document.write('</head><body>');
+win.document.write(`<h2>${title}</h2><table border="1"><thead>${head}</thead><tbody>${buildRows('td')}</tbody></table>`);
+win.document.write('</body></html>');
+win.document.close(); win.document.focus();
+setTimeout(() => { win.print(); win.close(); }, 500);
+}
+},
+
 // Pembelian Inventaris Actions
 get sortedPembelianData() {
 let list = [];
@@ -5148,6 +6197,7 @@ const user = (this.currentUser || '').toUpperCase();
 
 for(let key in this.pembelianData) {
 const item = this.pembelianData[key];
+if (!this.isCreatorActive(item.createdBy)) continue;
 if (role === 'OPERATOR') {
 if (item.createdBy && item.createdBy.toUpperCase() !== user) {
 continue;
@@ -5743,7 +6793,7 @@ type: 'line',
 data: {
 labels: ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGT', 'SEP', 'OKT', 'NOV', 'DES'],
 datasets: [{
-label: 'FIREBASE RTDB SYNC',
+label: 'DATABASE SYNC',
 data: [120, 190, 240, 290, 310, 380, 420, 410, 460, 490, 530, 580],
 borderColor: '#18181b',
 backgroundColor: 'rgba(24, 24, 27, 0.04)',
@@ -5999,6 +7049,7 @@ const user = (this.currentUser || '').toUpperCase();
 
 for(let key in this.sparepartData) {
 const item = this.sparepartData[key];
+if (!this.isCreatorActive(item.createdBy)) continue;
 if (role === 'OPERATOR') {
 if (item.createdBy && item.createdBy.toUpperCase() !== user) {
 continue;
