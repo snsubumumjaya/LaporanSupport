@@ -17,7 +17,46 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-body { font-family: 'Inter', sans-serif; text-transform: uppercase; }
+body {
+font-family: 'Inter', sans-serif;
+text-transform: uppercase;
+background-color: #eef4f2;
+background-image:
+radial-gradient(ellipse 70% 55% at 8% 4%, rgba(16, 185, 129, .13), transparent 62%),
+radial-gradient(ellipse 60% 50% at 96% 10%, rgba(56, 189, 248, .12), transparent 60%),
+radial-gradient(ellipse 75% 60% at 50% 104%, rgba(13, 148, 136, .12), transparent 64%),
+linear-gradient(168deg, #f2f8f6 0%, #e9f3f1 46%, #e4f0ee 100%);
+background-attachment: fixed;
+}
+
+/* ===== LATAR TEMA EKSPEDISI (DARAT • LAUT • UDARA) ===== */
+#expoBg {
+position: fixed;
+inset: 0;
+z-index: 0;
+pointer-events: none;
+overflow: hidden;
+}
+#expoBg svg { position: absolute; }
+
+/* Animasi halus supaya terasa hidup namun tetap tenang */
+@keyframes expoDrift {
+0%, 100% { transform: translate3d(0, 0, 0); }
+50% { transform: translate3d(14px, -10px, 0); }
+}
+@keyframes expoFloat {
+0%, 100% { transform: translate3d(0, 0, 0); }
+50% { transform: translate3d(-12px, 9px, 0); }
+}
+@keyframes expoDash { to { stroke-dashoffset: -400; } }
+
+.expo-drift { animation: expoDrift 17s ease-in-out infinite; }
+.expo-float { animation: expoFloat 21s ease-in-out infinite; }
+.expo-route { stroke-dasharray: 7 11; animation: expoDash 26s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+.expo-drift, .expo-float, .expo-route { animation: none; }
+}
 input, select, textarea { text-transform: uppercase; }
 [x-cloak] { display: none !important; }
 ::-webkit-scrollbar { width: 5px; height: 5px; }
@@ -127,13 +166,261 @@ border-radius: 9999px;
 #sideNav ::-webkit-scrollbar-thumb:hover, #mobileNav ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, .48); }
 </style>
 </head>
-<body class="bg-zinc-50 text-zinc-900 min-h-screen flex flex-col">
+<body class="text-zinc-900 min-h-screen flex flex-col">
+
+<!-- ===== BACKGROUND TEMA EKSPEDISI: DARAT • LAUT • UDARA ===== -->
+<div id="expoBg" aria-hidden="true">
+<svg class="w-full h-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+<defs>
+<linearGradient id="exAir" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#7dd3fc"/>
+</linearGradient>
+<linearGradient id="exSea" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#0d9488"/><stop offset="100%" stop-color="#5eead4"/>
+</linearGradient>
+<linearGradient id="exLand" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#047857"/><stop offset="100%" stop-color="#34d399"/>
+</linearGradient>
+<linearGradient id="exLine" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0%" stop-color="#10b981" stop-opacity="0"/>
+<stop offset="50%" stop-color="#10b981" stop-opacity=".85"/>
+<stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
+</linearGradient>
+</defs>
+
+<!-- Garis rute melengkung -->
+<g opacity="0.16" stroke="url(#exLine)" stroke-width="2" fill="none" stroke-linecap="round">
+<path class="expo-route" d="M-40 250 C 260 130, 520 330, 800 205 S 1240 110, 1500 235"/>
+<path class="expo-route" style="animation-delay:-8s" d="M-40 520 C 300 430, 560 620, 880 500 S 1260 430, 1500 545"/>
+<path class="expo-route" style="animation-delay:-15s" d="M-40 760 C 280 690, 600 830, 900 730 S 1250 690, 1500 780"/>
+</g>
+
+<!-- Garis lintang halus -->
+<g opacity="0.05" stroke="#0f766e" stroke-width="1">
+<path d="M0 150h1440M0 350h1440M0 550h1440M0 750h1440"/>
+<path d="M240 0v900M560 0v900M880 0v900M1200 0v900"/>
+</g>
+
+<!-- ✈ UDARA : pesawat kanan atas -->
+<g class="expo-drift" opacity="0.15" transform="translate(1085 95) rotate(-18) scale(1.5)">
+<path d="M52 18 L34 30 L8 25 L3 29 L20 40 L14 52 L6 54 L8 59 L20 57 L27 64 L31 62 L30 50 L48 40 L60 44 L64 40 Z"
+fill="url(#exAir)"/>
+</g>
+<!-- Jejak kondensasi pesawat -->
+<g opacity="0.12" stroke="#0ea5e9" stroke-width="2.5" stroke-linecap="round" fill="none">
+<path class="expo-route" style="animation-delay:-4s" d="M760 200 C 880 178, 990 150, 1080 128"/>
+</g>
+
+<!-- ⚓ LAUT : kapal kontainer kiri tengah -->
+<g class="expo-float" opacity="0.15" transform="translate(95 505) scale(1.55)">
+<path d="M4 46 H92 L82 62 H14 Z" fill="url(#exSea)"/>
+<rect x="18" y="30" width="16" height="16" rx="1.5" fill="url(#exSea)"/>
+<rect x="37" y="34" width="14" height="12" rx="1.5" fill="url(#exSea)" opacity=".85"/>
+<rect x="54" y="28" width="12" height="18" rx="1.5" fill="url(#exSea)" opacity=".7"/>
+<path d="M70 46 V26 h11 l5 9 v11 Z" fill="url(#exSea)" opacity=".9"/>
+<path d="M82 26 v-7" stroke="#0d9488" stroke-width="2.4" stroke-linecap="round"/>
+</g>
+<!-- Riak gelombang laut -->
+<g opacity="0.13" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round" fill="none">
+<path d="M60 610 q16 -9 32 0 t32 0 t32 0 t32 0"/>
+<path d="M92 634 q16 -9 32 0 t32 0 t32 0" opacity=".7"/>
+</g>
+
+<!-- 🚚 DARAT : truk kontainer kanan bawah -->
+<g class="expo-drift" style="animation-delay:-9s" opacity="0.15" transform="translate(1010 690) scale(1.5)">
+<rect x="2" y="12" width="52" height="34" rx="3" fill="url(#exLand)"/>
+<path d="M56 22 h18 l12 14 v10 H56 Z" fill="url(#exLand)" opacity=".85"/>
+<rect x="60" y="26" width="14" height="10" rx="1.5" fill="#e4f0ee" opacity=".55"/>
+<circle cx="20" cy="52" r="7.5" fill="url(#exLand)"/>
+<circle cx="70" cy="52" r="7.5" fill="url(#exLand)"/>
+<circle cx="20" cy="52" r="3" fill="#e4f0ee" opacity=".5"/>
+<circle cx="70" cy="52" r="3" fill="#e4f0ee" opacity=".5"/>
+</g>
+<!-- Garis jalan -->
+<g opacity="0.12" stroke="#047857" stroke-width="2.6" stroke-linecap="round" fill="none">
+<path d="M930 762 h330" stroke-dasharray="18 16"/>
+</g>
+
+<!-- Titik navigasi / node logistik -->
+<g opacity="0.16" fill="#0f766e">
+<circle cx="300" cy="200" r="3.5"/><circle cx="640" cy="330" r="2.8"/>
+<circle cx="1180" cy="430" r="3.2"/><circle cx="420" cy="720" r="2.8"/>
+<circle cx="820" cy="640" r="3.4"/>
+</g>
+<g opacity="0.10" stroke="#0f766e" stroke-width="1.4" fill="none">
+<circle cx="300" cy="200" r="11"/><circle cx="1180" cy="430" r="10"/><circle cx="820" cy="640" r="12"/>
+</g>
+
+<!-- Kompas samar kiri atas -->
+<g opacity="0.07" transform="translate(150 175)" stroke="#0f766e" fill="none" stroke-width="2">
+<circle cx="0" cy="0" r="52"/><circle cx="0" cy="0" r="40" stroke-dasharray="4 8"/>
+<path d="M0 -60 V-44 M0 60 V44 M-60 0 H-44 M60 0 H44"/>
+<path d="M0 -34 L11 0 L0 34 L-11 0 Z" fill="#0f766e" fill-opacity=".35" stroke="none"/>
+</g>
+</svg>
+</div>
 
 <!-- LOGIN SCREEN -->
-<div x-show="!isLoggedIn" class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 backdrop-blur-sm p-4" x-cloak>
-<div class="bg-white border border-zinc-200 rounded-3xl shadow-2xl w-full max-w-md p-8 space-y-6">
+<div id="loginScreen" x-show="!isLoggedIn" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-hidden" x-cloak>
+
+<!-- ===== BACKGROUND LOGIN: TEMA EKSPEDISI DARAT • LAUT • UDARA ===== -->
+<div class="absolute inset-0 overflow-hidden" aria-hidden="true">
+<!-- Gradasi dasar cerah -->
+<div class="absolute inset-0" style="background:
+radial-gradient(ellipse 75% 55% at 12% 8%, rgba(52, 211, 153, .30), transparent 60%),
+radial-gradient(ellipse 65% 50% at 92% 12%, rgba(125, 211, 252, .34), transparent 58%),
+radial-gradient(ellipse 80% 60% at 50% 106%, rgba(94, 234, 212, .30), transparent 62%),
+linear-gradient(165deg, #eafaf4 0%, #dcf2ee 45%, #e3f2f7 100%);"></div>
+
+<svg class="absolute inset-0 w-full h-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+<defs>
+<linearGradient id="lgPlane" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#38bdf8"/>
+</linearGradient>
+<linearGradient id="lgShip" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#0f766e"/><stop offset="100%" stop-color="#2dd4bf"/>
+</linearGradient>
+<linearGradient id="lgTruck" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#047857"/><stop offset="100%" stop-color="#10b981"/>
+</linearGradient>
+<linearGradient id="lgRoute" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0%" stop-color="#0d9488" stop-opacity="0"/>
+<stop offset="45%" stop-color="#0d9488" stop-opacity=".55"/>
+<stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+</linearGradient>
+</defs>
+
+<!-- Garis lintang halus -->
+<g opacity="0.09" stroke="#0f766e" stroke-width="1">
+<path d="M0 130h1440M0 330h1440M0 530h1440M0 730h1440"/>
+<path d="M220 0v900M520 0v900M820 0v900M1120 0v900"/>
+</g>
+
+<!-- Garis rute ekspedisi -->
+<g opacity="0.26" stroke="url(#lgRoute)" stroke-width="2.4" fill="none" stroke-linecap="round">
+<path class="expo-route" d="M-50 240 C 250 120, 520 320, 800 200 S 1230 105, 1500 230"/>
+<path class="expo-route" style="animation-delay:-9s" d="M-50 640 C 280 540, 560 730, 880 610 S 1250 540, 1500 660"/>
+</g>
+
+<!-- ✈ UDARA : pesawat kiri atas -->
+<g class="expo-drift" opacity="0.30" transform="translate(170 120) rotate(-16) scale(2)">
+<path d="M52 18 L34 30 L8 25 L3 29 L20 40 L14 52 L6 54 L8 59 L20 57 L27 64 L31 62 L30 50 L48 40 L60 44 L64 40 Z" fill="url(#lgPlane)"/>
+</g>
+<g opacity="0.24" stroke="#0284c7" stroke-width="3" stroke-linecap="round" fill="none">
+<path class="expo-route" style="animation-delay:-5s" d="M-40 215 C 60 195, 110 165, 168 145"/>
+</g>
+<!-- Awan -->
+<g opacity="0.34" fill="#ffffff">
+<ellipse cx="380" cy="120" rx="66" ry="20"/>
+<ellipse cx="420" cy="108" rx="42" ry="15"/>
+<ellipse cx="1180" cy="250" rx="80" ry="22"/>
+<ellipse cx="1230" cy="236" rx="48" ry="16"/>
+<ellipse cx="700" cy="330" rx="52" ry="15" opacity=".8"/>
+</g>
+
+<!-- 🚢 LAUT : kapal kanan bawah -->
+<g class="expo-float" opacity="0.30" transform="translate(1080 620) scale(2.1)">
+<path d="M4 46 H92 L82 62 H14 Z" fill="url(#lgShip)"/>
+<rect x="18" y="30" width="16" height="16" rx="1.5" fill="url(#lgShip)"/>
+<rect x="37" y="34" width="14" height="12" rx="1.5" fill="url(#lgShip)" opacity=".88"/>
+<rect x="54" y="28" width="12" height="18" rx="1.5" fill="url(#lgShip)" opacity=".78"/>
+<path d="M70 46 V26 h11 l5 9 v11 Z" fill="url(#lgShip)" opacity=".92"/>
+<path d="M82 26 v-8" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round"/>
+</g>
+<!-- Riak gelombang -->
+<g opacity="0.24" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round" fill="none">
+<path d="M960 700 q18 -10 36 0 t36 0 t36 0 t36 0"/>
+<path d="M1010 730 q18 -10 36 0 t36 0 t36 0" opacity=".75"/>
+</g>
+
+<!-- 🚚 DARAT : truk kiri bawah -->
+<g class="expo-drift" style="animation-delay:-10s" opacity="0.30" transform="translate(150 690) scale(2)">
+<rect x="2" y="12" width="52" height="34" rx="3" fill="url(#lgTruck)"/>
+<path d="M56 22 h18 l12 14 v10 H56 Z" fill="url(#lgTruck)" opacity=".88"/>
+<rect x="60" y="26" width="14" height="10" rx="1.5" fill="#ffffff" opacity=".6"/>
+<circle cx="20" cy="52" r="7.5" fill="url(#lgTruck)"/>
+<circle cx="70" cy="52" r="7.5" fill="url(#lgTruck)"/>
+<circle cx="20" cy="52" r="3" fill="#ffffff" opacity=".55"/>
+<circle cx="70" cy="52" r="3" fill="#ffffff" opacity=".55"/>
+</g>
+<!-- Jalan -->
+<g opacity="0.22" stroke="#047857" stroke-width="3" stroke-linecap="round" fill="none">
+<path d="M80 765 h320" stroke-dasharray="20 18"/>
+</g>
+
+<!-- Node logistik -->
+<g opacity="0.28" fill="#0f766e">
+<circle cx="300" cy="270" r="4"/><circle cx="700" cy="180" r="3.2"/>
+<circle cx="1150" cy="420" r="3.8"/><circle cx="450" cy="560" r="3.2"/>
+<circle cx="880" cy="780" r="3.6"/>
+</g>
+<g opacity="0.16" stroke="#0f766e" stroke-width="1.6" fill="none">
+<circle cx="300" cy="270" r="13"/><circle cx="1150" cy="420" r="12"/><circle cx="880" cy="780" r="14"/>
+</g>
+
+<!-- Kompas -->
+<g opacity="0.13" transform="translate(1290 130)" stroke="#0f766e" fill="none" stroke-width="2.4">
+<circle cx="0" cy="0" r="54"/><circle cx="0" cy="0" r="42" stroke-dasharray="4 9"/>
+<path d="M0 -63 V-46 M0 63 V46 M-63 0 H-46 M63 0 H46"/>
+<path d="M0 -35 L12 0 L0 35 L-12 0 Z" fill="#0f766e" fill-opacity=".4" stroke="none"/>
+</g>
+</svg>
+
+<!-- Kilau cahaya lembut -->
+<div class="absolute inset-0 pointer-events-none" style="background:
+radial-gradient(circle at 50% 40%, rgba(255,255,255,.55), transparent 55%);"></div>
+</div>
+
+<!-- ===== LOGO MODA EKSPEDISI (DI LUAR KOTAK LOGIN) ===== -->
+<div class="absolute inset-0 pointer-events-none select-none" aria-hidden="true">
+
+<!-- ✈ UDARA : kiri atas -->
+<div class="expo-float absolute top-[14%] left-[10%] lg:left-[16%]">
+<div class="w-16 h-16 lg:w-20 lg:h-20 rounded-2xl bg-white/70 backdrop-blur-md border border-sky-200/70 shadow-lg shadow-sky-900/10 grid place-items-center rotate-[-8deg]">
+<svg class="w-8 h-8 lg:w-10 lg:h-10" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M17.8 19.2 16 11l3.5-3.5a2.12 2.12 0 0 0-3-3L13 8 4.8 6.2a.5.5 0 0 0-.5.8l3.6 4.2-2.1 2.1-1.9-.4a.5.5 0 0 0-.5.8l2 2 2 2a.5.5 0 0 0 .8-.5l-.4-1.9 2.1-2.1 4.2 3.6a.5.5 0 0 0 .8-.5z"/>
+</svg>
+</div>
+</div>
+
+<!-- 🚢 LAUT : kanan tengah-atas -->
+<div class="expo-drift absolute top-[22%] right-[9%] lg:right-[15%]" style="animation-delay:-6s">
+<div class="w-16 h-16 lg:w-20 lg:h-20 rounded-2xl bg-white/70 backdrop-blur-md border border-teal-200/70 shadow-lg shadow-teal-900/10 grid place-items-center rotate-[7deg]">
+<svg class="w-8 h-8 lg:w-10 lg:h-10" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.5 0 2.5 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+<path d="M19.4 14 20 9H4l.6 5"/>
+<path d="M12 9V3"/><path d="M9 3h6"/>
+<path d="M4.6 14a48 48 0 0 0 7.4 3 48 48 0 0 0 7.4-3"/>
+</svg>
+</div>
+</div>
+
+<!-- 🚚 DARAT : kiri bawah -->
+<div class="expo-drift absolute bottom-[16%] left-[13%] lg:left-[19%]" style="animation-delay:-12s">
+<div class="w-16 h-16 lg:w-20 lg:h-20 rounded-2xl bg-white/70 backdrop-blur-md border border-emerald-200/70 shadow-lg shadow-emerald-900/10 grid place-items-center rotate-[5deg]">
+<svg class="w-8 h-8 lg:w-10 lg:h-10" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+<path d="M14 9h4l4 4v4a1 1 0 0 1-1 1h-1"/>
+<circle cx="7.5" cy="18" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/>
+</svg>
+</div>
+</div>
+
+<!-- ✈ UDARA kecil : kanan bawah -->
+<div class="expo-float absolute bottom-[13%] right-[14%] lg:right-[20%]" style="animation-delay:-16s">
+<div class="w-12 h-12 lg:w-14 lg:h-14 rounded-xl bg-white/60 backdrop-blur-md border border-sky-200/60 shadow-md grid place-items-center rotate-[-12deg]">
+<svg class="w-6 h-6 lg:w-7 lg:h-7" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M17.8 19.2 16 11l3.5-3.5a2.12 2.12 0 0 0-3-3L13 8 4.8 6.2a.5.5 0 0 0-.5.8l3.6 4.2-2.1 2.1-1.9-.4a.5.5 0 0 0-.5.8l2 2 2 2a.5.5 0 0 0 .8-.5l-.4-1.9 2.1-2.1 4.2 3.6a.5.5 0 0 0 .8-.5z"/>
+</svg>
+</div>
+</div>
+
+</div>
+
+<!-- KARTU LOGIN -->
+<div class="relative bg-white/92 backdrop-blur-xl border border-white/70 rounded-3xl shadow-2xl shadow-emerald-900/10 w-full max-w-md p-8 space-y-6">
 <div class="text-center space-y-2">
-<div class="w-16 h-16 rounded-2xl bg-zinc-100 flex items-center justify-center mx-auto shadow-sm mb-2 p-2">
+<div class="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center mx-auto shadow-sm mb-2 p-2">
 <img src="https://cdn-icons-png.flaticon.com/512/18631/18631482.png" alt="Logo" class="w-full h-full object-contain">
 </div>
 <h3 class="text-xl font-extrabold tracking-tight text-zinc-900">SUPPORT LOGIN</h3>
@@ -161,7 +448,7 @@ MASUK SISTEM
 </div>
 
 <!-- App Wrapper -->
-<div class="flex h-screen overflow-hidden" x-show="isLoggedIn" x-cloak>
+<div class="relative z-10 flex h-screen overflow-hidden" x-show="isLoggedIn" x-cloak>
 
 <!-- Sidebar (Desktop) -->
 <aside id="sideNav" :class="sidebarOpen ? 'w-64' : 'w-20'" class="hidden md:flex flex-col relative overflow-hidden transition-all duration-300 z-30">
@@ -440,13 +727,13 @@ class="transition-all duration-300 -mb-6 -ml-5">
 <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
 
 <!-- Top Navbar -->
-<header class="h-16 bg-white border-b border-zinc-200 px-4 md:px-8 flex items-center justify-between z-20 shrink-0">
-<div class="flex items-center space-x-4 flex-1">
+<header class="h-16 bg-white/85 backdrop-blur-md border-b border-zinc-200 px-4 md:px-8 flex items-center justify-between z-20 shrink-0">
+<div class="flex items-center justify-center gap-4 flex-1">
 <button @click="mobileMenu = true" class="md:hidden text-zinc-500 hover:text-zinc-900">
 <i data-lucide="menu" class="w-6 h-6"></i>
 </button>
 <!-- Search Bar (Pencarian Global Aktif) -->
-<div class="relative max-w-md w-full group">
+<div class="relative w-full max-w-md group mx-auto">
 <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-zinc-400">
 <i data-lucide="search" class="w-4 h-4"></i>
 </span>
