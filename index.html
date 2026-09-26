@@ -520,7 +520,7 @@ class="transition-all duration-300 -mb-6 -ml-5">
 <span x-show="sidebarOpen" class="text-sm font-semibold">DATA</span>
 </div>
 <div class="flex items-center" x-show="sidebarOpen">
-<i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400"></i>
+<i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 transition-transform duration-300" :class="dataMenuOpen ? 'rotate-180' : ''"></i>
 </div>
 </div>
 
@@ -547,24 +547,19 @@ class="transition-all duration-300 -mb-6 -ml-5">
 
 <!-- LAPORAN MENU WITH SUBMENU -->
 <div class="space-y-1 mt-2">
-<div @click="laporanMenuOpen = !laporanMenuOpen; activeTab = 'laporan'; if(!laporanSubTab) laporanSubTab = 'rekapitulasi'; if(laporanMenuOpen) dataMenuOpen = false;" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition cursor-pointer group" :class="activeTab === 'laporan' ? 'bg-zinc-100 text-zinc-900 font-medium' : 'text-zinc-600 hover:bg-zinc-50'">
+<div @click="laporanMenuOpen = !laporanMenuOpen; if(laporanMenuOpen) dataMenuOpen = false;" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition cursor-pointer group" :class="activeTab === 'laporan' ? 'bg-zinc-100 text-zinc-900 font-medium' : 'text-zinc-600 hover:bg-zinc-50'">
 <div class="flex items-center space-x-3">
 <i data-lucide="file-text" class="w-5 h-5 shrink-0"></i>
 <span x-show="sidebarOpen" class="text-sm font-semibold">LAPORAN</span>
 </div>
 <div class="flex items-center" x-show="sidebarOpen">
-<i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400"></i>
+<i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 transition-transform duration-300" :class="laporanMenuOpen ? 'rotate-180' : ''"></i>
 </div>
 </div>
 
 <!-- Sub Menu: REKAPITULASI & PENANGANAN -->
 <div x-show="sidebarOpen && laporanMenuOpen" x-transition class="pl-8 pr-2 py-1 space-y-1">
-<template x-if="hasLaporanAccess('rekapitulasi')">
-<a @click="activeTab = 'laporan'; laporanSubTab = 'rekapitulasi'" :class="(activeTab === 'laporan' && laporanSubTab === 'rekapitulasi') ? 'text-zinc-900 font-semibold bg-zinc-50' : 'text-zinc-500 hover:text-zinc-900'" class="flex items-center space-x-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer">
-<span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
-<span>REKAPITULASI</span>
-</a>
-</template>
+
 <template x-if="hasLaporanAccess('penanganan')">
 <a @click="activeTab = 'laporan'; laporanSubTab = 'penanganan'" :class="(activeTab === 'laporan' && laporanSubTab === 'penanganan') ? 'text-zinc-900 font-semibold bg-zinc-50' : 'text-zinc-500 hover:text-zinc-900'" class="flex items-center space-x-2 px-3 py-2 rounded-lg text-xs transition cursor-pointer">
 <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
@@ -666,7 +661,7 @@ class="transition-all duration-300 -mb-6 -ml-5">
 <i data-lucide="database" class="w-5 h-5"></i>
 <span class="text-sm">DATA</span>
 </div>
-<i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400"></i>
+<i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 transition-transform duration-300" :class="dataMenuOpen ? 'rotate-180' : ''"></i>
 </div>
 <div x-show="dataMenuOpen" x-transition class="pl-8 pt-1 space-y-1">
 <a x-show="currentUserRole !== 'MANAJEMEN'" @click="activeTab = 'user'; dataSubTab = 'user'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">USER</a>
@@ -676,17 +671,15 @@ class="transition-all duration-300 -mb-6 -ml-5">
 </div>
 </div>
 <div>
-<div @click="laporanMenuOpen = !laporanMenuOpen; activeTab = 'laporan'; if(!laporanSubTab) laporanSubTab = 'rekapitulasi'; if(laporanMenuOpen) dataMenuOpen = false;" class="flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer text-zinc-700 hover:bg-zinc-100 font-medium">
+<div @click="laporanMenuOpen = !laporanMenuOpen; if(laporanMenuOpen) dataMenuOpen = false;" class="flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer text-zinc-700 hover:bg-zinc-100 font-medium">
 <div class="flex items-center space-x-3">
 <i data-lucide="file-text" class="w-5 h-5"></i>
 <span class="text-sm">LAPORAN</span>
 </div>
-<i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400"></i>
+<i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 transition-transform duration-300" :class="laporanMenuOpen ? 'rotate-180' : ''"></i>
 </div>
 <div x-show="laporanMenuOpen" x-transition class="pl-8 pt-1 space-y-1">
-<template x-if="hasLaporanAccess('rekapitulasi')">
-<a @click="activeTab = 'laporan'; laporanSubTab = 'rekapitulasi'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">REKAPITULASI</a>
-</template>
+
 <template x-if="hasLaporanAccess('penanganan')">
 <a @click="activeTab = 'laporan'; laporanSubTab = 'penanganan'; mobileMenu = false" class="block px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 cursor-pointer font-medium">PENANGANAN</a>
 </template>
@@ -1292,52 +1285,6 @@ MENAMPILKAN <span class="font-bold text-zinc-900" x-text="showingInventarisStart
 
 <!-- TAB 4: LAPORAN -->
 <div x-show="activeTab === 'laporan'" x-transition.opacity class="space-y-6" x-cloak>
-
-<!-- Sub-view 1: Rekapitulasi -->
-<div x-show="laporanSubTab === 'rekapitulasi'" class="space-y-6">
-<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
-<div>
-<h1 class="text-2xl font-bold tracking-tight text-zinc-900">PUSAT LAPORAN & EXPORT</h1>
-<p class="text-sm text-zinc-500 mt-0.5">ANALISIS DAN LAPORAN REKAPITULASI DATA DARI FIREBASE REALTIME DATABASE.</p>
-</div>
-<button @click="exportTable('csv')" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-900 hover:bg-black text-white text-sm font-medium rounded-xl shadow-xs transition cursor-pointer">
-<i data-lucide="download" class="w-4 h-4 mr-2"></i>
-EXPORT LAPORAN RTDB
-</button>
-</div>
-
-<!-- Charts Section -->
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-<div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs flex flex-col">
-<div class="flex items-center justify-between mb-6">
-<div>
-<h3 class="text-base font-bold text-zinc-900">GRAFIK REKAPITULASI DATA</h3>
-<p class="text-xs text-zinc-500">STATISTIK DATA USER, INVENTARIS & PENANGANAN</p>
-</div>
-</div>
-<div class="flex-1 relative min-h-[280px]">
-<canvas id="reportChart"></canvas>
-</div>
-</div>
-
-<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs flex flex-col justify-between">
-<div>
-<h3 class="text-base font-bold text-zinc-900 mb-1">INFORMASI LAPORAN</h3>
-<p class="text-xs text-zinc-500 mb-4">DETAIL KONEKSI DATABASE</p>
-<div class="space-y-3 text-xs text-zinc-600 font-mono">
-<p>PROJECT: LAPORAN-76C29</p>
-<p>STATUS: SINKRONISASI AKTIF</p>
-</div>
-</div>
-
-<div class="mt-6 pt-4 border-t border-zinc-100">
-<button @click="initFirebaseData()" class="w-full py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-xs font-semibold rounded-xl transition">
-REFRESH DATA LAPORAN
-</button>
-</div>
-</div>
-</div>
-</div>
 
 <!-- Sub-view: Maintance Komputer -->
 <div x-show="laporanSubTab === 'maintance'" class="space-y-6" x-cloak>
@@ -2589,10 +2536,7 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <div>
 <label class="block font-semibold text-zinc-600 mb-1">HAK AKSES MENU LAPORAN</label>
 <div class="space-y-2 bg-zinc-50 p-3 rounded-xl border border-zinc-200">
-<label class="flex items-center space-x-2 cursor-pointer">
-<input type="checkbox" value="rekapitulasi" x-model="sysUserLaporanAccess" class="rounded border-zinc-300 text-zinc-900 focus:ring-0">
-<span class="font-medium text-zinc-700">REKAPITULASI</span>
-</label>
+
 <label class="flex items-center space-x-2 cursor-pointer">
 <input type="checkbox" value="penanganan" x-model="sysUserLaporanAccess" class="rounded border-zinc-300 text-zinc-900 focus:ring-0">
 <span class="font-medium text-zinc-700">PENANGANAN</span>
@@ -3713,7 +3657,7 @@ activeTab: 'dashboard',
 dataSubTab: 'user',
 dataMenuOpen: false,
 laporanMenuOpen: false,
-laporanSubTab: 'rekapitulasi',
+laporanSubTab: 'penanganan',
 
 newUserModal: false,
 viewUserModal: false,
@@ -4013,13 +3957,13 @@ sysUserUsername: '',
 sysUserPassword: '',
 sysUserRole: 'OPERATOR',
 sysUserStatus: 'AKTIF',
-sysUserLaporanAccess: ['rekapitulasi', 'penanganan', 'penangananLuar', 'pembelian', 'backup', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'],
+sysUserLaporanAccess: ['penanganan', 'penangananLuar', 'pembelian', 'backup', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'],
 
 // ===== PENCARIAN GLOBAL (navbar) =====
 globalSearch: '',
 
 // Daftar resmi seluruh sub-menu laporan (dipakai untuk sinkronisasi hak akses akun lama)
-laporanMenuKeys: ['rekapitulasi', 'penanganan', 'penangananLuar', 'pembelian', 'backup', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'],
+laporanMenuKeys: ['penanganan', 'penangananLuar', 'pembelian', 'backup', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'],
 
 // ===== LOGIKA PENCARIAN GLOBAL =====
 get globalQuery() {
@@ -4059,7 +4003,6 @@ apar: 'CARI DATA APAR...'
 };
 if (t === 'laporan') {
 const lap = {
-rekapitulasi: 'CARI DATA LAPORAN...',
 penanganan: 'CARI LAPORAN PENANGANAN...',
 penangananLuar: 'CARI PENANGANAN DILUAR JAM KERJA...',
 pembelian: 'CARI PEMBELIAN INVENTARIS...',
@@ -5666,7 +5609,7 @@ this.sysUserUsername = '';
 this.sysUserPassword = '';
 this.sysUserRole = 'OPERATOR';
 this.sysUserStatus = 'AKTIF';
-this.sysUserLaporanAccess = ['rekapitulasi', 'penanganan', 'penangananLuar', 'pembelian', 'backup', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'];
+this.sysUserLaporanAccess = ['penanganan', 'penangananLuar', 'pembelian', 'backup', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'];
 this.systemUserModal = true;
 },
 
@@ -5677,7 +5620,7 @@ this.sysUserUsername = usr.username || '';
 this.sysUserPassword = usr.password || '';
 this.sysUserRole = usr.role || 'OPERATOR';
 this.sysUserStatus = (usr.status || 'AKTIF').toUpperCase();
-this.sysUserLaporanAccess = usr.laporanAccess || ['rekapitulasi', 'penanganan', 'penangananLuar', 'pembelian', 'backup', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'];
+this.sysUserLaporanAccess = usr.laporanAccess || ['penanganan', 'penangananLuar', 'pembelian', 'backup', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'];
 this.systemUserModal = true;
 },
 
@@ -7255,37 +7198,7 @@ boxWidth: 12
 },
 
 initCharts() {
-setTimeout(() => {
-const reportCtx = document.getElementById('reportChart');
-if (reportCtx) {
-new Chart(reportCtx.getContext('2d'), {
-type: 'line',
-data: {
-labels: ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGT', 'SEP', 'OKT', 'NOV', 'DES'],
-datasets: [{
-label: 'DATABASE SYNC',
-data: [120, 190, 240, 290, 310, 380, 420, 410, 460, 490, 530, 580],
-borderColor: '#18181b',
-backgroundColor: 'rgba(24, 24, 27, 0.04)',
-borderWidth: 2.5,
-fill: true,
-tension: 0.35,
-pointRadius: 3,
-pointBackgroundColor: '#18181b'
-}]
-},
-options: {
-responsive: true,
-maintainAspectRatio: false,
-plugins: { legend: { display: false } },
-scales: {
-x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 }, color: '#71717a' } },
-y: { grid: { color: 'rgba(113, 113, 122, 0.08)' }, ticks: { font: { family: 'Inter', size: 11 }, color: '#71717a' } }
-}
-}
-});
-}
-}, 300);
+/* Grafik rekapitulasi dihapus bersama sub-menu REKAPITULASI */
 },
 
 openAddAirModal() {
