@@ -1793,9 +1793,15 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </div>
 
 <div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
-<div class="flex items-center justify-between mb-4">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
 <h3 class="text-base font-bold text-zinc-900" x-text="'TABEL PEMAKAIAN KUOTA - ' + orbitType"></h3>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1.5 text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-lg">
+<span class="w-2.5 h-2.5 rounded-sm bg-amber-200 border border-amber-400"></span>
+ADA PEMBELIAN KUOTA
+</span>
 <span class="text-xs bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-lg font-semibold" x-text="'MENAMPILKAN ' + sortedOrbitData.length + ' DATA'"></span>
+</div>
 </div>
 <div class="overflow-x-auto">
 <table class="w-full text-left border-collapse border border-zinc-200 text-xs">
@@ -1813,12 +1819,17 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </thead>
 <tbody class="divide-y divide-zinc-200 text-xs text-center align-middle" x-init="$watch('sortedOrbitData', () => setTimeout(() => lucide.createIcons(), 50))">
 <template x-for="(item, idx) in sortedOrbitData" :key="item.firebaseKey">
-<tr class="hover:bg-zinc-50/60 transition">
+<tr class="transition" :class="isOrbitPurchaseRow(item) ? 'bg-amber-50 hover:bg-amber-100/70 border-l-4 border-l-amber-400' : 'hover:bg-zinc-50/60'">
 <td class="py-3 px-3 border-r border-zinc-200 font-bold text-center" x-text="idx + 1"></td>
-<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold" x-text="formatDateDisplay(item.tanggal)"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold">
+<span x-text="formatDateDisplay(item.tanggal)"></span>
+<span x-show="isOrbitPurchaseRow(item)" class="ml-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-200/70 border border-amber-300 text-amber-900 text-[9px] font-extrabold align-middle" title="ADA PEMBELIAN KUOTA PADA TANGGAL INI">
+<i data-lucide="shopping-cart" class="w-2.5 h-2.5"></i>BELI
+</span>
+</td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-emerald-600" x-text="item.beliGb !== '' && item.beliGb !== null && item.beliGb !== undefined && !isNaN(item.beliGb) && Number(item.beliGb) > 0 ? item.beliGb + ' GB' : '-'"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold" x-text="item.sisaGb !== '' && item.sisaGb !== null && item.sisaGb !== undefined && !isNaN(item.sisaGb) ? item.sisaGb + ' GB' : '-'"></td>
-<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold" :class="calculateTerpakai(idx, sortedOrbitData) === null ? 'text-zinc-400' : (calculateTerpakai(idx, sortedOrbitData) < 0 ? 'text-emerald-600' : 'text-blue-600')" :title="terpakaiRefInfo(idx, sortedOrbitData)" x-text="formatTerpakai(idx, sortedOrbitData) + (isPrevBulanBeda(idx, sortedOrbitData) ? ' ⤴' : '')"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold" :class="calculateTerpakai(idx, sortedOrbitData) === null ? 'text-zinc-400' : (calculateTerpakai(idx, sortedOrbitData) < 0 ? 'text-emerald-600' : 'text-blue-600')" :title="isOrbitPurchaseRow(item) ? 'BARIS PEMBELIAN KUOTA — KUOTA TERPAKAI DIKOSONGKAN' : terpakaiRefInfo(idx, sortedOrbitData)" x-text="formatTerpakai(idx, sortedOrbitData) + (isPrevBulanBeda(idx, sortedOrbitData) && !isOrbitPurchaseRow(item) ? ' ⤴' : '')"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono" x-text="item.harga !== '' && item.harga !== null && item.harga !== undefined && !isNaN(item.harga) && Number(item.harga) > 0 ? formatRupiah(item.harga) : '-'"></td>
 <td x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-2 border-r border-zinc-200 font-semibold text-zinc-600" x-text="(item.createdBy || '-').toUpperCase()"></td>
 <td x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
@@ -3267,7 +3278,11 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <span class="font-mono font-extrabold text-sm" :class="orbitTerpakaiPreview === null ? 'text-zinc-400' : 'text-blue-700'" x-text="orbitTerpakaiPreview === null ? '-' : orbitTerpakaiPreview + ' GB'"></span>
 </div>
 <p class="text-[10px] mt-1 leading-relaxed" :class="orbitTerpakaiPreview === null ? 'text-zinc-400' : 'text-blue-600'"
-x-text="orbitPrevSisa === null ? '*BELUM ADA DATA SEBELUMNYA PADA JENIS INI. KUOTA TERPAKAI AKAN TAMPIL SETELAH ADA DATA BERIKUTNYA.' : ((orbitPrevBulanBeda ? '*BEDA BULAN — ACUAN: DATA TERAKHIR BULAN SEBELUMNYA (' : '*ACUAN: SISA KUOTA SEBELUMNYA (') + orbitPrevSisa + ' GB, ' + formatDateDisplay(orbitPrevTanggal) + ') - SISA KUOTA YANG DIINPUT = KUOTA TERPAKAI')"></p>
+x-text="isOrbitPurchaseInput
+? '*BARIS PEMBELIAN KUOTA — KUOTA TERPAKAI DIKOSONGKAN. DATA BERIKUTNYA AKAN DIHITUNG DARI SISA KUOTA BARIS INI.'
+: (orbitPrevSisa === null
+? '*BELUM ADA DATA SEBELUMNYA PADA JENIS INI. KUOTA TERPAKAI AKAN TAMPIL SETELAH ADA DATA BERIKUTNYA.'
+: ((orbitPrevBulanBeda ? '*BEDA BULAN — ACUAN: DATA TERAKHIR BULAN SEBELUMNYA (' : '*ACUAN: SISA KUOTA SEBELUMNYA (') + orbitPrevSisa + ' GB, ' + formatDateDisplay(orbitPrevTanggal) + ') - SISA KUOTA YANG DIINPUT = KUOTA TERPAKAI'))"></p>
 </div>
 <div>
 <label class="block font-semibold text-zinc-600 mb-1">HARGA (RP)</label>
@@ -4998,6 +5013,17 @@ if (val === null || val === undefined || isNaN(val)) return null;
 return Math.round((Number(val) + Number.EPSILON) * 100) / 100;
 },
 
+// Apakah baris ini adalah PEMBELIAN (top-up) kuota?
+// Yaitu ketika field PEMBELIAN KUOTA dan HARGA keduanya terisi.
+isOrbitPurchaseRow(item) {
+if (!item) return false;
+const beli = item.beliGb;
+const harga = item.harga;
+const beliOk = (beli !== '' && beli !== null && beli !== undefined && !isNaN(beli) && Number(beli) > 0);
+const hargaOk = (harga !== '' && harga !== null && harga !== undefined && !isNaN(harga) && Number(harga) > 0);
+return beliOk && hargaOk;
+},
+
 // KUOTA TERPAKAI = SISA KUOTA dari data terakhir SEBELUM tanggal baris tsb - SISA KUOTA yang diinput
 // Acuan diambil dari seluruh data (bukan hanya yang tampil), jadi kalau BEDA BULAN
 // maka otomatis memakai DATA TERAKHIR BULAN SEBELUMNYA.
@@ -5006,6 +5032,9 @@ if (!Array.isArray(list) || index < 0) return null;
 
 const curItem = list[index] || {};
 if (!curItem.firebaseKey) return null;
+
+// Baris PEMBELIAN kuota -> KUOTA TERPAKAI dikosongkan (bukan pemakaian)
+if (this.isOrbitPurchaseRow(curItem)) return null;
 
 const prev = this.orbitPrevSisaMap[curItem.firebaseKey] || null;
 if (!prev) return null;
@@ -5042,7 +5071,11 @@ return 'ACUAN: ' + this.formatDateDisplay(prev.tanggal) + ' (' + prev.sisaGb + '
 // Format tampilan kuota terpakai
 formatTerpakai(index, list) {
 const val = this.calculateTerpakai(index, list);
-if (val === null) return '-';
+if (val === null) {
+// Baris pembelian kuota -> tanda khusus agar mudah dibedakan di laporan
+const cur = (list || [])[index];
+return this.isOrbitPurchaseRow(cur) ? '-' : '-';
+}
 return val + ' GB';
 },
 
@@ -5077,11 +5110,18 @@ return p.substring(0, 7) !== t.substring(0, 7);
 },
 
 get orbitTerpakaiPreview() {
+// Jika PEMBELIAN KUOTA & HARGA diisi -> pratinjau KUOTA TERPAKAI dikosongkan
+if (this.isOrbitPurchaseRow({ beliGb: this.orbitBeliGb, harga: this.orbitHarga })) return null;
 const prev = this.orbitPrevSisa;
 if (prev === null) return null;
 const cur = this.orbitSisaGb;
 if (cur === '' || cur === null || cur === undefined || isNaN(cur)) return null;
 return this.roundTerpakai(prev - Number(cur));
+},
+
+// Apakah form saat ini sedang menginput PEMBELIAN kuota?
+get isOrbitPurchaseInput() {
+return this.isOrbitPurchaseRow({ beliGb: this.orbitBeliGb, harga: this.orbitHarga });
 },
 
 getUniqueUsersList() {
