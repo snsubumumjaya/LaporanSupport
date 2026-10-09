@@ -1435,6 +1435,25 @@ LAPORAN GPS
 <i data-lucide="plus" class="w-4 h-4 mr-1.5"></i>
 TAMBAH LAPORAN GPS
 </button>
+
+<!-- Export Dropdown (.xls, .csv, .pdf) untuk GPS -->
+<div class="relative" x-data="{ exportDropdown: false }">
+<button @click="exportDropdown = !exportDropdown" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-xs font-medium rounded-xl transition cursor-pointer">
+<i data-lucide="download" class="w-4 h-4 mr-2"></i>
+EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
+</button>
+<div x-show="exportDropdown" @click.away="exportDropdown = false" class="absolute right-0 mt-1 w-36 bg-white border border-zinc-200 rounded-xl shadow-xl py-1 z-50 text-xs font-medium" x-cloak>
+<div @click="exportGpsTable('xls'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i><span>EXPORT .XLS</span>
+</div>
+<div @click="exportGpsTable('csv'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-600"></i><span>EXPORT .CSV</span>
+</div>
+<div @click="exportGpsTable('pdf'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-code" class="w-3.5 h-3.5 text-rose-600"></i><span>EXPORT .PDF</span>
+</div>
+</div>
+</div>
 </div>
 </div>
 
@@ -1764,15 +1783,10 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </div>
 </div>
 
-<!-- Filter Operator Khusus Role Manajemen & Admin pada Menu Orbit -->
-<div x-show="currentUserRole === 'MANAJEMEN' || currentUserRole === 'ADMIN'" class="bg-white p-4 rounded-2xl border border-zinc-200/80 shadow-xs flex items-center justify-center space-x-3 text-xs">
-<span class="font-semibold text-zinc-500 uppercase">FILTER AKUN OPERATOR:</span>
-<select x-model="filterOperator" class="bg-zinc-100 border border-zinc-200 rounded-xl px-4 py-2 font-bold text-zinc-800 outline-none uppercase">
-<option value="ALL">SEMUA OPERATOR</option>
-<template x-for="op in getRegisteredOperators()" :key="op">
-<option :value="op" x-text="op"></option>
-</template>
-</select>
+<!-- Info: Data Kuota Modem bersifat bersama untuk semua akun -->
+<div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl shadow-xs flex items-center justify-center gap-2 text-xs">
+<i data-lucide="users-round" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+<span class="font-bold text-emerald-800 uppercase">DATA BERSAMA — SELURUH DATA KUOTA MODEM DAPAT DILIHAT & DIKELOLA OLEH SEMUA AKUN.</span>
 </div>
 
 <!-- Pilihan Jenis Orbit / Provider -->
@@ -1921,10 +1935,31 @@ PENGGUNAAN AIR
 <h1 class="text-2xl font-bold tracking-tight text-zinc-900">UPDATE METERAN AIR BULANAN</h1>
 <p class="text-sm text-zinc-500 mt-0.5">PENCATATAN DAN MONITORING PEMAKAIAN AIR SETIAP BULAN.</p>
 </div>
+<div class="flex items-center space-x-3">
 <button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddAirModal()" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
 <i data-lucide="plus" class="w-4 h-4 mr-1.5"></i>
 TAMBAH DATA AIR
 </button>
+
+<!-- Export Dropdown (.xls, .csv, .pdf) untuk Air -->
+<div class="relative" x-data="{ exportDropdown: false }">
+<button @click="exportDropdown = !exportDropdown" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-xs font-medium rounded-xl transition cursor-pointer">
+<i data-lucide="download" class="w-4 h-4 mr-2"></i>
+EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
+</button>
+<div x-show="exportDropdown" @click.away="exportDropdown = false" class="absolute right-0 mt-1 w-36 bg-white border border-zinc-200 rounded-xl shadow-xl py-1 z-50 text-xs font-medium" x-cloak>
+<div @click="exportAirTable('xls'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i><span>EXPORT .XLS</span>
+</div>
+<div @click="exportAirTable('csv'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-600"></i><span>EXPORT .CSV</span>
+</div>
+<div @click="exportAirTable('pdf'); exportDropdown = false" class="px-4 py-2 hover:bg-zinc-100 cursor-pointer flex items-center space-x-2">
+<i data-lucide="file-code" class="w-3.5 h-3.5 text-rose-600"></i><span>EXPORT .PDF</span>
+</div>
+</div>
+</div>
+</div>
 </div>
 
 <!-- Filter Operator Khusus Role Manajemen & Admin pada Menu Air -->
@@ -4928,26 +4963,14 @@ const q = (this.airLokasi || '').toUpperCase();
 return Array.from(locs).filter(l => l.includes(q));
 },
 
-// Seluruh data orbit sesuai role/status akun/jenis provider (TANPA filter bulan) - urut tanggal menaik
+// DATA KUOTA MODEM BERSIFAT BERSAMA (SHARED) UNTUK SEMUA AKUN
+// Tidak difilter per akun/operator, sehingga data yang diinput user mana pun
+// tampil di semua akun. Hanya difilter jenis provider + urut tanggal menaik.
 get orbitReferenceList() {
-const role = (this.currentUserRole || '').toUpperCase();
-const user = (this.currentUser || '').toUpperCase();
 const list = [];
 
 for(let key in this.orbitData) {
 const item = this.orbitData[key];
-if (!this.isCreatorActive(item.createdBy)) continue;
-if (role === 'OPERATOR') {
-if (item.createdBy && item.createdBy.toUpperCase() !== user) {
-continue;
-}
-} else if (role === 'MANAJEMEN' || role === 'ADMIN') {
-if (this.filterOperator && this.filterOperator !== 'ALL') {
-if (!item.createdBy || item.createdBy.toUpperCase() !== this.filterOperator.toUpperCase()) {
-continue;
-}
-}
-}
 const itemType = (item.type || 'ORBIT DOMESTIK').toUpperCase();
 if (itemType !== (this.orbitType || 'ORBIT DOMESTIK').toUpperCase()) {
 continue;
@@ -7075,6 +7098,78 @@ firebase.database().ref('gpsData/' + key).remove();
 }
 },
 
+exportGpsTable(type) {
+const data = this.sortedGpsData;
+if (data.length === 0) { alert('TIDAK ADA DATA GPS UNTUK DIEXPORT!'); return; }
+const showAkun = (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN');
+const periode = (this.filterGpsDateStart || this.filterGpsDateEnd)
+? ' (' + this.formatDateDisplay(this.filterGpsDateStart) + ' S/D ' + this.formatDateDisplay(this.filterGpsDateEnd) + ')' : '';
+const title = 'LAPORAN GPS' + periode;
+
+const head = '<tr><th>NO</th><th>TANGGAL</th><th>NOPOL</th><th>DIVISI</th><th>KETERANGAN</th><th>WAKTU</th><th>TINDAKAN</th>'
++ (showAkun ? '<th>AKUN</th>' : '') + '</tr>';
+
+const rows = () => {
+let s = '';
+data.forEach((item, idx) => {
+s += '<tr>';
+s += `<td>${idx + 1}</td>`;
+s += `<td>${this.formatDateDisplay(item.tanggal)}</td>`;
+s += `<td>${(item.nopol || '-').toUpperCase()}</td>`;
+s += `<td>${(item.divisi || '-').toUpperCase()}</td>`;
+s += `<td>${(item.keterangan || '-').toUpperCase()}</td>`;
+s += `<td>${(item.waktu || '-').toUpperCase()}</td>`;
+s += `<td>${(item.tindakan || '-').toUpperCase()}</td>`;
+if (showAkun) s += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
+s += '</tr>';
+});
+return s;
+};
+
+if (type === 'xls') {
+let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"/><style>table{border-collapse:collapse;font-family:sans-serif;font-size:11px;} th,td{border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;} th{background:#f0f0f0;font-weight:bold;font-size:13px;}</style></head><body>';
+html += `<h3>${title}</h3><table border="1"><thead>${head}</thead><tbody>${rows()}</tbody></table></body></html>`;
+const a = document.createElement('a');
+a.href = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(html);
+a.download = `laporan_gps_${Date.now()}.xls`;
+document.body.appendChild(a); a.click(); document.body.removeChild(a);
+
+} else if (type === 'csv') {
+let csv = [];
+let header = ['NO', 'TANGGAL', 'NOPOL', 'DIVISI', 'KETERANGAN', 'WAKTU', 'TINDAKAN'];
+if (showAkun) header.push('AKUN');
+csv.push(header.map(h => `"${h}"`).join(','));
+data.forEach((item, idx) => {
+const row = [
+'"' + (idx + 1) + '"',
+'"' + this.formatDateDisplay(item.tanggal) + '"',
+'"' + (item.nopol || '-').toUpperCase() + '"',
+'"' + (item.divisi || '-').toUpperCase() + '"',
+'"' + (item.keterangan || '-').toUpperCase() + '"',
+'"' + (item.waktu || '-').toUpperCase() + '"',
+'"' + (item.tindakan || '-').toUpperCase() + '"'
+];
+if (showAkun) row.push('"' + (item.createdBy || '-').toUpperCase() + '"');
+csv.push(row.join(','));
+});
+const blob = new Blob([csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = `laporan_gps_${Date.now()}.csv`;
+document.body.appendChild(a); a.click(); document.body.removeChild(a);
+
+} else if (type === 'pdf') {
+const win = window.open('', '', 'height=700,width=1000');
+win.document.write('<html><head><title>LAPORAN GPS</title>');
+win.document.write('<style>body{font-family:sans-serif;font-size:10px;text-transform:uppercase;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #999;padding:5px;text-align:center;vertical-align:middle;} th{background:#eee;font-weight:bold;font-size:11px;} td{font-size:10px;}</style>');
+win.document.write('</head><body>');
+win.document.write(`<h2>${title}</h2><table border="1"><thead>${head}</thead><tbody>${rows()}</tbody></table>`);
+win.document.write('</body></html>');
+win.document.close(); win.document.focus();
+setTimeout(() => { win.print(); win.close(); }, 500);
+}
+},
+
 // Orbit Actions
 openAddOrbitModal() {
 this.isOrbitEditMode = false;
@@ -7310,6 +7405,78 @@ this.editAirKey = null;
 deleteAir(key) {
 if(confirm('HAPUS DATA AIR INI?')) {
 firebase.database().ref('airData/' + key).remove();
+}
+},
+
+exportAirTable(type) {
+const data = this.sortedAirData;
+if (data.length === 0) { alert('TIDAK ADA DATA AIR UNTUK DIEXPORT!'); return; }
+const showAkun = (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN');
+const title = 'LAPORAN PENGGUNAAN AIR';
+
+const head = '<tr><th>NO</th><th>BULAN / TAHUN</th><th>LOKASI</th><th>METER AWAL (M3)</th><th>METER AKHIR (M3)</th><th>PEMAKAIAN (M3)</th><th>KETERANGAN</th>'
++ (showAkun ? '<th>AKUN</th>' : '') + '</tr>';
+
+const rows = () => {
+let s = '';
+data.forEach((item, idx) => {
+const pakai = Number(item.meterAkhir || 0) - Number(item.meterAwal || 0);
+s += '<tr>';
+s += `<td>${idx + 1}</td>`;
+s += `<td>${this.formatBulanDisplay(item.bulan)}</td>`;
+s += `<td>${(item.lokasi || '-').toUpperCase()}</td>`;
+s += `<td>${item.meterAwal || 0}</td>`;
+s += `<td>${item.meterAkhir || 0}</td>`;
+s += `<td>${pakai}</td>`;
+s += `<td>${(item.keterangan || '-').toUpperCase()}</td>`;
+if (showAkun) s += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
+s += '</tr>';
+});
+return s;
+};
+
+if (type === 'xls') {
+let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"/><style>table{border-collapse:collapse;font-family:sans-serif;font-size:11px;} th,td{border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;} th{background:#f0f0f0;font-weight:bold;font-size:13px;}</style></head><body>';
+html += `<h3>${title}</h3><table border="1"><thead>${head}</thead><tbody>${rows()}</tbody></table></body></html>`;
+const a = document.createElement('a');
+a.href = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(html);
+a.download = `laporan_air_${Date.now()}.xls`;
+document.body.appendChild(a); a.click(); document.body.removeChild(a);
+
+} else if (type === 'csv') {
+let csv = [];
+let header = ['NO', 'BULAN / TAHUN', 'LOKASI', 'METER AWAL (M3)', 'METER AKHIR (M3)', 'PEMAKAIAN (M3)', 'KETERANGAN'];
+if (showAkun) header.push('AKUN');
+csv.push(header.map(h => `"${h}"`).join(','));
+data.forEach((item, idx) => {
+const pakai = Number(item.meterAkhir || 0) - Number(item.meterAwal || 0);
+const row = [
+'"' + (idx + 1) + '"',
+'"' + this.formatBulanDisplay(item.bulan) + '"',
+'"' + (item.lokasi || '-').toUpperCase() + '"',
+'"' + (item.meterAwal || 0) + '"',
+'"' + (item.meterAkhir || 0) + '"',
+'"' + pakai + '"',
+'"' + (item.keterangan || '-').toUpperCase() + '"'
+];
+if (showAkun) row.push('"' + (item.createdBy || '-').toUpperCase() + '"');
+csv.push(row.join(','));
+});
+const blob = new Blob([csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = `laporan_air_${Date.now()}.csv`;
+document.body.appendChild(a); a.click(); document.body.removeChild(a);
+
+} else if (type === 'pdf') {
+const win = window.open('', '', 'height=700,width=1000');
+win.document.write('<html><head><title>LAPORAN PENGGUNAAN AIR</title>');
+win.document.write('<style>body{font-family:sans-serif;font-size:10px;text-transform:uppercase;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #999;padding:5px;text-align:center;vertical-align:middle;} th{background:#eee;font-weight:bold;font-size:11px;} td{font-size:10px;}</style>');
+win.document.write('</head><body>');
+win.document.write(`<h2>${title}</h2><table border="1"><thead>${head}</thead><tbody>${rows()}</tbody></table>`);
+win.document.write('</body></html>');
+win.document.close(); win.document.focus();
+setTimeout(() => { win.print(); win.close(); }, 500);
 }
 },
 
