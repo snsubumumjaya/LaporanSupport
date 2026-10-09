@@ -4468,44 +4468,81 @@ alert('TIDAK ADA DATA ORBIT UNTUK DIEXPORT!');
 return;
 }
 
+// Kolom AKUN sengaja tidak dimasukkan ke export
+const showAkun = false;
 const title = 'PEMAKAIAN KUOTA - ' + (this.orbitType || 'ORBIT DOMESTIK') + (this.filterOrbitBulan ? ' (' + this.filterOrbitBulan + ')' : '');
 
-if (type === 'xls') {
-let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"/><style>table { border-collapse: collapse; font-family: sans-serif; font-size: 11px; } th, td { border: 1px solid #000000; padding: 6px; text-align: center; vertical-align: middle; } th { background-color: #f0f0f0; font-weight: bold; font-size: 13px; }</style></head><body>';
-html += `<h3>${title}</h3>`;
-html += '<table border="1"><thead>';
-html += '<tr>';
-html += '<th>NO</th>';
-html += '<th>TANGGAL, BULAN & TAHUN</th>';
-html += '<th>PEMBELIAN KUOTA (GB)</th>';
-html += '<th>SISA KUOTA (GB)</th>';
-html += '<th>KUOTA TERPAKAI (GB)</th>';
-html += '<th>HARGA (RP)</th>';
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
-html += '<th>AKUN</th>';
-}
-html += '</tr></thead><tbody>';
+// Header tabel (sama dengan tampilan di layar)
+const head = '<tr>'
++ '<th>NO</th>'
++ '<th>TANGGAL, BULAN &amp; TAHUN</th>'
++ '<th>PEMBELIAN KUOTA (GB)</th>'
++ '<th>SISA KUOTA (GB)</th>'
++ '<th>KUOTA TERPAKAI (GB)</th>'
++ '<th>HARGA (RP)</th>'
++ (showAkun ? '<th>AKUN</th>' : '')
++ '</tr>';
 
+// Legenda penanda pembelian (sama seperti di layar)
+const legend = '<p class="legend"><span class="sw"></span> ADA PEMBELIAN KUOTA</p>';
+
+// Baris tabel: baris pembelian diberi blok kuning + badge BELI
+const buildRows = () => {
+let s = '';
 data.forEach((item, idx) => {
+const isBeli = this.isOrbitPurchaseRow(item);
 const terpakai = this.formatTerpakai(idx, data);
 const beli = (item.beliGb !== '' && item.beliGb !== null && !isNaN(item.beliGb) && Number(item.beliGb) > 0) ? item.beliGb + ' GB' : '-';
 const sisa = (item.sisaGb !== '' && item.sisaGb !== null && !isNaN(item.sisaGb)) ? item.sisaGb + ' GB' : '-';
 const harga = (item.harga !== '' && item.harga !== null && !isNaN(item.harga) && Number(item.harga) > 0) ? this.formatRupiah(item.harga) : '-';
+const terpakaiVal = this.calculateTerpakai(idx, data);
+const lintasBulan = (!isBeli && this.isPrevBulanBeda(idx, data)) ? ' &#10548;' : '';
 
-html += '<tr>';
-html += `<td>${idx + 1}</td>`;
-html += `<td>${this.formatDateDisplay(item.tanggal)}</td>`;
-html += `<td>${beli}</td>`;
-html += `<td>${sisa}</td>`;
-html += `<td>${terpakai}</td>`;
-html += `<td>${harga}</td>`;
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
-html += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
-}
-html += '</tr>';
+// Warna sel mengikuti tampilan layar
+const bg = isBeli ? ' bgcolor="#FEF3C7"' : '';
+const rowCls = isBeli ? ' class="beli"' : '';
+const tdBeli = isBeli ? ' class="cBeli"' : '';
+const tdTerpakai = terpakaiVal === null ? ' class="cMuted"' : (terpakaiVal < 0 ? ' class="cPlus"' : ' class="cPakai"');
+
+s += `<tr${rowCls}${bg}>`;
+s += `<td${bg} class="cNo">${idx + 1}</td>`;
+s += `<td${bg} class="cTgl">${this.formatDateDisplay(item.tanggal)}${isBeli ? ' <span class="badge">BELI</span>' : ''}</td>`;
+s += `<td${bg}${tdBeli}>${beli}</td>`;
+s += `<td${bg} class="cSisa">${sisa}</td>`;
+s += `<td${bg}${tdTerpakai}>${terpakai}${lintasBulan}</td>`;
+s += `<td${bg}>${harga}</td>`;
+if (showAkun) s += `<td${bg}>${(item.createdBy || '-').toUpperCase()}</td>`;
+s += '</tr>';
 });
+return s;
+};
 
-html += '</tbody></table></body></html>';
+// Gaya tampilan menyerupai tabel di layar
+const style = `
+body { font-family: sans-serif; text-transform: uppercase; color:#18181b; }
+h2, h3 { margin:0 0 6px 0; }
+table { width:100%; border-collapse: collapse; font-size: 11px; }
+th, td { border: 1px solid #d4d4d8; padding: 6px; text-align: center; vertical-align: middle; }
+th { background-color: #f4f4f5; font-weight: bold; font-size: 12px; color:#27272a; }
+tr.beli td { background-color: #FEF3C7; }
+.cNo { font-weight: bold; }
+.cTgl { font-family: monospace; font-weight: bold; }
+.cBeli { font-family: monospace; font-weight: bold; color: #059669; }
+.cSisa { font-family: monospace; font-weight: bold; }
+.cPakai { font-family: monospace; font-weight: bold; color: #2563eb; }
+.cPlus { font-family: monospace; font-weight: bold; color: #059669; }
+.cMuted { font-family: monospace; color: #a1a1aa; }
+.badge { background:#FDE68A; border:1px solid #F59E0B; color:#78350F; font-size:9px; font-weight:bold; padding:1px 4px; border-radius:3px; }
+.legend { font-size:10px; font-weight:bold; color:#92400E; margin:0 0 8px 0; }
+.legend .sw { display:inline-block; width:10px; height:10px; background:#FDE68A; border:1px solid #F59E0B; vertical-align:middle; margin-right:4px; }
+`;
+
+if (type === 'xls') {
+let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"/>';
+html += `<style>${style}</style></head><body>`;
+html += `<h3>${title}</h3>${legend}`;
+html += `<table border="1"><thead>${head}</thead><tbody>${buildRows()}</tbody></table>`;
+html += '</body></html>';
 
 const uri = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(html);
 const downloadLink = document.createElement("a");
@@ -4517,11 +4554,11 @@ document.body.removeChild(downloadLink);
 
 } else if (type === 'csv') {
 let csv = [];
-let header = ['NO', 'TANGGAL, BULAN & TAHUN', 'PEMBELIAN KUOTA (GB)', 'SISA KUOTA (GB)', 'KUOTA TERPAKAI (GB)', 'HARGA (RP)'];
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') header.push('AKUN');
+let header = ['NO', 'TANGGAL, BULAN & TAHUN', 'PEMBELIAN KUOTA (GB)', 'SISA KUOTA (GB)', 'KUOTA TERPAKAI (GB)', 'HARGA (RP)', 'KETERANGAN'];
 csv.push(header.map(h => `"${h}"`).join(','));
 
 data.forEach((item, idx) => {
+const isBeli = this.isOrbitPurchaseRow(item);
 const terpakai = this.formatTerpakai(idx, data);
 const beli = (item.beliGb !== '' && item.beliGb !== null && !isNaN(item.beliGb) && Number(item.beliGb) > 0) ? item.beliGb + ' GB' : '-';
 const sisa = (item.sisaGb !== '' && item.sisaGb !== null && !isNaN(item.sisaGb)) ? item.sisaGb + ' GB' : '-';
@@ -4533,11 +4570,9 @@ const row = [
 '"' + beli + '"',
 '"' + sisa + '"',
 '"' + terpakai + '"',
-'"' + harga + '"'
+'"' + harga + '"',
+'"' + (isBeli ? 'ADA PEMBELIAN KUOTA' : '-') + '"'
 ];
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
-row.push('"' + (item.createdBy || '-').toUpperCase() + '"');
-}
 csv.push(row.join(','));
 });
 
@@ -4552,45 +4587,12 @@ downloadLink.click();
 document.body.removeChild(downloadLink);
 
 } else if (type === 'pdf') {
-const win = window.open('', '', 'height=700,width=900');
-win.document.write('<html><head><title>LAPORAN PEMAKAIAN KUOTA ORBIT</title>');
-win.document.write('<style>body{font-family:sans-serif;font-size:11px;text-transform:uppercase;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #999;padding:6px;text-align:center;vertical-align:middle;} th{background:#eee;font-weight:bold;font-size:13px;} td{font-size:11px;}</style>');
+const win = window.open('', '', 'height=700,width=950');
+win.document.write('<html><head><title>LAPORAN PEMAKAIAN KUOTA MODEM</title>');
+win.document.write(`<style>${style} @media print { tr.beli td { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }</style>`);
 win.document.write('</head><body>');
-win.document.write(`<h2>${title}</h2>`);
-
-let html = '<table border="1"><thead><tr>';
-html += '<th>NO</th>';
-html += '<th>TANGGAL, BULAN & TAHUN</th>';
-html += '<th>PEMBELIAN KUOTA (GB)</th>';
-html += '<th>SISA KUOTA (GB)</th>';
-html += '<th>KUOTA TERPAKAI (GB)</th>';
-html += '<th>HARGA (RP)</th>';
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
-html += '<th>AKUN</th>';
-}
-html += '</tr></thead><tbody>';
-
-data.forEach((item, idx) => {
-const terpakai = this.formatTerpakai(idx, data);
-const beli = (item.beliGb !== '' && item.beliGb !== null && !isNaN(item.beliGb) && Number(item.beliGb) > 0) ? item.beliGb + ' GB' : '-';
-const sisa = (item.sisaGb !== '' && item.sisaGb !== null && !isNaN(item.sisaGb)) ? item.sisaGb + ' GB' : '-';
-const harga = (item.harga !== '' && item.harga !== null && !isNaN(item.harga) && Number(item.harga) > 0) ? this.formatRupiah(item.harga) : '-';
-
-html += '<tr>';
-html += `<td>${idx + 1}</td>`;
-html += `<td>${this.formatDateDisplay(item.tanggal)}</td>`;
-html += `<td>${beli}</td>`;
-html += `<td>${sisa}</td>`;
-html += `<td>${terpakai}</td>`;
-html += `<td>${harga}</td>`;
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
-html += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
-}
-html += '</tr>';
-});
-
-html += '</tbody></table>';
-win.document.write(html);
+win.document.write(`<h2>${title}</h2>${legend}`);
+win.document.write(`<table border="1"><thead>${head}</thead><tbody>${buildRows()}</tbody></table>`);
 win.document.write('</body></html>');
 win.document.close();
 win.document.focus();
