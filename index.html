@@ -5237,13 +5237,20 @@ get sortedGpsData() {
 const start = this.filterGpsDateStart ? this.filterGpsDateStart : null;
 const end = this.filterGpsDateEnd ? this.filterGpsDateEnd : null;
 
+// Urutkan TANGGAL PALING AWAL di baris nomor 1 (menaik / terlama di atas)
 return this.roleFilteredGpsEntries.filter(item => {
 if (!item.tanggal) return true;
 const itemDate = item.tanggal;
 if (start && itemDate < start) return false;
 if (end && itemDate > end) return false;
 return true;
-}).sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
+}).sort((a, b) => {
+// Data tanpa tanggal ditempatkan di paling bawah
+if (!a.tanggal && !b.tanggal) return 0;
+if (!a.tanggal) return 1;
+if (!b.tanggal) return -1;
+return a.tanggal.localeCompare(b.tanggal);
+});
 },
 
 getUniqueInventarisFields(field) {
