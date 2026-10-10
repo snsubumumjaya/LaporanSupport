@@ -1841,8 +1841,8 @@ ADA PEMBELIAN KUOTA
 <i data-lucide="shopping-cart" class="w-2.5 h-2.5"></i>BELI
 </span>
 </td>
-<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-emerald-600" x-text="item.beliGb !== '' && item.beliGb !== null && item.beliGb !== undefined && !isNaN(item.beliGb) && Number(item.beliGb) > 0 ? item.beliGb + ' GB' : '-'"></td>
-<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold" x-text="item.sisaGb !== '' && item.sisaGb !== null && item.sisaGb !== undefined && !isNaN(item.sisaGb) ? item.sisaGb + ' GB' : '-'"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-emerald-600" x-text="item.beliGb !== '' && item.beliGb !== null && item.beliGb !== undefined && !isNaN(item.beliGb) && Number(item.beliGb) > 0 ? item.beliGb : '-'"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold" x-text="item.sisaGb !== '' && item.sisaGb !== null && item.sisaGb !== undefined && !isNaN(item.sisaGb) ? item.sisaGb : '-'"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold" :class="calculateTerpakai(idx, sortedOrbitData) === null ? 'text-zinc-400' : (calculateTerpakai(idx, sortedOrbitData) < 0 ? 'text-emerald-600' : 'text-blue-600')" :title="isOrbitPurchaseRow(item) ? 'BARIS PEMBELIAN KUOTA — KUOTA TERPAKAI DIKOSONGKAN' : terpakaiRefInfo(idx, sortedOrbitData)" x-text="formatTerpakai(idx, sortedOrbitData) + (isPrevBulanBeda(idx, sortedOrbitData) && !isOrbitPurchaseRow(item) ? ' ⤴' : '')"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono" x-text="item.harga !== '' && item.harga !== null && item.harga !== undefined && !isNaN(item.harga) && Number(item.harga) > 0 ? formatRupiah(item.harga) : '-'"></td>
 <td x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-2 border-r border-zinc-200 font-semibold text-zinc-600" x-text="(item.createdBy || '-').toUpperCase()"></td>
@@ -3310,7 +3310,7 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <div class="p-3 rounded-xl border" :class="orbitTerpakaiPreview === null ? 'bg-zinc-50 border-zinc-200' : 'bg-blue-50 border-blue-200'">
 <div class="flex items-center justify-between">
 <span class="font-bold uppercase" :class="orbitTerpakaiPreview === null ? 'text-zinc-500' : 'text-blue-800'">KUOTA TERPAKAI (OTOMATIS)</span>
-<span class="font-mono font-extrabold text-sm" :class="orbitTerpakaiPreview === null ? 'text-zinc-400' : 'text-blue-700'" x-text="orbitTerpakaiPreview === null ? '-' : orbitTerpakaiPreview + ' GB'"></span>
+<span class="font-mono font-extrabold text-sm" :class="orbitTerpakaiPreview === null ? 'text-zinc-400' : 'text-blue-700'" x-text="orbitTerpakaiPreview === null ? '-' : orbitTerpakaiPreview"></span>
 </div>
 <p class="text-[10px] mt-1 leading-relaxed" :class="orbitTerpakaiPreview === null ? 'text-zinc-400' : 'text-blue-600'"
 x-text="isOrbitPurchaseInput
@@ -4492,8 +4492,8 @@ let s = '';
 data.forEach((item, idx) => {
 const isBeli = this.isOrbitPurchaseRow(item);
 const terpakai = this.formatTerpakai(idx, data);
-const beli = (item.beliGb !== '' && item.beliGb !== null && !isNaN(item.beliGb) && Number(item.beliGb) > 0) ? item.beliGb + ' GB' : '-';
-const sisa = (item.sisaGb !== '' && item.sisaGb !== null && !isNaN(item.sisaGb)) ? item.sisaGb + ' GB' : '-';
+const beli = (item.beliGb !== '' && item.beliGb !== null && !isNaN(item.beliGb) && Number(item.beliGb) > 0) ? item.beliGb : '-';
+const sisa = (item.sisaGb !== '' && item.sisaGb !== null && !isNaN(item.sisaGb)) ? item.sisaGb : '-';
 const harga = (item.harga !== '' && item.harga !== null && !isNaN(item.harga) && Number(item.harga) > 0) ? this.formatRupiah(item.harga) : '-';
 const terpakaiVal = this.calculateTerpakai(idx, data);
 const lintasBulan = (!isBeli && this.isPrevBulanBeda(idx, data)) ? ' &#10548;' : '';
@@ -4560,8 +4560,8 @@ csv.push(header.map(h => `"${h}"`).join(','));
 data.forEach((item, idx) => {
 const isBeli = this.isOrbitPurchaseRow(item);
 const terpakai = this.formatTerpakai(idx, data);
-const beli = (item.beliGb !== '' && item.beliGb !== null && !isNaN(item.beliGb) && Number(item.beliGb) > 0) ? item.beliGb + ' GB' : '-';
-const sisa = (item.sisaGb !== '' && item.sisaGb !== null && !isNaN(item.sisaGb)) ? item.sisaGb + ' GB' : '-';
+const beli = (item.beliGb !== '' && item.beliGb !== null && !isNaN(item.beliGb) && Number(item.beliGb) > 0) ? item.beliGb : '-';
+const sisa = (item.sisaGb !== '' && item.sisaGb !== null && !isNaN(item.sisaGb)) ? item.sisaGb : '-';
 const harga = (item.harga !== '' && item.harga !== null && !isNaN(item.harga) && Number(item.harga) > 0) ? this.formatRupiah(item.harga) : '-';
 
 const row = [
@@ -5096,12 +5096,8 @@ return 'ACUAN: ' + this.formatDateDisplay(prev.tanggal) + ' (' + prev.sisaGb + '
 // Format tampilan kuota terpakai
 formatTerpakai(index, list) {
 const val = this.calculateTerpakai(index, list);
-if (val === null) {
-// Baris pembelian kuota -> tanda khusus agar mudah dibedakan di laporan
-const cur = (list || [])[index];
-return this.isOrbitPurchaseRow(cur) ? '-' : '-';
-}
-return val + ' GB';
+if (val === null) return '-';
+return String(val);
 },
 
 // Pratinjau perhitungan di form input (mengacu data sebelum tanggal yang dipilih)
