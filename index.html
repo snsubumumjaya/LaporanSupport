@@ -1355,7 +1355,7 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </template>
 </select>
 </div>
-<span class="text-xs bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-lg font-semibold" x-text="'MENAMPILKAN ' + sortedMaintanceData.length + ' DATA'"></span>
+<span class="text-xs bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-lg font-semibold" x-text="'MENAMPILKAN ' + sortedMaintanceKomputer.length + ' DATA'"></span>
 </div>
 <div class="overflow-x-auto w-full"><table class="w-full text-left border-collapse border border-zinc-200 text-xs whitespace-nowrap"><thead><tr class="bg-zinc-100 text-zinc-800 font-extrabold text-[11px] text-center border-b border-zinc-200"><th class="py-3 px-2 border-r border-zinc-200">NO</th><th class="py-3 px-2 border-r border-zinc-200">KODE</th>
 <th class="py-3 px-2 border-r border-zinc-200">JENIS</th>
@@ -1378,8 +1378,8 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <th x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-2 text-right">AKSI</th>
 </tr>
 </thead>
-<tbody class="divide-y divide-zinc-200 text-xs text-center align-middle" x-init="$watch('sortedMaintanceData', () => setTimeout(() => lucide.createIcons(), 50))">
-<template x-for="(item, idx) in sortedMaintanceData" :key="item.firebaseKey">
+<tbody class="divide-y divide-zinc-200 text-xs text-center align-middle" x-init="$watch('sortedMaintanceKomputer', () => setTimeout(() => lucide.createIcons(), 50))">
+<template x-for="(item, idx) in sortedMaintanceKomputer" :key="item.firebaseKey">
 <tr class="hover:bg-zinc-50/60 transition">
 <td class="py-3 px-3 border-r border-zinc-200 font-bold" x-text="idx + 1"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-zinc-900" x-text="(item.kode || '-').toUpperCase()"></td>
@@ -1399,9 +1399,77 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </td>
 </tr>
 </template>
-<template x-if="sortedMaintanceData.length === 0">
+<template x-if="sortedMaintanceKomputer.length === 0">
 <tr>
-<td :colspan="currentUserRole === 'MANAJEMEN' ? 18 : 19" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA MAINTANCE KOMPUTER.</td>
+<td :colspan="currentUserRole === 'MANAJEMEN' ? 18 : 19" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA MAINTANCE KOMPUTER / LAPTOP.</td>
+</tr>
+</template>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- ============ TABEL 2: MAINTANCE PRINTER ============ -->
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-zinc-100">
+<div class="flex items-center gap-2">
+<span class="inline-grid place-items-center w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-200">
+<i data-lucide="printer" class="w-4 h-4 text-indigo-600"></i>
+</span>
+<h3 class="text-base font-bold text-zinc-900">TABEL MAINTANCE PRINTER</h3>
+</div>
+<span class="text-xs bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-lg font-semibold" x-text="'MENAMPILKAN ' + sortedMaintancePrinter.length + ' DATA'"></span>
+</div>
+<div class="overflow-x-auto w-full">
+<table class="w-full text-left border-collapse border border-zinc-200 text-xs whitespace-nowrap">
+<thead>
+<tr class="bg-indigo-50 text-zinc-800 font-extrabold text-[11px] text-center border-b border-zinc-200">
+<th class="py-3 px-2 border-r border-zinc-200">NO</th>
+<th class="py-3 px-2 border-r border-zinc-200">KODE</th>
+<th class="py-3 px-2 border-r border-zinc-200">JENIS</th>
+<th class="py-3 px-2 border-r border-zinc-200">KETERANGAN</th>
+<th class="py-3 px-2 border-r border-zinc-200">DIVISI</th>
+<th class="py-3 px-2 border-r border-zinc-200">PENGGUNA</th>
+<th class="py-3 px-2 border-r border-zinc-200">JAN</th>
+<th class="py-3 px-2 border-r border-zinc-200">FEB</th>
+<th class="py-3 px-2 border-r border-zinc-200">MAR</th>
+<th class="py-3 px-2 border-r border-zinc-200">APR</th>
+<th class="py-3 px-2 border-r border-zinc-200">MEI</th>
+<th class="py-3 px-2 border-r border-zinc-200">JUN</th>
+<th class="py-3 px-2 border-r border-zinc-200">JUL</th>
+<th class="py-3 px-2 border-r border-zinc-200">AGT</th>
+<th class="py-3 px-2 border-r border-zinc-200">SEP</th>
+<th class="py-3 px-2 border-r border-zinc-200">OKT</th>
+<th class="py-3 px-2 border-r border-zinc-200">NOV</th>
+<th class="py-3 px-2 border-r border-zinc-200">DES</th>
+<th x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-2 border-r border-zinc-200">AKUN</th>
+<th x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-2 text-right">AKSI</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-zinc-200 text-xs text-center align-middle" x-init="$watch('sortedMaintancePrinter', () => setTimeout(() => lucide.createIcons(), 50))">
+<template x-for="(item, idx) in sortedMaintancePrinter" :key="item.firebaseKey">
+<tr class="hover:bg-indigo-50/40 transition">
+<td class="py-3 px-3 border-r border-zinc-200 font-bold" x-text="idx + 1"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-zinc-900" x-text="(item.kode || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-semibold text-indigo-700" x-text="(item.jenis || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-medium" x-text="(item.keterangan || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200" x-text="(item.divisi || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-medium" x-text="(item.pengguna || '-').toUpperCase()"></td>
+<template x-for="m in ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agt', 'sep', 'okt', 'nov', 'des']">
+<td class="py-3 px-1 border-r border-zinc-200 text-center">
+<input type="text" :value="item.months && item.months[m] ? item.months[m] : ''" @blur="updateMaintanceMonthText(item.firebaseKey, m, $event.target.value)" :readonly="currentUserRole === 'MANAJEMEN'" :class="currentUserRole === 'MANAJEMEN' ? 'bg-transparent text-zinc-800' : 'bg-zinc-50 focus:bg-white'" class="w-12 text-center border border-zinc-200 rounded px-1 py-1 text-[11px] font-mono uppercase outline-none" placeholder="-">
+</td>
+</template>
+<td x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-2 border-r border-zinc-200 font-semibold text-zinc-600" x-text="(item.createdBy || '-').toUpperCase()"></td>
+<td x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
+<button @click="editMaintance(item.firebaseKey, item)" class="text-zinc-400 hover:text-amber-600 transition cursor-pointer" title="EDIT"><i data-lucide="pencil" class="w-4 h-4 inline"></i></button>
+<button @click="deleteMaintance(item.firebaseKey)" class="text-zinc-400 hover:text-rose-600 transition cursor-pointer" title="HAPUS"><i data-lucide="trash-2" class="w-4 h-4 inline"></i></button>
+</td>
+</tr>
+</template>
+<template x-if="sortedMaintancePrinter.length === 0">
+<tr>
+<td :colspan="currentUserRole === 'MANAJEMEN' ? 18 : 19" class="py-12 text-center text-xs text-zinc-400">BELUM ADA DATA MAINTANCE PRINTER.</td>
 </tr>
 </template>
 </tbody>
@@ -4335,65 +4403,92 @@ win.close();
 },
 
 exportMaintanceTable(type) {
-const data = this.sortedMaintanceData;
-if (data.length === 0) {
+const dataKom = this.sortedMaintanceKomputer;
+const dataPrn = this.sortedMaintancePrinter;
+if (dataKom.length === 0 && dataPrn.length === 0) {
 alert('TIDAK ADA DATA MAINTANCE UNTUK DIEXPORT!');
 return;
 }
 
-const title = 'LAPORAN MAINTANCE KOMPUTER TAHUN ' + (this.filterMaintanceTahun || new Date().getFullYear());
+const tahun = this.filterMaintanceTahun || new Date().getFullYear();
+const lokasi = this.filterMaintanceLokasi || 'MEIKO';
+const title = 'LAPORAN MAINTANCE ' + lokasi + ' TAHUN ' + tahun;
+const showAkun = (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN');
 const months = ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agt', 'sep', 'okt', 'nov', 'des'];
 const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGT', 'SEP', 'OKT', 'NOV', 'DES'];
 
-if (type === 'xls') {
-let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"/><style>table { border-collapse: collapse; font-family: sans-serif; font-size: 11px; } th, td { border: 1px solid #000000; padding: 6px; text-align: center; vertical-align: middle; } th { background-color: #f0f0f0; font-weight: bold; font-size: 13px; }</style></head><body>';
-html += `<h3>${title}</h3>`;
-html += '<table border="1"><thead><tr>';
-html += '<th>NO</th><th>KODE</th><th>JENIS</th><th>DIVISI</th><th>PENGGUNA</th>';
-monthNames.forEach(m => { html += `<th>${m}</th>`; });
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
-html += '<th>AKUN</th>';
-}
-html += '</tr></thead><tbody>';
+const head = () => {
+let h = '<tr><th>NO</th><th>KODE</th><th>JENIS</th><th>KETERANGAN</th><th>DIVISI</th><th>PENGGUNA</th>';
+monthNames.forEach(m => { h += `<th>${m}</th>`; });
+if (showAkun) h += '<th>AKUN</th>';
+return h + '</tr>';
+};
 
+const rows = (data) => {
+if (data.length === 0) {
+const span = 18 + (showAkun ? 1 : 0);
+return `<tr><td colspan="${span}">TIDAK ADA DATA</td></tr>`;
+}
+let s = '';
 data.forEach((item, idx) => {
-html += '<tr>';
-html += `<td>${idx + 1}</td>`;
-html += `<td>${(item.kode || '-').toUpperCase()}</td>`;
-html += `<td>${(item.jenis || '-').toUpperCase()}</td>`;
-html += `<td>${(item.divisi || '-').toUpperCase()}</td>`;
-html += `<td>${(item.pengguna || '-').toUpperCase()}</td>`;
+s += '<tr>';
+s += `<td>${idx + 1}</td>`;
+s += `<td>${(item.kode || '-').toUpperCase()}</td>`;
+s += `<td>${(item.jenis || '-').toUpperCase()}</td>`;
+s += `<td>${(item.keterangan || '-').toUpperCase()}</td>`;
+s += `<td>${(item.divisi || '-').toUpperCase()}</td>`;
+s += `<td>${(item.pengguna || '-').toUpperCase()}</td>`;
 months.forEach(m => {
 const val = (item.months && item.months[m]) ? item.months[m] : '';
-html += `<td>${val.toUpperCase()}</td>`;
+s += `<td>${val.toUpperCase()}</td>`;
 });
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
-html += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
-}
-html += '</tr>';
+if (showAkun) s += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
+s += '</tr>';
 });
+return s;
+};
 
-html += '</tbody></table></body></html>';
+const style = `
+body{font-family:sans-serif;font-size:10px;text-transform:uppercase;color:#18181b;}
+h2{margin:0 0 4px 0;} h3{margin:14px 0 6px 0;font-size:12px;}
+table{width:100%;border-collapse:collapse;margin-bottom:18px;}
+th,td{border:1px solid #999;padding:4px;text-align:center;vertical-align:middle;font-size:10px;}
+th{background:#eee;font-weight:bold;font-size:11px;}
+table.prn th{background:#e0e7ff;}
+`;
 
-const uri = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(html);
-const downloadLink = document.createElement("a");
-downloadLink.href = uri;
-downloadLink.download = `laporan_maintance_${this.filterMaintanceTahun || '2026'}_${Date.now()}.xls`;
-document.body.appendChild(downloadLink);
-downloadLink.click();
-document.body.removeChild(downloadLink);
+const body = `
+<h3>A. TABEL MAINTANCE KOMPUTER / LAPTOP</h3>
+<table border="1"><thead>${head()}</thead><tbody>${rows(dataKom)}</tbody></table>
+<h3>B. TABEL MAINTANCE PRINTER</h3>
+<table border="1" class="prn"><thead>${head()}</thead><tbody>${rows(dataPrn)}</tbody></table>
+`;
+
+if (type === 'xls') {
+let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"/>';
+html += `<style>${style}</style></head><body><h2>${title}</h2>${body}</body></html>`;
+const a = document.createElement("a");
+a.href = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(html);
+a.download = `laporan_maintance_${tahun}_${Date.now()}.xls`;
+document.body.appendChild(a); a.click(); document.body.removeChild(a);
 
 } else if (type === 'csv') {
 let csv = [];
-let header = ['NO', 'KODE', 'JENIS', 'DIVISI', 'PENGGUNA', ...monthNames];
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') header.push('AKUN');
-csv.push(header.map(h => `"${h}"`).join(','));
+let header = ['NO', 'KODE', 'JENIS', 'KETERANGAN', 'DIVISI', 'PENGGUNA', ...monthNames];
+if (showAkun) header.push('AKUN');
 
+const pushSection = (judul, data) => {
+csv.push(`"${judul}"`);
+csv.push(header.map(h => `"${h}"`).join(','));
+if (data.length === 0) {
+csv.push('"TIDAK ADA DATA"');
+} else {
 data.forEach((item, idx) => {
 const row = [
-idx + 1,
+'"' + (idx + 1) + '"',
 '"' + (item.kode || '-').toUpperCase() + '"',
 '"' + (item.jenis || '-').toUpperCase() + '"',
+'"' + (item.keterangan || '-').toUpperCase() + '"',
 '"' + (item.divisi || '-').toUpperCase() + '"',
 '"' + (item.pengguna || '-').toUpperCase() + '"'
 ];
@@ -4401,63 +4496,32 @@ months.forEach(m => {
 const val = (item.months && item.months[m]) ? item.months[m] : '';
 row.push('"' + val.toUpperCase() + '"');
 });
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
-row.push('"' + (item.createdBy || '-').toUpperCase() + '"');
-}
+if (showAkun) row.push('"' + (item.createdBy || '-').toUpperCase() + '"');
 csv.push(row.join(','));
 });
+}
+csv.push('');
+};
 
-const csvString = csv.join('\n');
-const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
-const url = URL.createObjectURL(blob);
-const downloadLink = document.createElement("a");
-downloadLink.href = url;
-downloadLink.download = `laporan_maintance_${this.filterMaintanceTahun || '2026'}_${Date.now()}.csv`;
-document.body.appendChild(downloadLink);
-downloadLink.click();
-document.body.removeChild(downloadLink);
+csv.push(`"${title}"`);
+csv.push('');
+pushSection('A. TABEL MAINTANCE KOMPUTER / LAPTOP', dataKom);
+pushSection('B. TABEL MAINTANCE PRINTER', dataPrn);
+
+const blob = new Blob([csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+const a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = `laporan_maintance_${tahun}_${Date.now()}.csv`;
+document.body.appendChild(a); a.click(); document.body.removeChild(a);
 
 } else if (type === 'pdf') {
-const win = window.open('', '', 'height=700,width=1000');
-win.document.write('<html><head><title>LAPORAN MAINTANCE KOMPUTER</title>');
-win.document.write('<style>body{font-family:sans-serif;font-size:10px;text-transform:uppercase;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #999;padding:4px;text-align:center;vertical-align:middle;} th{background:#eee;font-weight:bold;font-size:11px;} td{font-size:10px;}</style>');
-win.document.write('</head><body>');
-win.document.write(`<h2>${title}</h2>`);
-
-let html = '<table border="1"><thead><tr>';
-html += '<th>NO</th><th>KODE</th><th>JENIS</th><th>DIVISI</th><th>PENGGUNA</th>';
-monthNames.forEach(m => { html += `<th>${m}</th>`; });
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
-html += '<th>AKUN</th>';
-}
-html += '</tr></thead><tbody>';
-
-data.forEach((item, idx) => {
-html += '<tr>';
-html += `<td>${idx + 1}</td>`;
-html += `<td>${(item.kode || '-').toUpperCase()}</td>`;
-html += `<td>${(item.jenis || '-').toUpperCase()}</td>`;
-html += `<td>${(item.divisi || '-').toUpperCase()}</td>`;
-html += `<td>${(item.pengguna || '-').toUpperCase()}</td>`;
-months.forEach(m => {
-const val = (item.months && item.months[m]) ? item.months[m] : '';
-html += `<td>${val.toUpperCase()}</td>`;
-});
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
-html += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
-}
-html += '</tr>';
-});
-
-html += '</tbody></table>';
-win.document.write(html);
+const win = window.open('', '', 'height=700,width=1100');
+win.document.write('<html><head><title>LAPORAN MAINTANCE</title>');
+win.document.write(`<style>${style}</style></head><body>`);
+win.document.write(`<h2>${title}</h2>${body}`);
 win.document.write('</body></html>');
-win.document.close();
-win.document.focus();
-setTimeout(() => {
-win.print();
-win.close();
-}, 500);
+win.document.close(); win.document.focus();
+setTimeout(() => { win.print(); win.close(); }, 500);
 }
 },
 
@@ -4891,6 +4955,19 @@ if (byKode !== 0) return byKode;
 return (a.createdAt || 0) - (b.createdAt || 0);
 });
 return list;
+},
+
+// TABEL 1: MAINTANCE KOMPUTER -> jenis KOMPUTER & LAPTOP
+get sortedMaintanceKomputer() {
+return this.sortedMaintanceData.filter(it => {
+const j = (it.jenis || 'KOMPUTER').toUpperCase();
+return j !== 'PRINTER';
+});
+},
+
+// TABEL 2: MAINTANCE PRINTER -> jenis PRINTER
+get sortedMaintancePrinter() {
+return this.sortedMaintanceData.filter(it => (it.jenis || '').toUpperCase() === 'PRINTER');
 },
 
 getReportJenisList() {
