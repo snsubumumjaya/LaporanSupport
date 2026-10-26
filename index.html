@@ -5136,7 +5136,8 @@ continue;
 }
 list.push({ firebaseKey: key, ...item });
 }
-list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+// Urutkan sesuai urutan input: data LAMA di atas, data BARU masuk ke nomor berikutnya
+list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 return list;
 },
 
