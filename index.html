@@ -4439,8 +4439,8 @@ s += `<td>${(item.keterangan || '-').toUpperCase()}</td>`;
 s += `<td>${(item.divisi || '-').toUpperCase()}</td>`;
 s += `<td>${(item.pengguna || '-').toUpperCase()}</td>`;
 months.forEach(m => {
-const val = (item.months && item.months[m]) ? item.months[m] : '';
-s += `<td>${val.toUpperCase()}</td>`;
+const val = (item.months && item.months[m]) ? String(item.months[m]).trim() : '';
+s += `<td>${val ? val.toUpperCase() : '-'}</td>`;
 });
 if (showAkun) s += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
 s += '</tr>';
@@ -4493,8 +4493,8 @@ const row = [
 '"' + (item.pengguna || '-').toUpperCase() + '"'
 ];
 months.forEach(m => {
-const val = (item.months && item.months[m]) ? item.months[m] : '';
-row.push('"' + val.toUpperCase() + '"');
+const val = (item.months && item.months[m]) ? String(item.months[m]).trim() : '';
+row.push('"' + (val ? val.toUpperCase() : '-') + '"');
 });
 if (showAkun) row.push('"' + (item.createdBy || '-').toUpperCase() + '"');
 csv.push(row.join(','));
@@ -7923,8 +7923,8 @@ html += `<td>${(item.divisi || '-').toUpperCase()}</td>`;
 html += `<td>${(item.lokasiTerakhir || '-').toUpperCase()}</td>`;
 html += `<td>-</td>`;
 months.forEach(m => {
-const val = (item.months && item.months[m]) ? item.months[m] : '';
-html += `<td>${val.toUpperCase()}</td>`;
+const val = (item.months && item.months[m]) ? String(item.months[m]).trim() : '';
+html += `<td>${val ? val.toUpperCase() : '-'}</td>`;
 });
 if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
 html += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
@@ -7961,8 +7961,8 @@ idx + 1,
 '"' + batList + '"'
 ];
 months.forEach(m => {
-const val = (item.months && item.months[m]) ? item.months[m] : '';
-row.push('"' + val.toUpperCase() + '"');
+const val = (item.months && item.months[m]) ? String(item.months[m]).trim() : '';
+row.push('"' + (val ? val.toUpperCase() : '-') + '"');
 });
 if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
 row.push('"' + (item.createdBy || '-').toUpperCase() + '"');
@@ -8007,8 +8007,8 @@ html += `<td>${(item.divisi || '-').toUpperCase()}</td>`;
 html += `<td>${(item.lokasiTerakhir || '-').toUpperCase()}</td>`;
 html += `<td>${batList}</td>`;
 months.forEach(m => {
-const val = (item.months && item.months[m]) ? item.months[m] : '';
-html += `<td>${val.toUpperCase()}</td>`;
+const val = (item.months && item.months[m]) ? String(item.months[m]).trim() : '';
+html += `<td>${val ? val.toUpperCase() : '-'}</td>`;
 });
 if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
 html += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
