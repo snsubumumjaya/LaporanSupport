@@ -1773,9 +1773,18 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </div>
 
 <div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
-<div class="flex items-center justify-between mb-4">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
 <h3 class="text-base font-bold text-zinc-900">TABEL DATA SPAREPART KOMPUTER</h3>
+<div class="flex flex-wrap items-center gap-2">
+<!-- Legenda warna yang dipakai -->
+<template x-for="lg in sparepartLegend" :key="lg.warna + lg.ket">
+<span class="inline-flex items-center gap-1.5 text-[10px] font-bold border border-zinc-300 px-2.5 py-1 rounded-lg" :style="'background-color:' + lg.warna">
+<span class="w-2.5 h-2.5 rounded-full border border-zinc-400" :style="'background-color:' + lg.warna"></span>
+<span x-text="lg.ket || 'TANPA KETERANGAN'"></span>
+</span>
+</template>
 <span class="text-xs bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-lg font-semibold" x-text="'MENAMPILKAN ' + sortedSparepartData.length + ' DATA'"></span>
+</div>
 </div>
 <div class="overflow-x-auto w-full">
 <table class="w-full text-left border-collapse border border-zinc-200 text-xs whitespace-nowrap">
@@ -1795,9 +1804,17 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </thead>
 <tbody class="divide-y divide-zinc-200 text-xs text-center align-middle" x-init="$watch('sortedSparepartData', () => setTimeout(() => lucide.createIcons(), 50))">
 <template x-for="(item, idx) in sortedSparepartData" :key="item.firebaseKey">
-<tr class="hover:bg-zinc-50/60 transition">
-<td class="py-3 px-3 border-r border-zinc-200 font-bold" x-text="idx + 1"></td>
-<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-zinc-900" x-text="(item.inventaris || '-').toUpperCase()"></td>
+<tr class="transition" :class="item.warna ? '' : 'hover:bg-zinc-50/60'" :style="item.warna ? ('background-color:' + item.warna) : ''">
+<td class="py-3 px-3 border-r border-zinc-200 font-bold">
+<div class="flex items-center justify-center gap-1.5">
+<span x-show="item.warna" class="w-2.5 h-2.5 rounded-full border border-zinc-400 shrink-0" :style="'background-color:' + item.warna" :title="item.warnaKet || 'PENANDA WARNA'"></span>
+<span x-text="idx + 1"></span>
+</div>
+</td>
+<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-zinc-900">
+<span x-text="(item.inventaris || '-').toUpperCase()"></span>
+<span x-show="item.warnaKet" class="ml-1 inline-block px-1.5 py-0.5 rounded bg-white/70 border border-zinc-400/50 text-[9px] font-extrabold align-middle" x-text="item.warnaKet"></span>
+</td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold" x-text="(item.kode || '-').toUpperCase()"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-semibold" x-text="(item.jenis || '-').toUpperCase()"></td>
 <td class="py-3 px-3 border-r border-zinc-200" x-text="(item.lokasi || '-').toUpperCase()"></td>
@@ -3630,6 +3647,52 @@ class="flex-1 bg-white border border-amber-300 rounded-lg px-2 py-1.5 outline-no
 <input type="text" x-model="sparepartLokasiTerakhir" @input="sparepartLokasiTerakhir = sparepartLokasiTerakhir.toUpperCase()" placeholder="Cth. GUDANG IT" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase font-medium" required>
 </div>
 
+<!-- PENANDA WARNA -->
+<div class="p-3 rounded-xl border border-zinc-200 bg-zinc-50 space-y-3">
+<div class="flex items-center gap-2">
+<i data-lucide="palette" class="w-4 h-4 text-zinc-500"></i>
+<p class="font-bold text-zinc-900 uppercase">PENANDA WARNA (OPSIONAL)</p>
+</div>
+
+<!-- Preset warna -->
+<div class="flex flex-wrap items-center gap-2">
+<template x-for="w in warnaPresets" :key="w.nama">
+<button type="button" @click="sparepartWarna = w.hex" :title="w.nama"
+class="relative w-8 h-8 rounded-lg border-2 transition cursor-pointer hover:scale-110"
+:class="sparepartWarna === w.hex ? 'border-zinc-900 shadow-md' : 'border-zinc-300'"
+:style="w.hex ? ('background-color:' + w.hex) : 'background:repeating-linear-gradient(45deg,#fff,#fff 4px,#e4e4e7 4px,#e4e4e7 8px)'">
+<span x-show="sparepartWarna === w.hex" class="absolute inset-0 grid place-items-center text-zinc-900 font-extrabold text-xs">✓</span>
+</button>
+</template>
+</div>
+
+<!-- Warna bebas -->
+<div class="flex items-center gap-2 pt-1">
+<label class="font-semibold text-zinc-600 shrink-0">WARNA BEBAS:</label>
+<input type="color" :value="sparepartWarna || '#ffffff'" @input="sparepartWarna = $event.target.value"
+class="w-10 h-8 rounded-lg border border-zinc-300 cursor-pointer bg-white p-0.5">
+<input type="text" :value="sparepartWarna" @input="sparepartWarna = $event.target.value"
+placeholder="#RRGGBB" class="flex-1 bg-white border border-zinc-200 rounded-lg px-2 py-1.5 outline-none font-mono text-xs">
+<button type="button" x-show="sparepartWarna" @click="sparepartWarna = ''" class="px-2 py-1.5 bg-zinc-200 hover:bg-zinc-300 rounded-lg font-bold text-[10px] transition cursor-pointer shrink-0">HAPUS</button>
+</div>
+
+<!-- Arti warna -->
+<div>
+<label class="block font-semibold text-zinc-600 mb-1">ARTI WARNA / KETERANGAN</label>
+<input type="text" x-model="sparepartWarnaKet" @input="sparepartWarnaKet = sparepartWarnaKet.toUpperCase()"
+placeholder="Cth. RUSAK / PERLU GANTI / SUDAH DIPERBAIKI"
+class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-xs outline-none uppercase font-medium">
+</div>
+
+<!-- Pratinjau -->
+<div class="flex items-center gap-2 pt-1">
+<span class="font-semibold text-zinc-500">PRATINJAU:</span>
+<span class="px-3 py-1 rounded-lg border border-zinc-300 font-bold text-[11px]"
+:style="sparepartWarna ? ('background-color:' + sparepartWarna) : 'background-color:#fff'"
+x-text="sparepartWarnaKet || (sparepartWarna ? 'BERWARNA' : 'TANPA PENANDA')"></span>
+</div>
+</div>
+
 <div class="flex justify-end space-x-3 pt-2">
 <button @click="newSparepartModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-xs font-medium transition cursor-pointer">BATAL</button>
 <button @click="saveSparepart()" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl font-medium transition cursor-pointer" x-text="isSparepartEditMode ? 'PERBARUI DATA' : 'SIMPAN DATA'"></button>
@@ -4169,6 +4232,20 @@ sparepartLokasi: '',
 sparepartPengguna: '',
 sparepartDivisi: '',
 sparepartLokasiTerakhir: '',
+sparepartWarna: '',
+sparepartWarnaKet: '',
+
+// Preset warna penanda (bisa dipilih cepat) + warna bebas via color picker
+warnaPresets: [
+{ hex: '', nama: 'TANPA WARNA' },
+{ hex: '#FEF08A', nama: 'KUNING' },
+{ hex: '#FECACA', nama: 'MERAH' },
+{ hex: '#BBF7D0', nama: 'HIJAU' },
+{ hex: '#BFDBFE', nama: 'BIRU' },
+{ hex: '#FED7AA', nama: 'ORANYE' },
+{ hex: '#E9D5FF', nama: 'UNGU' },
+{ hex: '#E5E7EB', nama: 'ABU-ABU' }
+],
 
 // Form bindings for System Users
 isSystemUserEditMode: false,
@@ -7870,7 +7947,10 @@ this.sparepartLokasi = '';
 this.sparepartPengguna = '';
 this.sparepartDivisi = '';
 this.sparepartLokasiTerakhir = '';
+this.sparepartWarna = '';
+this.sparepartWarnaKet = '';
 this.newSparepartModal = true;
+setTimeout(() => lucide.createIcons(), 50);
 },
 
 editSparepart(key, item) {
@@ -7883,7 +7963,10 @@ this.sparepartLokasi = item.lokasi || '';
 this.sparepartPengguna = item.pengguna || '';
 this.sparepartDivisi = item.divisi || '';
 this.sparepartLokasiTerakhir = item.lokasiTerakhir || '';
+this.sparepartWarna = item.warna || '';
+this.sparepartWarnaKet = item.warnaKet || '';
 this.newSparepartModal = true;
+setTimeout(() => lucide.createIcons(), 50);
 },
 
 saveSparepart() {
@@ -7899,6 +7982,8 @@ lokasi: (this.sparepartLokasi || '-').toUpperCase(),
 pengguna: (this.sparepartPengguna || '-').toUpperCase(),
 divisi: (this.sparepartDivisi || '-').toUpperCase(),
 lokasiTerakhir: (this.sparepartLokasiTerakhir || '-').toUpperCase(),
+warna: (this.sparepartWarna || '').trim(),
+warnaKet: (this.sparepartWarnaKet || '').trim().toUpperCase(),
 createdBy: this.currentUser || 'ADMIN',
 updatedAt: Date.now()
 };
@@ -7949,6 +8034,20 @@ list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 return list;
 },
 
+// Legenda warna: daftar warna unik yang sedang dipakai
+get sparepartLegend() {
+const seen = new Set();
+const out = [];
+this.sortedSparepartData.forEach(it => {
+if (!it.warna) return;
+const key = it.warna + '|' + (it.warnaKet || '');
+if (seen.has(key)) return;
+seen.add(key);
+out.push({ warna: it.warna, ket: (it.warnaKet || '').toUpperCase() });
+});
+return out;
+},
+
 exportSparepartTable(type) {
 const data = this.sortedSparepartData;
 if (data.length === 0) {
@@ -7956,115 +8055,94 @@ alert('TIDAK ADA DATA SPAREPART UNTUK DIEXPORT!');
 return;
 }
 const title = 'LAPORAN SPAREPART KOMPUTER';
+const showAkun = (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN');
+
+const head = '<tr><th>NO</th><th>INVENTARIS</th><th>KODE</th><th>JENIS</th><th>LOKASI</th><th>PENGGUNA</th><th>DIVISI</th><th>LOKASI TERAKHIR</th><th>KETERANGAN WARNA</th>'
++ (showAkun ? '<th>AKUN</th>' : '') + '</tr>';
+
+// Legenda warna yang dipakai
+const legend = this.sparepartLegend.length === 0 ? '' :
+'<p class="lg">' + this.sparepartLegend.map(l =>
+`<span class="sw" style="background-color:${l.warna}"></span>${l.ket || 'TANPA KETERANGAN'}`
+).join(' &nbsp; ') + '</p>';
+
+const rows = () => {
+let s = '';
+data.forEach((item, idx) => {
+const bg = item.warna ? ` bgcolor="${item.warna}"` : '';
+s += `<tr${bg}>`;
+s += `<td${bg}>${idx + 1}</td>`;
+s += `<td${bg}>${(item.inventaris || '-').toUpperCase()}</td>`;
+s += `<td${bg}>${(item.kode || '-').toUpperCase()}</td>`;
+s += `<td${bg}>${(item.jenis || '-').toUpperCase()}</td>`;
+s += `<td${bg}>${(item.lokasi || '-').toUpperCase()}</td>`;
+s += `<td${bg}>${(item.pengguna || '-').toUpperCase()}</td>`;
+s += `<td${bg}>${(item.divisi || '-').toUpperCase()}</td>`;
+s += `<td${bg}>${(item.lokasiTerakhir || '-').toUpperCase()}</td>`;
+s += `<td${bg}>${(item.warnaKet || '-').toUpperCase()}</td>`;
+if (showAkun) s += `<td${bg}>${(item.createdBy || '-').toUpperCase()}</td>`;
+s += '</tr>';
+});
+return s;
+};
+
+const style = `
+body{font-family:sans-serif;font-size:10px;text-transform:uppercase;color:#18181b;}
+h2,h3{margin:0 0 6px 0;}
+table{width:100%;border-collapse:collapse;}
+th,td{border:1px solid #999;padding:5px;text-align:center;vertical-align:middle;font-size:10px;}
+th{background:#eee;font-weight:bold;font-size:11px;}
+.lg{font-size:10px;font-weight:bold;margin:0 0 8px 0;}
+.lg .sw{display:inline-block;width:11px;height:11px;border:1px solid #666;vertical-align:middle;margin-right:4px;}
+@media print { tr td { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+`;
 
 if (type === 'xls') {
-let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"/><style>table { border-collapse: collapse; font-family: sans-serif; font-size: 11px; } th, td { border: 1px solid #000000; padding: 6px; text-align: center; vertical-align: middle; } th { background-color: #f0f0f0; font-weight: bold; font-size: 13px; }</style></head><body>';
-html += `<h3>${title}</h3>`;
-html += '<table border="1"><thead><tr>';
-html += '<th>NO</th><th>INVENTARIS</th><th>KODE</th><th>JENIS</th><th>LOKASI</th><th>PENGGUNA</th><th>DIVISI</th><th>LOKASI TERAKHIR</th>';
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
-html += '<th>AKUN</th>';
-}
-html += '</tr></thead><tbody>';
-
-data.forEach((item, idx) => {
-html += '<tr>';
-html += `<td>${idx + 1}</td>`;
-html += `<td>${(item.inventaris || '-').toUpperCase()}</td>`;
-html += `<td>${(item.kode || '-').toUpperCase()}</td>`;
-html += `<td>${(item.jenis || '-').toUpperCase()}</td>`;
-html += `<td>${(item.lokasi || '-').toUpperCase()}</td>`;
-html += `<td>${(item.pengguna || '-').toUpperCase()}</td>`;
-html += `<td>${(item.divisi || '-').toUpperCase()}</td>`;
-html += `<td>${(item.lokasiTerakhir || '-').toUpperCase()}</td>`;
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
-html += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
-}
-html += '</tr>';
-});
-
-html += '</tbody></table></body></html>';
-
-const uri = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(html);
-const downloadLink = document.createElement("a");
-downloadLink.href = uri;
-downloadLink.download = `laporan_sparepart_${Date.now()}.xls`;
-document.body.appendChild(downloadLink);
-downloadLink.click();
-document.body.removeChild(downloadLink);
+let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"/>';
+html += `<style>${style}</style></head><body>`;
+html += `<h3>${title}</h3>${legend}<table border="1"><thead>${head}</thead><tbody>${rows()}</tbody></table></body></html>`;
+const a = document.createElement("a");
+a.href = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(html);
+a.download = `laporan_sparepart_${Date.now()}.xls`;
+document.body.appendChild(a); a.click(); document.body.removeChild(a);
 
 } else if (type === 'csv') {
 let csv = [];
-let header = ['NO', 'INVENTARIS', 'KODE', 'JENIS', 'LOKASI', 'PENGGUNA', 'DIVISI', 'LOKASI TERAKHIR'];
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') header.push('AKUN');
+let header = ['NO', 'INVENTARIS', 'KODE', 'JENIS', 'LOKASI', 'PENGGUNA', 'DIVISI', 'LOKASI TERAKHIR', 'KETERANGAN WARNA', 'KODE WARNA'];
+if (showAkun) header.push('AKUN');
 csv.push(header.map(h => `"${h}"`).join(','));
 
 data.forEach((item, idx) => {
 const row = [
-idx + 1,
+'"' + (idx + 1) + '"',
 '"' + (item.inventaris || '-').toUpperCase() + '"',
 '"' + (item.kode || '-').toUpperCase() + '"',
 '"' + (item.jenis || '-').toUpperCase() + '"',
 '"' + (item.lokasi || '-').toUpperCase() + '"',
 '"' + (item.pengguna || '-').toUpperCase() + '"',
 '"' + (item.divisi || '-').toUpperCase() + '"',
-'"' + (item.lokasiTerakhir || '-').toUpperCase() + '"'
+'"' + (item.lokasiTerakhir || '-').toUpperCase() + '"',
+'"' + (item.warnaKet || '-').toUpperCase() + '"',
+'"' + (item.warna || '-').toUpperCase() + '"'
 ];
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
-row.push('"' + (item.createdBy || '-').toUpperCase() + '"');
-}
+if (showAkun) row.push('"' + (item.createdBy || '-').toUpperCase() + '"');
 csv.push(row.join(','));
 });
 
-const csvString = csv.join('\n');
-const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
-const url = URL.createObjectURL(blob);
-const downloadLink = document.createElement("a");
-downloadLink.href = url;
-downloadLink.download = `laporan_sparepart_${Date.now()}.csv`;
-document.body.appendChild(downloadLink);
-downloadLink.click();
-document.body.removeChild(downloadLink);
+const blob = new Blob([csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+const a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = `laporan_sparepart_${Date.now()}.csv`;
+document.body.appendChild(a); a.click(); document.body.removeChild(a);
 
 } else if (type === 'pdf') {
-const win = window.open('', '', 'height=700,width=1000');
+const win = window.open('', '', 'height=700,width=1100');
 win.document.write('<html><head><title>LAPORAN SPAREPART KOMPUTER</title>');
-win.document.write('<style>body{font-family:sans-serif;font-size:10px;text-transform:uppercase;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #999;padding:4px;text-align:center;vertical-align:middle;} th{background:#eee;font-weight:bold;font-size:11px;} td{font-size:10px;}</style>');
-win.document.write('</head><body>');
-win.document.write(`<h2>${title}</h2>`);
-
-let html = '<table border="1"><thead><tr>';
-html += '<th>NO</th><th>INVENTARIS</th><th>KODE</th><th>JENIS</th><th>LOKASI</th><th>PENGGUNA</th><th>DIVISI</th><th>LOKASI TERAKHIR</th>';
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
-html += '<th>AKUN</th>';
-}
-html += '</tr></thead><tbody>';
-
-data.forEach((item, idx) => {
-html += '<tr>';
-html += `<td>${idx + 1}</td>`;
-html += `<td>${(item.inventaris || '-').toUpperCase()}</td>`;
-html += `<td>${(item.kode || '-').toUpperCase()}</td>`;
-html += `<td>${(item.jenis || '-').toUpperCase()}</td>`;
-html += `<td>${(item.lokasi || '-').toUpperCase()}</td>`;
-html += `<td>${(item.pengguna || '-').toUpperCase()}</td>`;
-html += `<td>${(item.divisi || '-').toUpperCase()}</td>`;
-html += `<td>${(item.lokasiTerakhir || '-').toUpperCase()}</td>`;
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
-html += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
-}
-html += '</tr>';
-});
-
-html += '</tbody></table>';
-win.document.write(html);
+win.document.write(`<style>${style}</style></head><body>`);
+win.document.write(`<h2>${title}</h2>${legend}<table border="1"><thead>${head}</thead><tbody>${rows()}</tbody></table>`);
 win.document.write('</body></html>');
-win.document.close();
-win.document.focus();
-setTimeout(() => {
-win.print();
-win.close();
-}, 500);
+win.document.close(); win.document.focus();
+setTimeout(() => { win.print(); win.close(); }, 500);
 }
 },
 
