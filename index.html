@@ -2427,15 +2427,15 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <thead>
 <tr class="bg-zinc-100 text-zinc-800 font-extrabold text-[13px] text-center border-b border-zinc-200">
 <th class="py-3 px-3 border-r border-zinc-200">NO</th>
-<th class="py-3 px-3 border-r border-zinc-200">TANGGAL</th>
-<th class="py-3 px-3 border-r border-zinc-200">KODE</th>
+<th class="py-3 px-3 border-r border-zinc-200">TGL PEMBELIAN</th>
+<th class="py-3 px-3 border-r border-zinc-200">NAMA INVENTARIS</th>
 <th class="py-3 px-3 border-r border-zinc-200">NAMA BARANG</th>
 <th class="py-3 px-3 border-r border-zinc-200">MERK</th>
 <th class="py-3 px-3 border-r border-zinc-200">SPEK TAMBAHAN</th>
 <th class="py-3 px-3 border-r border-zinc-200">DEVISI</th>
-<th class="py-3 px-3 border-r border-zinc-200">USER</th>
+<th class="py-3 px-3 border-r border-zinc-200">PENGGUNA</th>
 <th class="py-3 px-3 border-r border-zinc-200">KETERANGAN</th>
-<th class="py-3 px-3 border-r border-zinc-200">NO DYMO</th>
+<th class="py-3 px-3 border-r border-zinc-200">DYMO</th>
 <th x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-3 border-r border-zinc-200">AKUN</th>
 <th x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-3 text-right">AKSI</th>
 </tr>
@@ -2445,12 +2445,12 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <tr class="hover:bg-zinc-50/60 transition">
 <td class="py-3 px-3 border-r border-zinc-200 font-bold" x-text="idx + 1"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono font-medium" x-text="formatDateDisplay(item.tanggal)"></td>
-<td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold text-zinc-900" x-text="(item.kode || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-semibold text-zinc-900" x-text="(item.namaInventaris || '-').toUpperCase()"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-semibold" x-text="(item.namaBarang || '-').toUpperCase()"></td>
 <td class="py-3 px-3 border-r border-zinc-200" x-text="(item.merk || '-').toUpperCase()"></td>
 <td class="py-3 px-3 border-r border-zinc-200 max-w-xs truncate" x-text="(item.spekTambahan || '-').toUpperCase()"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-bold" x-text="(item.divisi || '-').toUpperCase()"></td>
-<td class="py-3 px-3 border-r border-zinc-200 font-medium" x-text="(item.user || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 font-medium" x-text="(item.pengguna || '-').toUpperCase()"></td>
 <td class="py-3 px-3 border-r border-zinc-200 max-w-xs truncate" x-text="(item.keterangan || '-').toUpperCase()"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono font-bold" x-text="(item.noDymo || '-').toUpperCase()"></td>
 <td x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-2 border-r border-zinc-200 font-semibold text-zinc-600" x-text="(item.createdBy || '-').toUpperCase()"></td>
@@ -3300,72 +3300,75 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <div class="space-y-4 text-xs">
 
 <div>
-<label class="block font-semibold text-zinc-600 mb-1">TANGGAL</label>
+<label class="block font-semibold text-zinc-600 mb-1">TGL PEMBELIAN</label>
 <input type="date" x-model="pembelianTanggal" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none font-mono font-bold" required>
 </div>
 
-<!-- KODE (Dropdown dari sub menu Inventaris field kode) -->
-<div class="relative" x-data="{ openKodeDropdown: false }">
-<label class="block font-semibold text-zinc-600 mb-1">KODE (DARI DATA INVENTARIS)</label>
+<!-- NAMA INVENTARIS (Bisa ketik bebas, dengan saran dari data lama) -->
+<div class="relative" x-data="{ openInvDropdown: false }">
+<label class="block font-semibold text-zinc-600 mb-1">NAMA INVENTARIS</label>
 <div class="relative flex items-center">
-<input type="text" x-model="pembelianKode" @input="pembelianKode = pembelianKode.toUpperCase(); openKodeDropdown = true;" @focus="openKodeDropdown = true" placeholder="PILIH ATAU KETIK KODE" autocomplete="off" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 pr-8 text-sm outline-none uppercase font-mono font-bold" required>
-<button type="button" @click="openKodeDropdown = !openKodeDropdown" class="absolute right-2 text-zinc-400">
+<input type="text" x-model="pembelianNamaInventaris" @input="pembelianNamaInventaris = pembelianNamaInventaris.toUpperCase(); openInvDropdown = true;" @focus="openInvDropdown = true" placeholder="Cth. MODEM, PRINTER, HARDDISK..." autocomplete="off" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 pr-8 text-sm outline-none uppercase font-bold" required>
+<button type="button" @click="openInvDropdown = !openInvDropdown" class="absolute right-2 text-zinc-400">
 <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
 </button>
 </div>
-<div x-show="openKodeDropdown && getPembelianKodeList().length > 0" @click.away="openKodeDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
-<template x-for="item in getPembelianKodeList()" :key="item.kode">
-<div @click="pembelianKode = item.kode; if(!pembelianNamaBarang) pembelianNamaBarang = item.name; openKodeDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase flex items-center justify-between font-mono font-bold">
-<span x-text="item.kode"></span>
-<span class="text-[10px] text-zinc-500 font-sans" x-text="item.name"></span>
-</div>
+<div x-show="openInvDropdown && getPembelianNamaInventarisList().length > 0" @click.away="openInvDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="item in getPembelianNamaInventarisList()" :key="item">
+<div @click="pembelianNamaInventaris = item; openInvDropdown = false" class="px-4 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase font-bold text-zinc-800" x-text="item"></div>
 </template>
 </div>
 </div>
 
 <div>
 <label class="block font-semibold text-zinc-600 mb-1">NAMA BARANG</label>
-<input type="text" x-model="pembelianNamaBarang" @input="pembelianNamaBarang = pembelianNamaBarang.toUpperCase()" placeholder="Cth. MONITOR LED 24 INCH" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase font-medium" required>
+<input type="text" x-model="pembelianNamaBarang" @input="pembelianNamaBarang = pembelianNamaBarang.toUpperCase()" placeholder="Cth. SWITCH HUB / ROUTER WIFI" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase font-medium" required>
 </div>
 
 <div class="grid grid-cols-2 gap-3">
 <div>
 <label class="block font-semibold text-zinc-600 mb-1">MERK</label>
-<input type="text" x-model="pembelianMerk" @input="pembelianMerk = pembelianMerk.toUpperCase()" placeholder="Cth. ASUS / HP" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase font-bold">
+<input type="text" x-model="pembelianMerk" @input="pembelianMerk = pembelianMerk.toUpperCase()" placeholder="Cth. TP-LINK / EPSON" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase font-bold">
 </div>
 <div>
-<label class="block font-semibold text-zinc-600 mb-1">NO DYMO</label>
-<input type="text" x-model="pembelianNoDymo" @input="pembelianNoDymo = pembelianNoDymo.toUpperCase()" placeholder="Cth. DYM-1234" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase font-mono font-bold">
+<label class="block font-semibold text-zinc-600 mb-1">DYMO</label>
+<input type="text" x-model="pembelianNoDymo" @input="pembelianNoDymo = pembelianNoDymo.toUpperCase()" placeholder="Cth. SN.SUB.PRT..." class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase font-mono font-bold">
 </div>
 </div>
 
 <div>
 <label class="block font-semibold text-zinc-600 mb-1">SPEK TAMBAHAN</label>
-<textarea x-model="pembelianSpek" @input="pembelianSpek = pembelianSpek.toUpperCase()" rows="2" placeholder="Cth. RAM 16GB, SSD 512GB, VGA 4GB" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase font-medium"></textarea>
+<textarea x-model="pembelianSpek" @input="pembelianSpek = pembelianSpek.toUpperCase()" rows="2" placeholder="Cth. 8 PORT / L-121" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none uppercase font-medium"></textarea>
 </div>
 
-<!-- DEVISI (Dropdown Statis) -->
-<div>
+<!-- DEVISI (Ketik bebas dengan saran dari data lama) -->
+<div class="relative" x-data="{ openDivDropdown: false }">
 <label class="block font-semibold text-zinc-600 mb-1">DEVISI</label>
-<select x-model="pembelianDivisi" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none font-bold uppercase" required>
-<template x-for="d in divisiOptions" :key="d">
-<option :value="d" x-text="d"></option>
+<div class="relative flex items-center">
+<input type="text" x-model="pembelianDivisi" @input="pembelianDivisi = pembelianDivisi.toUpperCase(); openDivDropdown = true;" @focus="openDivDropdown = true" placeholder="Cth. UMUM, DOMESTIK, DARAT..." autocomplete="off" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 pr-8 text-sm outline-none uppercase font-bold" required>
+<button type="button" @click="openDivDropdown = !openDivDropdown" class="absolute right-2 text-zinc-400">
+<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+<div x-show="openDivDropdown && getPembelianDivisiList().length > 0" @click.away="openDivDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
+<template x-for="d in getPembelianDivisiList()" :key="d">
+<div @click="pembelianDivisi = d; openDivDropdown = false" class="px-4 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase font-bold text-zinc-800" x-text="d"></div>
 </template>
-</select>
+</div>
 </div>
 
-<!-- USER (Dropdown dari Data User) -->
+<!-- PENGGUNA (Bisa ketik bebas, dengan saran dari Data User) -->
 <div class="relative" x-data="{ openUserDropdown: false }">
-<label class="block font-semibold text-zinc-600 mb-1">USER (PEMAKAI)</label>
+<label class="block font-semibold text-zinc-600 mb-1">PENGGUNA</label>
 <div class="relative flex items-center">
-<input type="text" x-model="pembelianUser" @input="pembelianUser = pembelianUser.toUpperCase(); openUserDropdown = true;" @focus="openUserDropdown = true" placeholder="PILIH ATAU KETIK NAMA USER" autocomplete="off" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 pr-8 text-sm outline-none uppercase font-medium">
+<input type="text" x-model="pembelianPengguna" @input="pembelianPengguna = pembelianPengguna.toUpperCase(); openUserDropdown = true;" @focus="openUserDropdown = true" placeholder="KETIK NAMA PENGGUNA (OPSIONAL)" autocomplete="off" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 pr-8 text-sm outline-none uppercase font-medium">
 <button type="button" @click="openUserDropdown = !openUserDropdown" class="absolute right-2 text-zinc-400">
 <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
 </button>
 </div>
 <div x-show="openUserDropdown && getPembelianUserList().length > 0" @click.away="openUserDropdown = false" class="absolute left-0 right-0 mt-1 bg-white border border-zinc-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 py-1" x-cloak>
 <template x-for="usrName in getPembelianUserList()" :key="usrName">
-<div @click="pembelianUser = usrName; openUserDropdown = false" class="px-3 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase font-medium" x-text="usrName"></div>
+<div @click="pembelianPengguna = usrName; openUserDropdown = false" class="px-4 py-2 text-xs hover:bg-zinc-100 cursor-pointer uppercase font-medium" x-text="usrName"></div>
 </template>
 </div>
 </div>
@@ -4095,12 +4098,12 @@ divisiOptions: ['DOMESTIK', 'INTERNASIONAL', 'DARAT', 'UMUM', 'ADMIN', 'OG'],
 isPembelianEditMode: false,
 editPembelianKey: null,
 pembelianTanggal: new Date().toISOString().split('T')[0],
-pembelianKode: '',
+pembelianNamaInventaris: '',
 pembelianNamaBarang: '',
 pembelianMerk: '',
 pembelianSpek: '',
-pembelianDivisi: 'DOMESTIK',
-pembelianUser: '',
+pembelianDivisi: '',
+pembelianPengguna: '',
 pembelianKeterangan: '',
 pembelianNoDymo: '',
 filterPembelianDivisi: 'ALL',
@@ -7001,82 +7004,94 @@ list.sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || '') || (b.creat
 return list;
 },
 
-getPembelianKodeList() {
-const list = [];
-const seen = new Set();
-Object.values(this.inventaris).forEach(inv => {
-if (inv.kode && inv.kode !== '-') {
-const k = inv.kode.toUpperCase();
-if (!seen.has(k)) {
-seen.add(k);
-list.push({ kode: k, name: (inv.name || '-').toUpperCase() });
-}
-}
+// Saran NAMA INVENTARIS: mengambil dari data pembelian lama
+getPembelianNamaInventarisList() {
+const s = new Set();
+Object.values(this.pembelianData).forEach(item => {
+if (item.namaInventaris && item.namaInventaris !== '-') s.add(item.namaInventaris.toUpperCase());
 });
-const q = (this.pembelianKode || '').trim().toUpperCase();
-if (q) {
-return list.filter(i => i.kode.includes(q));
-}
-return list;
+const presets = ['MODEM', 'PRINTER', 'HARDDISK', 'LAIN-LAIN', 'UPS', 'DVR', 'CCTV', 'STAVOLT', 'KOMPUTER', 'ABSENSI'];
+presets.forEach(p => s.add(p));
+const q = (this.pembelianNamaInventaris || '').trim().toUpperCase();
+return Array.from(s).filter(v => v.includes(q)).sort();
+},
+
+// Saran DEVISI: mengambil dari data pembelian lama + data user
+getPembelianDivisiList() {
+const s = new Set();
+Object.values(this.pembelianData).forEach(item => {
+if (item.divisi && item.divisi !== '-') s.add(item.divisi.toUpperCase());
+});
+Object.values(this.users).forEach(u => {
+if (u.divisi && u.divisi !== '-') s.add(u.divisi.toUpperCase());
+});
+const presets = ['DOMESTIK', 'INTERNASIONAL', 'DARAT', 'UMUM', 'ADMIN', 'OG', 'BM', 'INTER'];
+presets.forEach(p => s.add(p));
+const q = (this.pembelianDivisi || '').trim().toUpperCase();
+return Array.from(s).filter(v => v.includes(q)).sort();
 },
 
 getPembelianUserList() {
 const usrs = new Set();
+Object.values(this.pembelianData).forEach(item => {
+if (item.pengguna && item.pengguna !== '-') usrs.add(item.pengguna.toUpperCase());
+});
 Object.values(this.users).forEach(u => {
-if (u.namaUser) usrs.add(u.namaUser.toUpperCase());
+if (u.namaUser && u.namaUser !== '-') usrs.add(u.namaUser.toUpperCase());
 });
-Object.values(this.inventaris).forEach(inv => {
-if (inv.user && inv.user !== '-') usrs.add(inv.user.toUpperCase());
-});
-const q = (this.pembelianUser || '').toUpperCase();
-return Array.from(usrs).filter(n => n.includes(q));
+const q = (this.pembelianPengguna || '').toUpperCase();
+return Array.from(usrs).filter(n => n.includes(q)).sort();
 },
 
 openAddPembelianModal() {
+if (!this.canManage()) return;
 this.isPembelianEditMode = false;
 this.editPembelianKey = null;
 this.pembelianTanggal = new Date().toISOString().split('T')[0];
-this.pembelianKode = '';
+this.pembelianNamaInventaris = '';
 this.pembelianNamaBarang = '';
 this.pembelianMerk = '';
 this.pembelianSpek = '';
-this.pembelianDivisi = 'DOMESTIK';
-this.pembelianUser = '';
+this.pembelianDivisi = '';
+this.pembelianPengguna = '';
 this.pembelianKeterangan = '';
 this.pembelianNoDymo = '';
 this.newPembelianModal = true;
 },
 
 editPembelian(key, item) {
+if (!this.canManage()) return;
 this.isPembelianEditMode = true;
 this.editPembelianKey = key;
 this.pembelianTanggal = item.tanggal || new Date().toISOString().split('T')[0];
-this.pembelianKode = item.kode || '';
+this.pembelianNamaInventaris = item.namaInventaris || item.kode || '';
 this.pembelianNamaBarang = item.namaBarang || '';
 this.pembelianMerk = item.merk || '';
 this.pembelianSpek = item.spekTambahan || '';
-this.pembelianDivisi = item.divisi || 'DOMESTIK';
-this.pembelianUser = item.user || '';
+this.pembelianDivisi = item.divisi || '';
+this.pembelianPengguna = item.pengguna || item.user || '';
 this.pembelianKeterangan = item.keterangan || '';
 this.pembelianNoDymo = item.noDymo || '';
 this.newPembelianModal = true;
 },
 
 savePembelian() {
-if (!this.pembelianKode || !this.pembelianNamaBarang) {
-alert('KODE DAN NAMA BARANG WAJIB DIISI!');
+if (!this.pembelianNamaInventaris || !this.pembelianNamaBarang || !this.pembelianDivisi) {
+alert('NAMA INVENTARIS, NAMA BARANG, DAN DEVISI WAJIB DIISI!');
 return;
 }
 const payload = {
 tanggal: this.pembelianTanggal || '',
-kode: (this.pembelianKode || '').toUpperCase(),
+namaInventaris: (this.pembelianNamaInventaris || '').toUpperCase(),
 namaBarang: (this.pembelianNamaBarang || '').toUpperCase(),
 merk: (this.pembelianMerk || '-').toUpperCase(),
 spekTambahan: (this.pembelianSpek || '-').toUpperCase(),
-divisi: (this.pembelianDivisi || 'DOMESTIK').toUpperCase(),
-user: (this.pembelianUser || '-').toUpperCase(),
+divisi: (this.pembelianDivisi || '').toUpperCase(),
+pengguna: (this.pembelianPengguna || '-').toUpperCase(),
 keterangan: (this.pembelianKeterangan || '-').toUpperCase(),
 noDymo: (this.pembelianNoDymo || '-').toUpperCase(),
+kode: null, // Bersihkan field lama
+user: null, // Bersihkan field lama
 createdBy: this.currentUser || 'ADMIN',
 updatedAt: Date.now()
 };
