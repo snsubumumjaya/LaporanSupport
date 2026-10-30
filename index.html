@@ -1680,10 +1680,22 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <td class="py-3 px-3 border-r border-zinc-200" x-text="(item.divisi || '-').toUpperCase()"></td>
 <td class="py-3 px-3 border-r border-zinc-200" x-text="(item.lokasiTerakhir || '-').toUpperCase()"></td>
 <td class="py-3 px-3 border-r border-zinc-200 font-mono">
-<template x-for="dt in (Array.isArray(item.pergantianBateraiList) ? item.pergantianBateraiList : (item.pergantianBaterai ? [item.pergantianBaterai] : []))">
-<div class="py-0.5" x-text="formatDateDisplay(dt)"></div>
+<div class="flex items-center justify-center gap-2">
+<div class="flex flex-col items-center gap-0.5">
+<template x-for="(dt, di) in getBateraiList(item)" :key="di">
+<span class="text-[11px] whitespace-nowrap" x-text="formatDateDisplay(dt)"></span>
 </template>
-<div x-show="!item.pergantianBateraiList && !item.pergantianBaterai">-</div>
+<span x-show="getBateraiList(item).length === 0" class="text-zinc-400">-</span>
+</div>
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="openBateraiManager(item)"
+class="relative shrink-0 w-7 h-7 grid place-items-center rounded-lg text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer"
+:title="'KELOLA RIWAYAT PERGANTIAN BATERAI (' + getBateraiList(item).length + ')'">
+<i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+<span x-show="getBateraiList(item).length > 0"
+class="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-1 grid place-items-center rounded-full bg-indigo-600 text-white text-[9px] font-bold leading-none"
+x-text="getBateraiList(item).length"></span>
+</button>
+</div>
 </td>
 <template x-for="m in ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agt', 'sep', 'okt', 'nov', 'des']">
 <td class="py-3 px-1 border-r border-zinc-200 text-center">
@@ -3463,6 +3475,87 @@ x-text="isOrbitPurchaseInput
 </div>
 </div>
 
+<!-- MODAL: Kelola Riwayat Pergantian Baterai UPS -->
+<div x-show="bateraiModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto" x-cloak>
+<div @click="bateraiModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-md z-10 my-auto max-h-[90vh] flex flex-col overflow-hidden">
+
+<!-- Header -->
+<div class="px-6 pt-6 pb-3 border-b border-zinc-100 shrink-0">
+<div class="flex items-center gap-2">
+<span class="inline-grid place-items-center w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200">
+<i data-lucide="battery-charging" class="w-4 h-4 text-emerald-600"></i>
+</span>
+<div>
+<h3 class="text-base font-bold text-zinc-900">RIWAYAT PERGANTIAN BATERAI</h3>
+<p class="text-[11px] text-zinc-500 font-mono" x-text="(selectedBateraiItem.kodeInventaris || '-') + ' • ' + (selectedBateraiItem.pengguna || '-')"></p>
+</div>
+</div>
+</div>
+
+<!-- Daftar riwayat -->
+<div class="px-6 py-4 space-y-2 overflow-y-auto flex-1 text-xs">
+<template x-if="bateraiList.length === 0">
+<p class="text-center text-zinc-400 py-6">BELUM ADA RIWAYAT PERGANTIAN BATERAI.</p>
+</template>
+
+<template x-for="(dt, i) in bateraiList" :key="i">
+<div class="flex items-center gap-2 p-2.5 rounded-xl border" :class="bateraiEditIndex === i ? 'bg-amber-50 border-amber-300' : 'bg-zinc-50 border-zinc-200'">
+<span class="w-6 h-6 grid place-items-center rounded-md bg-white border border-zinc-200 font-bold text-[10px] shrink-0" x-text="i + 1"></span>
+
+<!-- Mode tampil -->
+<span x-show="bateraiEditIndex !== i" class="flex-1 font-mono font-bold text-zinc-800" x-text="formatDateDisplay(dt)"></span>
+
+<!-- Mode edit -->
+<input x-show="bateraiEditIndex === i" type="date" x-model="bateraiEditValue"
+class="flex-1 bg-white border border-amber-300 rounded-lg px-2 py-1.5 outline-none font-mono font-bold text-xs">
+
+<!-- Aksi -->
+<div class="flex items-center gap-1 shrink-0">
+<template x-if="bateraiEditIndex !== i">
+<button @click="startEditBaterai(i, dt)" class="w-7 h-7 grid place-items-center rounded-md text-zinc-400 hover:text-amber-600 hover:bg-amber-50 transition cursor-pointer" title="EDIT">
+<i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+</button>
+</template>
+<template x-if="bateraiEditIndex !== i">
+<button @click="deleteBaterai(i)" class="w-7 h-7 grid place-items-center rounded-md text-zinc-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="HAPUS">
+<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+</button>
+</template>
+<template x-if="bateraiEditIndex === i">
+<button @click="saveEditBaterai()" class="w-7 h-7 grid place-items-center rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer" title="SIMPAN">
+<i data-lucide="check" class="w-3.5 h-3.5"></i>
+</button>
+</template>
+<template x-if="bateraiEditIndex === i">
+<button @click="bateraiEditIndex = null" class="w-7 h-7 grid place-items-center rounded-md text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition cursor-pointer" title="BATAL">
+<i data-lucide="x" class="w-3.5 h-3.5"></i>
+</button>
+</template>
+</div>
+</div>
+</template>
+
+<!-- Tambah riwayat baru -->
+<div class="pt-3 mt-2 border-t border-zinc-100">
+<label class="block font-semibold text-zinc-600 mb-1.5">TAMBAH RIWAYAT BARU</label>
+<div class="flex items-center gap-2">
+<input type="date" x-model="bateraiNewValue" class="flex-1 bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 outline-none font-mono font-bold text-xs">
+<button @click="addBaterai()" class="inline-flex items-center gap-1 px-3 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl font-bold transition cursor-pointer shrink-0">
+<i data-lucide="plus" class="w-3.5 h-3.5"></i> TAMBAH
+</button>
+</div>
+</div>
+</div>
+
+<!-- Footer -->
+<div class="flex justify-between items-center gap-3 px-6 py-4 border-t border-zinc-100 bg-zinc-50/60 shrink-0 text-xs">
+<span class="text-zinc-500 font-semibold" x-text="'TOTAL: ' + bateraiList.length + ' RIWAYAT'"></span>
+<button @click="bateraiModal = false" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl font-medium transition cursor-pointer">TUTUP</button>
+</div>
+</div>
+</div>
+
 <!-- MODAL: Tambah / Edit Data Sparepart -->
 <div x-show="newSparepartModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
 <div @click="newSparepartModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
@@ -4055,6 +4148,15 @@ upsPengguna: '',
 upsDivisi: '',
 upsLokasiTerakhir: '',
 upsPergantianBaterai: new Date().toISOString().split('T')[0],
+
+// ===== KELOLA RIWAYAT PERGANTIAN BATERAI UPS =====
+bateraiModal: false,
+selectedBateraiItem: {},
+selectedBateraiKey: null,
+bateraiList: [],
+bateraiEditIndex: null,
+bateraiEditValue: '',
+bateraiNewValue: new Date().toISOString().split('T')[0],
 
 // Form bindings for Sparepart Data
 newSparepartModal: false,
@@ -5710,6 +5812,10 @@ this.errorMsg = "GAGAL MEMUAT DATA ORBIT: " + err.message;
 db.ref('upsData').on('value', (snapshot) => {
 this.upsData = snapshot.val() || {};
 this.loading = false;
+// Sinkronkan modal riwayat baterai bila sedang terbuka
+if (this.bateraiModal && this.selectedBateraiKey && this.upsData[this.selectedBateraiKey]) {
+this.selectedBateraiItem = { firebaseKey: this.selectedBateraiKey, ...this.upsData[this.selectedBateraiKey] };
+}
 setTimeout(() => lucide.createIcons(), 50);
 }, (err) => {
 this.errorMsg = "GAGAL MEMUAT DATA UPS: " + err.message;
@@ -7680,6 +7786,77 @@ deleteUps(key) {
 if (confirm('HAPUS DATA LAPORAN UPS INI?')) {
 firebase.database().ref('upsData/' + key).remove();
 }
+},
+
+// ===== RIWAYAT PERGANTIAN BATERAI =====
+// Ambil daftar riwayat (mendukung format lama berupa satu tanggal)
+getBateraiList(item) {
+if (!item) return [];
+if (Array.isArray(item.pergantianBateraiList)) {
+return item.pergantianBateraiList.filter(d => d);
+}
+return item.pergantianBaterai ? [item.pergantianBaterai] : [];
+},
+
+openBateraiManager(item) {
+if (!this.canManage()) return;
+this.selectedBateraiItem = item;
+this.selectedBateraiKey = item.firebaseKey;
+this.bateraiList = [...this.getBateraiList(item)];
+this.bateraiEditIndex = null;
+this.bateraiEditValue = '';
+this.bateraiNewValue = new Date().toISOString().split('T')[0];
+this.bateraiModal = true;
+setTimeout(() => lucide.createIcons(), 50);
+},
+
+// Simpan perubahan daftar ke Firebase
+persistBateraiList() {
+if (!this.selectedBateraiKey) return Promise.resolve();
+const list = [...this.bateraiList].filter(d => d).sort((a, b) => a.localeCompare(b));
+this.bateraiList = list;
+return firebase.database().ref('upsData/' + this.selectedBateraiKey).update({
+pergantianBateraiList: list,
+pergantianBaterai: list.length > 0 ? list[list.length - 1] : '',
+updatedAt: Date.now()
+}).then(() => {
+setTimeout(() => lucide.createIcons(), 50);
+}).catch(err => alert('ERROR: ' + err.message));
+},
+
+startEditBaterai(i, dt) {
+this.bateraiEditIndex = i;
+this.bateraiEditValue = dt || '';
+},
+
+saveEditBaterai() {
+if (!this.bateraiEditValue) { alert('TANGGAL WAJIB DIISI!'); return; }
+if (this.bateraiList.some((d, i) => d === this.bateraiEditValue && i !== this.bateraiEditIndex)) {
+alert('TANGGAL INI SUDAH ADA DI RIWAYAT!');
+return;
+}
+this.bateraiList[this.bateraiEditIndex] = this.bateraiEditValue;
+this.bateraiEditIndex = null;
+this.bateraiEditValue = '';
+this.persistBateraiList();
+},
+
+deleteBaterai(i) {
+const tgl = this.formatDateDisplay(this.bateraiList[i]);
+if (!confirm(`HAPUS RIWAYAT PERGANTIAN BATERAI TANGGAL ${tgl}?`)) return;
+this.bateraiList.splice(i, 1);
+this.bateraiEditIndex = null;
+this.persistBateraiList();
+},
+
+addBaterai() {
+if (!this.bateraiNewValue) { alert('TANGGAL WAJIB DIISI!'); return; }
+if (this.bateraiList.includes(this.bateraiNewValue)) {
+alert('TANGGAL INI SUDAH ADA DI RIWAYAT!');
+return;
+}
+this.bateraiList.push(this.bateraiNewValue);
+this.persistBateraiList();
 },
 
 // Sparepart Actions
