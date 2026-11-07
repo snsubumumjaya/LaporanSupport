@@ -12,6 +12,8 @@
 <script src="https://unpkg.com/lucide@latest"></script>
 <!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- PapaParse for CSV Import -->
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <!-- Google Fonts Inter -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -969,6 +971,7 @@ class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full border font
 </div>
 </div>
 
+
 <button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddUserModal()" class="inline-flex items-center justify-center px-3.5 py-2 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
 <i data-lucide="plus" class="w-3.5 h-3.5 mr-1.5"></i>
 TAMBAH USER
@@ -1060,6 +1063,7 @@ MENAMPILKAN <span class="font-bold text-zinc-900" x-text="showingRangeStart"></s
 </div>
 </div>
 
+
 <button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddArmadaModal()" class="inline-flex items-center justify-center px-3.5 py-2 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
 <i data-lucide="plus" class="w-3.5 h-3.5 mr-1.5"></i>
 TAMBAH ARMADA
@@ -1137,6 +1141,7 @@ MENAMPILKAN <span class="font-bold text-zinc-900" x-text="showingArmadaStart"></
 </template>
 </div>
 </div>
+
 
 <button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddAparModal()" class="inline-flex items-center justify-center px-3.5 py-2 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
 <i data-lucide="plus" class="w-3.5 h-3.5 mr-1.5"></i>
@@ -1225,6 +1230,7 @@ MENAMPILKAN <span class="font-bold text-zinc-900" x-text="showingAparStart"></sp
 </div>
 </div>
 
+
 <button x-show="currentUserRole !== 'MANAJEMEN'" @click="isInvEditMode = false; editInvKey = null; newInvKode = ''; newInvName = ''; newInvNoDymo = ''; newInvLokasi = ''; newInvUser = ''; newInventoryModal = true;" class="inline-flex items-center justify-center px-3.5 py-2 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
 <i data-lucide="plus" class="w-3.5 h-3.5 mr-1.5"></i>
 TAMBAH BARANG
@@ -1298,6 +1304,7 @@ MAINTANCE KOMPUTER
 <p class="text-sm text-zinc-500 mt-0.5">PENCATATAN PEMELIHARAAN KOMPUTER DAN LAPTOP.</p>
 </div>
 <div class="flex items-center space-x-3">
+
 <button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddMaintanceModal()" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
 <i data-lucide="plus" class="w-4 h-4 mr-1.5"></i>
 TAMBAH MAINTANCE
@@ -1499,6 +1506,7 @@ LAPORAN GPS
 <button @click="resetGpsDateFilter()" class="text-zinc-400 hover:text-zinc-800 font-bold ml-1 text-xs px-1.5 py-0.5 bg-zinc-200 rounded" title="RESET BULAN INI">RESET</button>
 </div>
 
+
 <button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddGpsModal()" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
 <i data-lucide="plus" class="w-4 h-4 mr-1.5"></i>
 TAMBAH LAPORAN GPS
@@ -1596,6 +1604,7 @@ LAPORAN UPS
 <p class="text-sm text-zinc-500 mt-0.5">PENCATATAN DAN MONITORING PERANGKAT UPS.</p>
 </div>
 <div class="flex items-center space-x-3">
+
 <button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddUpsModal()" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
 <i data-lucide="plus" class="w-4 h-4 mr-1.5"></i>
 TAMBAH DATA UPS
@@ -1732,6 +1741,14 @@ SPAREPART KOMPUTER
 <p class="text-sm text-zinc-500 mt-0.5">PENCATATAN DAN MONITORING SPAREPART KOMPUTER DAN LAPTOP.</p>
 </div>
 <div class="flex items-center space-x-3">
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="importSparepartModal = true" class="inline-flex items-center justify-center px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold rounded-xl border border-emerald-200 transition cursor-pointer">
+<i data-lucide="upload" class="w-4 h-4 mr-1.5"></i>
+IMPORT DATA
+</button>
+<button x-show="currentUserRole === 'ADMIN'" @click="deleteAllData('sparepartData', 'DATA SPAREPART')" class="inline-flex items-center justify-center px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl border border-rose-200 transition cursor-pointer">
+<i data-lucide="trash-2" class="w-3.5 h-3.5 mr-1.5"></i>
+HAPUS SEMUA
+</button>
 <button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddSparepartModal()" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
 <i data-lucide="plus" class="w-4 h-4 mr-1.5"></i>
 TAMBAH SPAREPART
@@ -2135,6 +2152,7 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <button @click="resetDateFilter()" class="text-zinc-400 hover:text-zinc-800 font-bold ml-1 text-xs px-1.5 py-0.5 bg-zinc-200 rounded" title="RESET BULAN INI">RESET</button>
 </div>
 
+
 <button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddLaporanPenangananModal()" class="inline-flex items-center justify-center px-3.5 py-2.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
 <i data-lucide="plus" class="w-3.5 h-3.5 mr-1.5"></i>
 TAMBAH LAPORAN
@@ -2252,6 +2270,7 @@ DILUAR JAM KERJA
 <button @click="resetLuarDateFilter()" class="text-zinc-400 hover:text-zinc-800 font-bold ml-1 text-xs px-1.5 py-0.5 bg-zinc-200 rounded" title="RESET BULAN INI">RESET</button>
 </div>
 
+
 <button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddLaporanPenangananLuarModal()" class="inline-flex items-center justify-center px-3.5 py-2.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
 <i data-lucide="plus" class="w-3.5 h-3.5 mr-1.5"></i>
 TAMBAH LAPORAN
@@ -2362,6 +2381,14 @@ PEMBELIAN INVENTARIS
 <p class="text-sm text-zinc-500 mt-0.5">PENCATATAN PEMBELIAN BARANG INVENTARIS BARU.</p>
 </div>
 <div class="flex items-center space-x-3">
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="importModal = true" class="inline-flex items-center justify-center px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold rounded-xl border border-emerald-200 transition cursor-pointer">
+<i data-lucide="upload" class="w-4 h-4 mr-1.5"></i>
+IMPORT DATA
+</button>
+<button x-show="currentUserRole === 'ADMIN'" @click="deleteAllData('pembelianData', 'PEMBELIAN INVENTARIS')" class="inline-flex items-center justify-center px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl border border-rose-200 transition cursor-pointer">
+<i data-lucide="trash-2" class="w-4 h-4 mr-1.5"></i>
+HAPUS SEMUA
+</button>
 <button x-show="currentUserRole !== 'MANAJEMEN'" @click="openAddPembelianModal()" class="inline-flex items-center justify-center px-4 py-2.5 bg-zinc-900 hover:bg-black text-white text-xs font-medium rounded-xl shadow-xs transition cursor-pointer">
 <i data-lucide="plus" class="w-4 h-4 mr-1.5"></i>
 TAMBAH PEMBELIAN
@@ -3289,6 +3316,40 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </div>
 </div>
 
+<!-- MODAL: Import Data Pembelian (CSV) -->
+<div x-show="importModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
+<div @click="importModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-md p-6 z-10">
+<div class="flex items-center gap-2 mb-4">
+<i data-lucide="upload-cloud" class="w-5 h-5 text-emerald-600"></i>
+<h3 class="text-lg font-bold text-zinc-900">IMPORT DATA DARI EXCEL/CSV</h3>
+</div>
+<div class="space-y-4 text-xs">
+<div class="p-4 border-2 border-dashed border-zinc-200 rounded-2xl bg-zinc-50 text-center">
+<input type="file" id="csvFileInput" accept=".csv" class="hidden" @change="handleCsvUpload($event)">
+<label for="csvFileInput" class="cursor-pointer block space-y-2">
+<i data-lucide="file-spreadsheet" class="w-8 h-8 mx-auto text-zinc-400"></i>
+<p class="font-bold text-zinc-600">KLIK UNTUK PILIH FILE .CSV</p>
+<p class="text-zinc-400 text-[10px]">PASTIKAN URUTAN KOLOM SESUAI TABEL: <br> TGL, NAMA INVENTARIS, NAMA BARANG, MERK, SPEK, DEVISI, PENGGUNA, KETERANGAN, DYMO</p>
+</label>
+</div>
+
+<div class="bg-amber-50 border border-amber-200 p-3 rounded-xl">
+<p class="text-amber-800 font-bold mb-1 uppercase">PETUNJUK:</p>
+<ol class="list-decimal list-inside text-amber-700 space-y-1">
+<li>Copy data screenshot ke Excel</li>
+<li>Simpan Excel sebagai format <b>CSV (Comma Delimited)</b></li>
+<li>Upload file tersebut di sini</li>
+</ol>
+</div>
+
+<div class="flex justify-end space-x-3 pt-2">
+<button @click="importModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl font-medium transition cursor-pointer">BATAL</button>
+</div>
+</div>
+</div>
+</div>
+
 <!-- MODAL: Tambah / Edit Data Pembelian Inventaris -->
 <div x-show="newPembelianModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
 <div @click="newPembelianModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
@@ -3572,6 +3633,45 @@ class="flex-1 bg-white border border-amber-300 rounded-lg px-2 py-1.5 outline-no
 <div class="flex justify-between items-center gap-3 px-6 py-4 border-t border-zinc-100 bg-zinc-50/60 shrink-0 text-xs">
 <span class="text-zinc-500 font-semibold" x-text="'TOTAL: ' + bateraiList.length + ' RIWAYAT'"></span>
 <button @click="bateraiModal = false" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl font-medium transition cursor-pointer">TUTUP</button>
+</div>
+</div>
+</div>
+
+<!-- MODAL: Import Data Sparepart (CSV) -->
+<div x-show="importSparepartModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-cloak>
+<div @click="importSparepartModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-md p-6 z-10">
+<div class="flex items-center gap-2 mb-4">
+<i data-lucide="upload-cloud" class="w-5 h-5 text-emerald-600"></i>
+<h3 class="text-lg font-bold text-zinc-900">IMPORT DATA SPAREPART DARI CSV</h3>
+</div>
+<div class="space-y-4 text-xs">
+<div class="p-4 border-2 border-dashed border-zinc-200 rounded-2xl bg-zinc-50 text-center">
+<input type="file" id="csvSparepartInput" accept=".csv" class="hidden" @change="handleSparepartCsvUpload($event)">
+<label for="csvSparepartInput" class="cursor-pointer block space-y-2">
+<i data-lucide="file-spreadsheet" class="w-8 h-8 mx-auto text-zinc-400"></i>
+<p class="font-bold text-zinc-600">KLIK UNTUK PILIH FILE .CSV</p>
+<p class="text-zinc-400 text-[10px]">URUTAN KOLOM SESUAI TABEL: <br> INVENTARIS, KODE, JENIS, LOKASI, PENGGUNA, DIVISI, LOKASI TERAKHIR, <span class="text-amber-600 font-bold">WARNA (OPSIONAL)</span></p>
+</label>
+</div>
+
+<div class="bg-amber-50 border border-amber-200 p-3 rounded-xl">
+<p class="text-amber-800 font-bold mb-1 uppercase">PETUNJUK:</p>
+<ol class="list-decimal list-inside text-amber-700 space-y-1">
+<li>Siapkan data di Excel dengan kolom sesuai urutan di atas</li>
+<li>Kolom NO <b>boleh ada atau tidak</b> (otomatis dideteksi)</li>
+<li>Kolom <b>WARNA</b> bersifat opsional, bisa berupa:
+<br>• Nama warna: <b>KUNING, MERAH, HIJAU, BIRU, ORANYE, UNGU, ABU-ABU</b>
+<br>• Kode hex: <b>#FEF08A</b>
+<br>• Nama + keterangan: <b>KUNING RUSAK</b> atau <b>MERAH PERLU GANTI</b></li>
+<li>Simpan sebagai format <b>CSV (Comma Delimited)</b></li>
+<li>Upload file CSV di sini</li>
+</ol>
+</div>
+
+<div class="flex justify-end space-x-3 pt-2">
+<button @click="importSparepartModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl font-medium transition cursor-pointer">BATAL</button>
+</div>
 </div>
 </div>
 </div>
@@ -3944,6 +4044,8 @@ viewPenangananModal: false,
 newLaporanPenangananModal: false,
 newLaporanPenangananLuarModal: false,
 newPembelianModal: false,
+importModal: false,
+importSparepartModal: false,
 newBackupUserModal: false,
 newBackupDetailModal: false,
 systemUserModal: false,
@@ -4264,6 +4366,30 @@ globalSearch: '',
 
 // Daftar resmi seluruh sub-menu laporan (dipakai untuk sinkronisasi hak akses akun lama)
 laporanMenuKeys: ['penanganan', 'penangananLuar', 'pembelian', 'backup', 'maintance', 'air', 'gps', 'orbit', 'ups', 'sparepart'],
+
+// ===== LOGIKA HAPUS SEMUA DATA (ADMIN ONLY) =====
+deleteAllData(node, label) {
+if (this.currentUserRole !== 'ADMIN') {
+alert('HANYA ADMIN YANG DAPAT MENGHAPUS SELURUH DATA!');
+return;
+}
+
+const confirm1 = confirm(`PERINGATAN: ANDA AKAN MENGHAPUS SELURUH ${label}?\n\nTINDAKAN INI TIDAK DAPAT DIBATALKAN.`);
+if (!confirm1) return;
+
+const confirm2 = confirm(`APAKAH ANDA BENAR-BENAR YAKIN?\n\nSEMUA DATA PADA TABEL INI AKAN HILANG PERMANEN.`);
+if (!confirm2) return;
+
+const pass = prompt(`UNTUK KONFIRMASI TERAKHIR, KETIK "HAPUS SEMUA" DI BAWAH INI:`);
+if (pass !== 'HAPUS SEMUA') {
+alert('KONFIRMASI GAGAL. DATA AMAN.');
+return;
+}
+
+firebase.database().ref(node).remove()
+.then(() => alert(`BERHASIL: SELURUH ${label} TELAH DIHAPUS.`))
+.catch(err => alert('ERROR: ' + err.message));
+},
 
 // ===== LOGIKA PENCARIAN GLOBAL =====
 get globalQuery() {
@@ -7000,7 +7126,13 @@ if (!hay.includes(q)) continue;
 }
 list.push({ firebaseKey: key, ...item });
 }
-list.sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || '') || (b.createdAt || 0) - (a.createdAt || 0));
+// Urutkan tanggal terlama di nomor 1 ke terbaru (menaik / ascending)
+list.sort((a, b) => {
+const tglA = a.tanggal || '';
+const tglB = b.tanggal || '';
+if (tglA !== tglB) return tglA.localeCompare(tglB);
+return (a.createdAt || 0) - (b.createdAt || 0);
+});
 return list;
 },
 
@@ -7116,6 +7248,120 @@ firebase.database().ref('pembelianData/' + key).remove();
 }
 },
 
+handleCsvUpload(event) {
+const file = event.target.files[0];
+if (!file) return;
+
+Papa.parse(file, {
+header: false,
+skipEmptyLines: 'greedy', // Abaikan baris kosong yang mungkin ditambahkan Excel
+complete: (results) => {
+const rows = results.data;
+// Lewati baris pertama jika itu adalah header teks (misal mengandung kata "TGL")
+let dataRows = rows;
+if (rows.length > 0 && rows[0].join(' ').toUpperCase().includes('TGL')) {
+dataRows = rows.slice(1);
+}
+
+const dbRef = firebase.database().ref('pembelianData');
+const updates = {};
+let count = 0;
+
+dataRows.forEach(row => {
+// Cek jika pengguna meng-copy beserta kolom "NO"
+// Jika jumlah kolom >= 10 dan kolom pertama adalah angka berurutan (atau bisa di-parse jadi angka), berarti ada kolom NO
+let offset = 0;
+if (row.length >= 10 && !isNaN(parseInt(row[0]))) {
+offset = 1; // Geser indeks ke kanan 1 langkah
+}
+
+// Mapping kolom dinamis:
+const tglVal = row[0 + offset];
+const invVal = row[1 + offset];
+const brgVal = row[2 + offset];
+
+// Pastikan baris memiliki data minimal (nama inventaris atau nama barang)
+if (invVal || brgVal) {
+const newId = dbRef.push().key;
+updates[newId] = {
+tanggal: this.formatDateForDb(tglVal),
+namaInventaris: (invVal || '').trim().toUpperCase(),
+namaBarang: (brgVal || '').trim().toUpperCase(),
+merk: (row[3 + offset] || '-').trim().toUpperCase(),
+spekTambahan: (row[4 + offset] || '-').trim().toUpperCase(),
+divisi: (row[5 + offset] || '').trim().toUpperCase(),
+pengguna: (row[6 + offset] || '-').trim().toUpperCase(),
+keterangan: (row[7 + offset] || '-').trim().toUpperCase(),
+noDymo: (row[8 + offset] || '-').trim().toUpperCase(),
+createdBy: this.currentUser || 'ADMIN',
+createdAt: Date.now() + count, // Tambah count agar urutan insert tetap terjaga
+updatedAt: Date.now()
+};
+count++;
+}
+});
+
+if (count > 0) {
+dbRef.update(updates)
+.then(() => {
+alert(`BERHASIL MENGIMPORT ${count} DATA PEMBELIAN!`);
+this.importModal = false;
+event.target.value = ''; // Reset input
+})
+.catch(err => alert('ERROR IMPORT: ' + err.message));
+} else {
+alert('TIDAK ADA DATA VALID UNTUK DIIMPORT. PASTIKAN FORMAT SESUAI.');
+}
+}
+});
+},
+
+// Helper pintar untuk merapikan tanggal bahasa Indonesia ke YYYY-MM-DD
+formatDateForDb(rawDate) {
+if (!rawDate) return new Date().toISOString().split('T')[0];
+let s = rawDate.toString().trim();
+if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+
+// Peta bulan Indonesia
+const indoMonths = {
+'JANUARI': '01', 'JAN': '01',
+'FEBRUARI': '02', 'FEB': '02',
+'MARET': '03', 'MAR': '03',
+'APRIL': '04', 'APR': '04',
+'MEI': '05',
+'JUNI': '06', 'JUN': '06',
+'JULI': '07', 'JUL': '07',
+'AGUSTUS': '08', 'AGT': '08', 'AUG': '08',
+'SEPTEMBER': '09', 'SEP': '09',
+'OKTOBER': '10', 'OKT': '10', 'OCT': '10',
+'NOVEMBER': '11', 'NOV': '11',
+'DESEMBER': '12', 'DES': '12', 'DEC': '12'
+};
+
+// Coba pecah format "DD Bulan YYYY" (contoh: 06 Februari 2023)
+const parts = s.split(/[\s\-/\\]+/);
+if (parts.length >= 3) {
+let d = parts[0].padStart(2, '0');
+let m = parts[1].toUpperCase();
+let y = parts[2];
+
+if (indoMonths[m]) {
+m = indoMonths[m];
+} else if (!isNaN(m)) {
+m = m.padStart(2, '0');
+}
+if (y.length === 2) y = "20" + y; // Jika tahun disingkat (23 -> 2023)
+
+return `${y}-${m}-${d}`;
+}
+
+const dObj = new Date(s);
+if (!isNaN(dObj.getTime())) {
+return dObj.toISOString().split('T')[0];
+}
+return s; 
+},
+
 exportPembelianTable(type) {
 const data = this.sortedPembelianData;
 if (data.length === 0) {
@@ -7125,43 +7371,41 @@ return;
 const title = 'LAPORAN PEMBELIAN INVENTARIS';
 const showAkun = (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN');
 
-if (type === 'xls') {
-let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"/><style>table { border-collapse: collapse; font-family: sans-serif; font-size: 11px; } th, td { border: 1px solid #000000; padding: 6px; text-align: center; vertical-align: middle; } th { background-color: #f0f0f0; font-weight: bold; font-size: 13px; }</style></head><body>';
-html += `<h3>${title}</h3>`;
-html += '<table border="1"><thead><tr>';
-html += '<th>NO</th><th>TANGGAL</th><th>KODE</th><th>NAMA BARANG</th><th>MERK</th><th>SPEK TAMBAHAN</th><th>DEVISI</th><th>USER</th><th>KETERANGAN</th><th>NO DYMO</th>';
-if (showAkun) html += '<th>AKUN</th>';
-html += '</tr></thead><tbody>';
+// Header & baris — sama persis dengan tabel di layar
+const thHead = '<th>NO</th><th>TGL PEMBELIAN</th><th>NAMA INVENTARIS</th><th>NAMA BARANG</th><th>MERK</th><th>SPEK TAMBAHAN</th><th>DEVISI</th><th>PENGGUNA</th><th>KETERANGAN</th><th>DYMO</th>'
++ (showAkun ? '<th>AKUN</th>' : '');
 
+const buildRows = () => {
+let s = '';
 data.forEach((item, idx) => {
-html += '<tr>';
-html += `<td>${idx + 1}</td>`;
-html += `<td>${this.formatDateDisplay(item.tanggal)}</td>`;
-html += `<td>${(item.kode || '-').toUpperCase()}</td>`;
-html += `<td>${(item.namaBarang || '-').toUpperCase()}</td>`;
-html += `<td>${(item.merk || '-').toUpperCase()}</td>`;
-html += `<td>${(item.spekTambahan || '-').toUpperCase()}</td>`;
-html += `<td>${(item.divisi || '-').toUpperCase()}</td>`;
-html += `<td>${(item.user || '-').toUpperCase()}</td>`;
-html += `<td>${(item.keterangan || '-').toUpperCase()}</td>`;
-html += `<td>${(item.noDymo || '-').toUpperCase()}</td>`;
-if (showAkun) html += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
-html += '</tr>';
+s += '<tr>';
+s += `<td>${idx + 1}</td>`;
+s += `<td>${this.formatDateDisplay(item.tanggal)}</td>`;
+s += `<td>${(item.namaInventaris || item.kode || '-').toUpperCase()}</td>`;
+s += `<td>${(item.namaBarang || '-').toUpperCase()}</td>`;
+s += `<td>${(item.merk || '-').toUpperCase()}</td>`;
+s += `<td>${(item.spekTambahan || '-').toUpperCase()}</td>`;
+s += `<td>${(item.divisi || '-').toUpperCase()}</td>`;
+s += `<td>${(item.pengguna || item.user || '-').toUpperCase()}</td>`;
+s += `<td>${(item.keterangan || '-').toUpperCase()}</td>`;
+s += `<td>${(item.noDymo || '-').toUpperCase()}</td>`;
+if (showAkun) s += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
+s += '</tr>';
 });
+return s;
+};
 
-html += '</tbody></table></body></html>';
-
-const uri = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(html);
-const downloadLink = document.createElement("a");
-downloadLink.href = uri;
-downloadLink.download = `laporan_pembelian_inventaris_${Date.now()}.xls`;
-document.body.appendChild(downloadLink);
-downloadLink.click();
-document.body.removeChild(downloadLink);
+if (type === 'xls') {
+let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"/><style>table{border-collapse:collapse;font-family:sans-serif;font-size:11px;} th,td{border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;} th{background:#f0f0f0;font-weight:bold;font-size:13px;}</style></head><body>';
+html += `<h3>${title}</h3><table border="1"><thead><tr>${thHead}</tr></thead><tbody>${buildRows()}</tbody></table></body></html>`;
+const a = document.createElement('a');
+a.href = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(html);
+a.download = `laporan_pembelian_inventaris_${Date.now()}.xls`;
+document.body.appendChild(a); a.click(); document.body.removeChild(a);
 
 } else if (type === 'csv') {
 let csv = [];
-let header = ['NO', 'TANGGAL', 'KODE', 'NAMA BARANG', 'MERK', 'SPEK TAMBAHAN', 'DEVISI', 'USER', 'KETERANGAN', 'NO DYMO'];
+let header = ['NO', 'TGL PEMBELIAN', 'NAMA INVENTARIS', 'NAMA BARANG', 'MERK', 'SPEK TAMBAHAN', 'DEVISI', 'PENGGUNA', 'KETERANGAN', 'DYMO'];
 if (showAkun) header.push('AKUN');
 csv.push(header.map(h => `"${h}"`).join(','));
 
@@ -7169,66 +7413,33 @@ data.forEach((item, idx) => {
 const row = [
 '"' + (idx + 1) + '"',
 '"' + this.formatDateDisplay(item.tanggal) + '"',
-'"' + (item.kode || '-').toUpperCase() + '"',
+'"' + (item.namaInventaris || item.kode || '-').toUpperCase() + '"',
 '"' + (item.namaBarang || '-').toUpperCase() + '"',
 '"' + (item.merk || '-').toUpperCase() + '"',
 '"' + (item.spekTambahan || '-').toUpperCase() + '"',
 '"' + (item.divisi || '-').toUpperCase() + '"',
-'"' + (item.user || '-').toUpperCase() + '"',
+'"' + (item.pengguna || item.user || '-').toUpperCase() + '"',
 '"' + (item.keterangan || '-').toUpperCase() + '"',
 '"' + (item.noDymo || '-').toUpperCase() + '"'
 ];
 if (showAkun) row.push('"' + (item.createdBy || '-').toUpperCase() + '"');
 csv.push(row.join(','));
 });
-
-const csvString = csv.join('\n');
-const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
-const url = URL.createObjectURL(blob);
-const downloadLink = document.createElement("a");
-downloadLink.href = url;
-downloadLink.download = `laporan_pembelian_inventaris_${Date.now()}.csv`;
-document.body.appendChild(downloadLink);
-downloadLink.click();
-document.body.removeChild(downloadLink);
+const blob = new Blob([csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = `laporan_pembelian_inventaris_${Date.now()}.csv`;
+document.body.appendChild(a); a.click(); document.body.removeChild(a);
 
 } else if (type === 'pdf') {
-const win = window.open('', '', 'height=700,width=1100');
+const win = window.open('', '', 'height=700,width=1200');
 win.document.write('<html><head><title>LAPORAN PEMBELIAN INVENTARIS</title>');
-win.document.write('<style>body{font-family:sans-serif;font-size:10px;text-transform:uppercase;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #999;padding:4px;text-align:center;vertical-align:middle;} th{background:#eee;font-weight:bold;font-size:11px;} td{font-size:10px;}</style>');
+win.document.write('<style>body{font-family:sans-serif;font-size:10px;text-transform:uppercase;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #999;padding:4px;text-align:center;vertical-align:middle;font-size:10px;} th{background:#eee;font-weight:bold;font-size:11px;}</style>');
 win.document.write('</head><body>');
-win.document.write(`<h2>${title}</h2>`);
-
-let html = '<table border="1"><thead><tr>';
-html += '<th>NO</th><th>TANGGAL</th><th>KODE</th><th>NAMA BARANG</th><th>MERK</th><th>SPEK TAMBAHAN</th><th>DEVISI</th><th>USER</th><th>KETERANGAN</th><th>NO DYMO</th>';
-if (showAkun) html += '<th>AKUN</th>';
-html += '</tr></thead><tbody>';
-
-data.forEach((item, idx) => {
-html += '<tr>';
-html += `<td>${idx + 1}</td>`;
-html += `<td>${this.formatDateDisplay(item.tanggal)}</td>`;
-html += `<td>${(item.kode || '-').toUpperCase()}</td>`;
-html += `<td>${(item.namaBarang || '-').toUpperCase()}</td>`;
-html += `<td>${(item.merk || '-').toUpperCase()}</td>`;
-html += `<td>${(item.spekTambahan || '-').toUpperCase()}</td>`;
-html += `<td>${(item.divisi || '-').toUpperCase()}</td>`;
-html += `<td>${(item.user || '-').toUpperCase()}</td>`;
-html += `<td>${(item.keterangan || '-').toUpperCase()}</td>`;
-html += `<td>${(item.noDymo || '-').toUpperCase()}</td>`;
-if (showAkun) html += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
-html += '</tr>';
-});
-
-html += '</tbody></table>';
-win.document.write(html);
+win.document.write(`<h2>${title}</h2><table border="1"><thead><tr>${thHead}</tr></thead><tbody>${buildRows()}</tbody></table>`);
 win.document.write('</body></html>');
-win.document.close();
-win.document.focus();
-setTimeout(() => {
-win.print();
-win.close();
-}, 500);
+win.document.close(); win.document.focus();
+setTimeout(() => { win.print(); win.close(); }, 500);
 }
 },
 
@@ -8023,6 +8234,136 @@ firebase.database().ref('sparepartData/' + key).remove();
 }
 },
 
+handleSparepartCsvUpload(event) {
+const file = event.target.files[0];
+if (!file) return;
+
+// Peta nama warna ke kode hex (untuk mendeteksi kolom warna dari CSV)
+const warnaMap = {
+'KUNING': '#FEF08A', 'YELLOW': '#FEF08A',
+'MERAH': '#FECACA', 'RED': '#FECACA',
+'HIJAU': '#BBF7D0', 'GREEN': '#BBF7D0',
+'BIRU': '#BFDBFE', 'BLUE': '#BFDBFE',
+'ORANYE': '#FED7AA', 'ORANGE': '#FED7AA',
+'UNGU': '#E9D5FF', 'PURPLE': '#E9D5FF',
+'ABU-ABU': '#E5E7EB', 'ABU': '#E5E7EB', 'GRAY': '#E5E7EB', 'GREY': '#E5E7EB',
+'PINK': '#FECDD3', 'PUTIH': '', 'WHITE': '', 'KOSONG': '', '': '', '-': ''
+};
+
+// Deteksi apakah sebuah nilai adalah warna (hex #... atau nama warna)
+const detectColor = (val) => {
+if (!val) return { hex: '', ket: '' };
+const v = val.toString().trim().toUpperCase();
+// Jika sudah berupa hex
+if (/^#[0-9A-F]{3,8}$/i.test(v)) return { hex: v, ket: '' };
+// Jika berisi nama warna yang dikenal
+for (let name in warnaMap) {
+if (v.includes(name) && name !== '' && name !== '-') {
+const hex = warnaMap[name];
+// Keterangan = teks setelah nama warna, atau teks itu sendiri
+const ket = v.replace(name, '').replace(/^[\s\-:=]+/, '').trim();
+return { hex, ket: ket || name };
+}
+}
+return null; // Bukan warna
+};
+
+Papa.parse(file, {
+header: false,
+skipEmptyLines: 'greedy',
+complete: (results) => {
+const rows = results.data;
+// Lewati header jika ada
+let dataRows = rows;
+if (rows.length > 0 && rows[0].join(' ').toUpperCase().match(/INVENTARIS|KODE|JENIS|LOKASI|PENGGUNA|DIVISI/)) {
+dataRows = rows.slice(1);
+}
+
+const dbRef = firebase.database().ref('sparepartData');
+const updates = {};
+let count = 0;
+
+dataRows.forEach(row => {
+// Deteksi kolom NO
+let offset = 0;
+if (row.length >= 8 && !isNaN(parseInt(row[0]))) {
+offset = 1;
+}
+
+// Mapping kolom utama:
+// 0+offset: INVENTARIS
+// 1+offset: KODE
+// 2+offset: JENIS
+// 3+offset: LOKASI
+// 4+offset: PENGGUNA
+// 5+offset: DIVISI
+// 6+offset: LOKASI TERAKHIR
+// 7+offset (opsional): WARNA / KETERANGAN WARNA
+// 8+offset (opsional): KETERANGAN WARNA (jika 7 adalah kode hex)
+const invVal = (row[0 + offset] || '').trim();
+const kodeVal = (row[1 + offset] || '').trim();
+
+if (invVal || kodeVal) {
+// Deteksi warna dari kolom tambahan
+let warna = '';
+let warnaKet = '';
+
+// Cek kolom 7+offset dan 8+offset
+const col7 = (row[7 + offset] || '').trim();
+const col8 = (row[8 + offset] || '').trim();
+
+if (col7) {
+// Cek apakah col7 adalah hex color
+if (/^#[0-9A-F]{3,8}$/i.test(col7)) {
+warna = col7.toUpperCase();
+warnaKet = col8 ? col8.toUpperCase() : '';
+} else {
+// Cek apakah col7 adalah nama warna
+const detected = detectColor(col7);
+if (detected) {
+warna = detected.hex;
+warnaKet = detected.ket || (col8 ? col8.toUpperCase() : '');
+} else {
+// Bukan warna, mungkin hanya keterangan
+warnaKet = col7.toUpperCase();
+}
+}
+}
+
+const newId = dbRef.push().key;
+updates[newId] = {
+inventaris: invVal.toUpperCase() || '-',
+kode: kodeVal.toUpperCase() || '-',
+jenis: (row[2 + offset] || 'KOMPUTER').trim().toUpperCase(),
+lokasi: (row[3 + offset] || '-').trim().toUpperCase(),
+pengguna: (row[4 + offset] || '-').trim().toUpperCase(),
+divisi: (row[5 + offset] || '-').trim().toUpperCase(),
+lokasiTerakhir: (row[6 + offset] || '-').trim().toUpperCase(),
+warna: warna,
+warnaKet: warnaKet,
+createdBy: this.currentUser || 'ADMIN',
+createdAt: Date.now() + count,
+updatedAt: Date.now()
+};
+count++;
+}
+});
+
+if (count > 0) {
+dbRef.update(updates)
+.then(() => {
+alert(`BERHASIL MENGIMPORT ${count} DATA SPAREPART!`);
+this.importSparepartModal = false;
+event.target.value = '';
+})
+.catch(err => alert('ERROR IMPORT: ' + err.message));
+} else {
+alert('TIDAK ADA DATA VALID UNTUK DIIMPORT. PASTIKAN FORMAT SESUAI.');
+}
+}
+});
+},
+
 get sortedSparepartData() {
 let list = [];
 const role = (this.currentUserRole || '').toUpperCase();
@@ -8045,7 +8386,8 @@ continue;
 }
 list.push({ firebaseKey: key, ...item });
 }
-list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+// Urutkan dari data paling lama ke terbaru (nomer 1 CSV = nomer 1 tabel)
+list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 return list;
 },
 
