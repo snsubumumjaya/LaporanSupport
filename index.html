@@ -1334,15 +1334,10 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </div>
 </div>
 
-<!-- Filter Operator Khusus Role Manajemen & Admin pada Menu Maintance -->
-<div x-show="currentUserRole === 'MANAJEMEN' || currentUserRole === 'ADMIN'" class="bg-white p-4 rounded-2xl border border-zinc-200/80 shadow-xs flex items-center justify-center space-x-3 text-xs">
-<span class="font-semibold text-zinc-500 uppercase">FILTER AKUN OPERATOR:</span>
-<select x-model="filterOperator" class="bg-zinc-100 border border-zinc-200 rounded-xl px-4 py-2 font-bold text-zinc-800 outline-none uppercase">
-<option value="ALL">SEMUA OPERATOR</option>
-<template x-for="op in getRegisteredOperators()" :key="op">
-<option :value="op" x-text="op"></option>
-</template>
-</select>
+<!-- Info Data Bersama Maintance -->
+<div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl shadow-xs flex items-center justify-center gap-2 text-xs">
+<i data-lucide="users-round" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+<span class="font-bold text-emerald-800 uppercase">DATA BERSAMA — SELURUH DATA MAINTANCE DAPAT DILIHAT & DIKELOLA OLEH SEMUA AKUN.</span>
 </div>
 
 <!-- Pilihan Lokasi Maintance (MEIKO / JUANDA) -->
@@ -1634,20 +1629,24 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </div>
 </div>
 
-<!-- Filter Operator Khusus Role Manajemen & Admin pada Menu UPS -->
-<div x-show="currentUserRole === 'MANAJEMEN' || currentUserRole === 'ADMIN'" class="bg-white p-4 rounded-2xl border border-zinc-200/80 shadow-xs flex items-center justify-center space-x-3 text-xs">
-<span class="font-semibold text-zinc-500 uppercase">FILTER AKUN OPERATOR:</span>
-<select x-model="filterOperator" class="bg-zinc-100 border border-zinc-200 rounded-xl px-4 py-2 font-bold text-zinc-800 outline-none uppercase">
-<option value="ALL">SEMUA OPERATOR</option>
-<template x-for="op in getRegisteredOperators()" :key="op">
-<option :value="op" x-text="op"></option>
+<!-- Info Data Bersama UPS -->
+<div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl shadow-xs flex items-center justify-center gap-2 text-xs">
+<i data-lucide="users-round" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+<span class="font-bold text-emerald-800 uppercase">DATA BERSAMA — SELURUH DATA UPS DAPAT DILIHAT & DIKELOLA OLEH SEMUA AKUN.</span>
+</div>
+
+<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
+<div class="flex items-center justify-between mb-4 pb-3 border-b border-zinc-100">
+<h3 class="text-base font-bold text-zinc-900">TABEL DATA UPS</h3>
+<div class="flex items-center space-x-2 bg-zinc-100 px-3 py-1.5 rounded-xl text-xs">
+<span class="font-semibold text-zinc-500 uppercase">TAHUN:</span>
+<select x-model="filterUpsTahun" class="bg-transparent outline-none font-mono font-bold text-zinc-800 text-xs uppercase">
+<template x-for="yr in [2024, 2025, 2026, 2027, 2028, 2029, 2030]" :key="yr">
+<option :value="yr" x-text="yr" :selected="filterUpsTahun == yr"></option>
 </template>
 </select>
 </div>
 
-<div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
-<div class="flex items-center justify-between mb-4">
-<h3 class="text-base font-bold text-zinc-900">TABEL DATA UPS</h3>
 <span class="text-xs bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-lg font-semibold" x-text="'MENAMPILKAN ' + sortedUpsData.length + ' DATA'"></span>
 </div>
 <div class="overflow-x-auto w-full">
@@ -1692,7 +1691,9 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <div class="flex items-center justify-center gap-2">
 <div class="flex flex-col items-center gap-0.5">
 <template x-for="(dt, di) in getBateraiList(item)" :key="di">
-<span class="text-[11px] whitespace-nowrap" x-text="formatDateDisplay(dt)"></span>
+<span class="text-[11px] whitespace-nowrap px-1.5 py-0.5 rounded-md transition-colors"
+:class="(dt || '').startsWith(filterUpsTahun) ? 'bg-blue-100 text-blue-800 font-bold border border-blue-200' : ''"
+x-text="formatDateDisplay(dt)"></span>
 </template>
 <span x-show="getBateraiList(item).length === 0" class="text-zinc-400">-</span>
 </div>
@@ -1708,7 +1709,7 @@ x-text="getBateraiList(item).length"></span>
 </td>
 <template x-for="m in ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agt', 'sep', 'okt', 'nov', 'des']">
 <td class="py-3 px-1 border-r border-zinc-200 text-center">
-<input type="text" :value="item.months && item.months[m] ? item.months[m] : ''" @blur="updateUpsMonthText(item.firebaseKey, m, $event.target.value)" :readonly="currentUserRole === 'MANAJEMEN'" :class="currentUserRole === 'MANAJEMEN' ? 'bg-transparent text-zinc-800' : 'bg-zinc-50 focus:bg-white'" class="w-12 text-center border border-zinc-200 rounded px-1 py-1 text-[11px] font-mono uppercase outline-none" placeholder="-">
+<input type="text" :value="getUpsMonthValue(item, m)" @blur="updateUpsMonthText(item.firebaseKey, m, $event.target.value)" :readonly="currentUserRole === 'MANAJEMEN'" :class="currentUserRole === 'MANAJEMEN' ? 'bg-transparent text-zinc-800' : 'bg-zinc-50 focus:bg-white'" class="w-12 text-center border border-zinc-200 rounded px-1 py-1 text-[11px] font-mono uppercase outline-none" placeholder="-">
 </td>
 </template>
 <td x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-2 border-r border-zinc-200 font-semibold text-zinc-600" x-text="(item.createdBy || '-').toUpperCase()"></td>
@@ -1778,15 +1779,10 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 </div>
 </div>
 
-<!-- Filter Operator Khusus Role Manajemen & Admin pada Menu Sparepart -->
-<div x-show="currentUserRole === 'MANAJEMEN' || currentUserRole === 'ADMIN'" class="bg-white p-4 rounded-2xl border border-zinc-200/80 shadow-xs flex items-center justify-center space-x-3 text-xs">
-<span class="font-semibold text-zinc-500 uppercase">FILTER AKUN OPERATOR:</span>
-<select x-model="filterOperator" class="bg-zinc-100 border border-zinc-200 rounded-xl px-4 py-2 font-bold text-zinc-800 outline-none uppercase">
-<option value="ALL">SEMUA OPERATOR</option>
-<template x-for="op in getRegisteredOperators()" :key="op">
-<option :value="op" x-text="op"></option>
-</template>
-</select>
+<!-- Info Data Bersama Sparepart -->
+<div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl shadow-xs flex items-center justify-center gap-2 text-xs">
+<i data-lucide="users-round" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+<span class="font-bold text-emerald-800 uppercase">DATA BERSAMA — SELURUH DATA SPAREPART DAPAT DILIHAT & DIKELOLA OLEH SEMUA AKUN.</span>
 </div>
 
 <div class="bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-xs">
@@ -4316,6 +4312,7 @@ upsPengguna: '',
 upsDivisi: '',
 upsLokasiTerakhir: '',
 upsPergantianBaterai: new Date().toISOString().split('T')[0],
+filterUpsTahun: new Date().getFullYear().toString(),
 
 // ===== KELOLA RIWAYAT PERGANTIAN BATERAI UPS =====
 bateraiModal: false,
@@ -4721,7 +4718,7 @@ return;
 const tahun = this.filterMaintanceTahun || new Date().getFullYear();
 const lokasi = this.filterMaintanceLokasi || 'MEIKO';
 const title = 'LAPORAN MAINTANCE ' + lokasi + ' TAHUN ' + tahun;
-const showAkun = (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN');
+const showAkun = false; // DATA BERSAMA: kolom akun tidak ditampilkan di export
 const months = ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agt', 'sep', 'okt', 'nov', 'des'];
 const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGT', 'SEP', 'OKT', 'NOV', 'DES'];
 
@@ -5222,25 +5219,11 @@ return (a.kode || '').localeCompare(b.kode || '');
 },
 
 get sortedMaintanceData() {
+// DATA BERSAMA: tidak difilter per akun
 let list = [];
-const role = (this.currentUserRole || '').toUpperCase();
-const user = (this.currentUser || '').toUpperCase();
-
 for(let key in this.maintanceData) {
 const item = this.maintanceData[key];
 if (!this.matchGlobal(item, ['kode', 'jenis', 'keterangan', 'divisi', 'pengguna', 'createdBy'])) continue;
-if (!this.isCreatorActive(item.createdBy)) continue;
-if (role === 'OPERATOR') {
-if (item.createdBy && item.createdBy.toUpperCase() !== user) {
-continue;
-}
-} else if (role === 'MANAJEMEN' || role === 'ADMIN') {
-if (this.filterOperator && this.filterOperator !== 'ALL') {
-if (!item.createdBy || item.createdBy.toUpperCase() !== this.filterOperator.toUpperCase()) {
-continue;
-}
-}
-}
 if (this.filterMaintanceTahun) {
 const itemYear = item.createdAt ? new Date(item.createdAt).getFullYear().toString() : new Date().getFullYear().toString();
 if (itemYear !== this.filterMaintanceTahun.toString()) {
@@ -5423,25 +5406,11 @@ return { firebaseKey: item.firebaseKey, ...full };
 },
 
 get sortedUpsData() {
+// DATA BERSAMA: tidak difilter per akun
 let list = [];
-const role = (this.currentUserRole || '').toUpperCase();
-const user = (this.currentUser || '').toUpperCase();
-
 for(let key in this.upsData) {
 const item = this.upsData[key];
 if (!this.matchGlobal(item, ['kodeInventaris', 'tahun', 'lokasi', 'pengguna', 'divisi', 'lokasiTerakhir', 'createdBy'])) continue;
-if (!this.isCreatorActive(item.createdBy)) continue;
-if (role === 'OPERATOR') {
-if (item.createdBy && item.createdBy.toUpperCase() !== user) {
-continue;
-}
-} else if (role === 'MANAJEMEN' || role === 'ADMIN') {
-if (this.filterOperator && this.filterOperator !== 'ALL') {
-if (!item.createdBy || item.createdBy.toUpperCase() !== this.filterOperator.toUpperCase()) {
-continue;
-}
-}
-}
 list.push({ firebaseKey: key, ...item });
 }
 // Urutkan sesuai urutan input: data LAMA di atas, data BARU masuk ke nomor berikutnya
@@ -7031,7 +7000,7 @@ const data = this.sortedBackupDetail;
 if (data.length === 0) { alert('TIDAK ADA DATA BACKUP UNTUK DIEXPORT!'); return; }
 const u = this.selectedBackupUser || {};
 const title = 'LAPORAN BACKUP DATA - ' + (u.namaUser || '-') + ' (' + (u.lokasi || '-') + ')';
-const showAkun = (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN');
+const showAkun = false; // DATA BERSAMA: kolom akun tidak ditampilkan di export
 
 const buildRows = (tdOpen) => {
 let s = '';
@@ -7092,25 +7061,11 @@ setTimeout(() => { win.print(); win.close(); }, 500);
 
 // Pembelian Inventaris Actions
 get sortedPembelianData() {
+// DATA BERSAMA: tidak difilter per akun
 let list = [];
-const role = (this.currentUserRole || '').toUpperCase();
-const user = (this.currentUser || '').toUpperCase();
-
 for(let key in this.pembelianData) {
 const item = this.pembelianData[key];
-if (!this.matchGlobal(item, ['tanggal', 'kode', 'namaBarang', 'merk', 'spekTambahan', 'divisi', 'user', 'keterangan', 'noDymo', 'createdBy'])) continue;
-if (!this.isCreatorActive(item.createdBy)) continue;
-if (role === 'OPERATOR') {
-if (item.createdBy && item.createdBy.toUpperCase() !== user) {
-continue;
-}
-} else if (role === 'MANAJEMEN' || role === 'ADMIN') {
-if (this.filterOperator && this.filterOperator !== 'ALL') {
-if (!item.createdBy || item.createdBy.toUpperCase() !== this.filterOperator.toUpperCase()) {
-continue;
-}
-}
-}
+if (!this.matchGlobal(item, ['tanggal', 'kode', 'namaBarang', 'merk', 'spekTambahan', 'divisi', 'user', 'keterangan', 'noDymo', 'createdBy', 'namaInventaris', 'pengguna', 'noDymo'])) continue;
 if (this.filterPembelianDivisi && this.filterPembelianDivisi !== 'ALL') {
 if ((item.divisi || '').toUpperCase() !== this.filterPembelianDivisi.toUpperCase()) {
 continue;
@@ -7369,7 +7324,7 @@ alert('TIDAK ADA DATA PEMBELIAN UNTUK DIEXPORT!');
 return;
 }
 const title = 'LAPORAN PEMBELIAN INVENTARIS';
-const showAkun = (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN');
+const showAkun = false; // DATA BERSAMA: kolom akun tidak ditampilkan di export
 
 // Header & baris — sama persis dengan tabel di layar
 const thHead = '<th>NO</th><th>TGL PEMBELIAN</th><th>NAMA INVENTARIS</th><th>NAMA BARANG</th><th>MERK</th><th>SPEK TAMBAHAN</th><th>DEVISI</th><th>PENGGUNA</th><th>KETERANGAN</th><th>DYMO</th>'
@@ -8003,11 +7958,7 @@ setTimeout(() => { win.print(); win.close(); }, 500);
 }
 },
 
-updateUpsMonthText(key, monthKey, val) {
-if (this.currentUserRole === 'MANAJEMEN') return;
-const dbRef = firebase.database().ref('upsData/' + key + '/months');
-dbRef.update({ [monthKey]: (val || '').trim().toUpperCase() }).catch(err => alert('ERROR: ' + err.message));
-},
+
 
 // UPS Actions
 openAddUpsModal() {
@@ -8089,6 +8040,76 @@ deleteUps(key) {
 if (confirm('HAPUS DATA LAPORAN UPS INI?')) {
 firebase.database().ref('upsData/' + key).remove();
 }
+},
+
+getUpsMonthValue(item, m) {
+const yr = this.filterUpsTahun.toString();
+
+// Prioritas 1: format baru per-tahun (months_2026, months_2025, dst.)
+if (item['months_' + yr]) {
+const val = item['months_' + yr][m];
+if (val !== undefined && val !== null) return String(val).trim();
+}
+
+// Prioritas 2: fallback ke field `months` lama
+// Data lama dianggap milik tahun yang tersimpan di field `tahun`, ATAU
+// jika tahun tidak ada, dianggap valid untuk semua tahun (backward compat)
+if (item.months) {
+const val = item.months[m];
+if (val !== undefined && val !== null && String(val).trim() !== '') {
+// Jika tahun item cocok dengan filter ATAU item tidak punya field tahun
+const itemYr = (item.tahun || '').toString();
+if (!itemYr || itemYr === yr) {
+return String(val).trim();
+}
+}
+}
+return '';
+},
+
+// Migrasi data bulan lama (months) ke format baru (months_{tahun})
+migrasiUpsMonths() {
+const yr = this.filterUpsTahun.toString();
+const konfirm = confirm(
+`MIGRASI DATA BULAN UPS?\n\nData di kolom JAN-DES yang tersimpan di field "months" (format lama) akan dipindahkan ke "months_${yr}".\n\nLakukan sekarang?`
+);
+if (!konfirm) return;
+
+const db = firebase.database();
+const updates = {};
+let count = 0;
+
+for (const key in this.upsData) {
+const item = this.upsData[key];
+// Hanya migrasi jika ada data months lama DAN belum ada months_{tahun}
+if (item.months && !item['months_' + yr]) {
+const hasData = Object.values(item.months).some(v => v !== undefined && v !== null && String(v).trim() !== '');
+if (hasData) {
+updates['upsData/' + key + '/months_' + yr] = item.months;
+count++;
+}
+}
+}
+
+if (count === 0) {
+alert('TIDAK ADA DATA LAMA UNTUK DIMIGRASI,\natau semua data sudah dimigrasi sebelumnya.');
+return;
+}
+
+db.ref().update(updates)
+.then(() => alert(`MIGRASI SELESAI! ${count} DATA BERHASIL DIPINDAHKAN KE TAHUN ${yr}.`))
+.catch(err => alert('ERROR MIGRASI: ' + err.message));
+},
+
+updateUpsMonthText(key, monthKey, val) {
+if (this.currentUserRole === 'MANAJEMEN') return;
+const yr = this.filterUpsTahun.toString();
+const cleaned = (val || '').trim().toUpperCase();
+const dbRef = firebase.database().ref('upsData/' + key);
+
+// Simpan ke months_{tahun} sebagai format baru
+dbRef.child('months_' + yr).update({ [monthKey]: cleaned })
+.catch(err => alert('ERROR: ' + err.message));
 },
 
 // ===== RIWAYAT PERGANTIAN BATERAI =====
@@ -8365,25 +8386,11 @@ alert('TIDAK ADA DATA VALID UNTUK DIIMPORT. PASTIKAN FORMAT SESUAI.');
 },
 
 get sortedSparepartData() {
+// DATA BERSAMA: tidak difilter per akun
 let list = [];
-const role = (this.currentUserRole || '').toUpperCase();
-const user = (this.currentUser || '').toUpperCase();
-
 for(let key in this.sparepartData) {
 const item = this.sparepartData[key];
 if (!this.matchGlobal(item, ['inventaris', 'kode', 'jenis', 'lokasi', 'pengguna', 'divisi', 'lokasiTerakhir', 'createdBy'])) continue;
-if (!this.isCreatorActive(item.createdBy)) continue;
-if (role === 'OPERATOR') {
-if (item.createdBy && item.createdBy.toUpperCase() !== user) {
-continue;
-}
-} else if (role === 'MANAJEMEN' || role === 'ADMIN') {
-if (this.filterOperator && this.filterOperator !== 'ALL') {
-if (!item.createdBy || item.createdBy.toUpperCase() !== this.filterOperator.toUpperCase()) {
-continue;
-}
-}
-}
 list.push({ firebaseKey: key, ...item });
 }
 // Urutkan dari data paling lama ke terbaru (nomer 1 CSV = nomer 1 tabel)
@@ -8412,9 +8419,9 @@ alert('TIDAK ADA DATA SPAREPART UNTUK DIEXPORT!');
 return;
 }
 const title = 'LAPORAN SPAREPART KOMPUTER';
-const showAkun = (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN');
+const showAkun = false; // DATA BERSAMA: kolom akun tidak ditampilkan di export
 
-const head = '<tr><th>NO</th><th>INVENTARIS</th><th>KODE</th><th>JENIS</th><th>LOKASI</th><th>PENGGUNA</th><th>DIVISI</th><th>LOKASI TERAKHIR</th><th>KETERANGAN WARNA</th>'
+const head = '<tr><th>NO</th><th>INVENTARIS</th><th>KODE</th><th>JENIS</th><th>LOKASI</th><th>PENGGUNA</th><th>DIVISI</th><th>LOKASI TERAKHIR</th>'
 + (showAkun ? '<th>AKUN</th>' : '') + '</tr>';
 
 // Legenda warna yang dipakai
@@ -8436,7 +8443,6 @@ s += `<td${bg}>${(item.lokasi || '-').toUpperCase()}</td>`;
 s += `<td${bg}>${(item.pengguna || '-').toUpperCase()}</td>`;
 s += `<td${bg}>${(item.divisi || '-').toUpperCase()}</td>`;
 s += `<td${bg}>${(item.lokasiTerakhir || '-').toUpperCase()}</td>`;
-s += `<td${bg}>${(item.warnaKet || '-').toUpperCase()}</td>`;
 if (showAkun) s += `<td${bg}>${(item.createdBy || '-').toUpperCase()}</td>`;
 s += '</tr>';
 });
@@ -8465,10 +8471,9 @@ document.body.appendChild(a); a.click(); document.body.removeChild(a);
 
 } else if (type === 'csv') {
 let csv = [];
-let header = ['NO', 'INVENTARIS', 'KODE', 'JENIS', 'LOKASI', 'PENGGUNA', 'DIVISI', 'LOKASI TERAKHIR', 'KETERANGAN WARNA', 'KODE WARNA'];
+let header = ['NO', 'INVENTARIS', 'KODE', 'JENIS', 'LOKASI', 'PENGGUNA', 'DIVISI', 'LOKASI TERAKHIR'];
 if (showAkun) header.push('AKUN');
 csv.push(header.map(h => `"${h}"`).join(','));
-
 data.forEach((item, idx) => {
 const row = [
 '"' + (idx + 1) + '"',
@@ -8509,18 +8514,46 @@ if (data.length === 0) {
 alert('TIDAK ADA DATA UPS UNTUK DIEXPORT!');
 return;
 }
-const title = 'LAPORAN DATA UPS';
+const selectedYear = (this.filterUpsTahun || new Date().getFullYear()).toString();
+const title = 'LAPORAN DATA UPS TAHUN ' + selectedYear;
+const showAkun = false; // DATA BERSAMA: kolom akun tidak ditampilkan di export
 
 const months = ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agt', 'sep', 'okt', 'nov', 'des'];
 const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGT', 'SEP', 'OKT', 'NOV', 'DES'];
 
+const getBatList = (item) => {
+if (Array.isArray(item.pergantianBateraiList)) return item.pergantianBateraiList.filter(Boolean);
+return item.pergantianBaterai ? [item.pergantianBaterai] : [];
+};
+
+const buildBatHtml = (item) => {
+const list = getBatList(item);
+if (list.length === 0) return '-';
+return list.map(dt => {
+const isYearMatch = (dt || '').startsWith(selectedYear);
+const style = isYearMatch
+? 'display:inline-block;margin:1px 2px;padding:2px 6px;border-radius:4px;background:#DBEAFE;border:1px solid #93C5FD;color:#1D4ED8;font-weight:700;'
+: 'display:inline-block;margin:1px 2px;padding:2px 6px;border-radius:4px;background:#F4F4F5;border:1px solid #E4E4E7;color:#3F3F46;';
+return `<span style="${style}">${this.formatDateDisplay(dt)}</span>`;
+}).join(' ');
+};
+
+const buildBatCsv = (item) => {
+const list = getBatList(item);
+if (list.length === 0) return '-';
+return list.map(dt => {
+const isYearMatch = (dt || '').startsWith(selectedYear);
+return this.formatDateDisplay(dt) + (isYearMatch ? ' [TAHUN ' + selectedYear + ']' : '');
+}).join(', ');
+};
+
 if (type === 'xls') {
-let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"/><style>table { border-collapse: collapse; font-family: sans-serif; font-size: 11px; } th, td { border: 1px solid #000000; padding: 6px; text-align: center; vertical-align: middle; } th { background-color: #f0f0f0; font-weight: bold; font-size: 13px; }</style></head><body>';
-html += `<h3>${title}</h3>`;
+let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"/><style>table { border-collapse: collapse; font-family: sans-serif; font-size: 11px; } th, td { border: 1px solid #000000; padding: 6px; text-align: center; vertical-align: middle; } th { background-color: #f0f0f0; font-weight: bold; font-size: 13px; } .legend{font-size:10px;font-weight:bold;margin:0 0 8px 0;color:#1D4ED8;} .legend .box{display:inline-block;width:11px;height:11px;background:#DBEAFE;border:1px solid #93C5FD;vertical-align:middle;margin-right:4px;} </style></head><body>';
+html += `<h3>${title}</h3><p class="legend"><span class="box"></span>TANGGAL PERGANTIAN BATERAI TAHUN ${selectedYear}</p>`;
 html += '<table border="1"><thead><tr>';
 html += '<th>NO</th><th>KODE INVENTARIS</th><th>TAHUN</th><th>LOKASI</th><th>PENGGUNA</th><th>DIVISI</th><th>LOKASI TERAKHIR</th><th>PERGANTIAN BATERAI</th>';
 monthNames.forEach(m => { html += `<th>${m}</th>`; });
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
+if (showAkun) {
 html += '<th>AKUN</th>';
 }
 html += '</tr></thead><tbody>';
@@ -8534,12 +8567,12 @@ html += `<td>${(item.lokasi || '-').toUpperCase()}</td>`;
 html += `<td>${(item.pengguna || '-').toUpperCase()}</td>`;
 html += `<td>${(item.divisi || '-').toUpperCase()}</td>`;
 html += `<td>${(item.lokasiTerakhir || '-').toUpperCase()}</td>`;
-html += `<td>-</td>`;
+html += `<td>${buildBatHtml(item)}</td>`;
 months.forEach(m => {
-const val = (item.months && item.months[m]) ? String(item.months[m]).trim() : '';
+const val = this.getUpsMonthValue(item, m);
 html += `<td>${val ? val.toUpperCase() : '-'}</td>`;
 });
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
+if (showAkun) {
 html += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
 }
 html += '</tr>';
@@ -8550,7 +8583,7 @@ html += '</tbody></table></body></html>';
 const uri = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(html);
 const downloadLink = document.createElement("a");
 downloadLink.href = uri;
-downloadLink.download = `laporan_ups_${Date.now()}.xls`;
+downloadLink.download = `laporan_ups_${selectedYear}_${Date.now()}.xls`;
 document.body.appendChild(downloadLink);
 downloadLink.click();
 document.body.removeChild(downloadLink);
@@ -8558,7 +8591,7 @@ document.body.removeChild(downloadLink);
 } else if (type === 'csv') {
 let csv = [];
 let header = ['NO', 'KODE INVENTARIS', 'TAHUN', 'LOKASI', 'PENGGUNA', 'DIVISI', 'LOKASI TERAKHIR', 'PERGANTIAN BATERAI', ...monthNames];
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') header.push('AKUN');
+if (showAkun) header.push('AKUN');
 csv.push(header.map(h => `"${h}"`).join(','));
 
 data.forEach((item, idx) => {
@@ -8574,10 +8607,10 @@ idx + 1,
 '"' + batList + '"'
 ];
 months.forEach(m => {
-const val = (item.months && item.months[m]) ? String(item.months[m]).trim() : '';
+const val = this.getUpsMonthValue(item, m);
 row.push('"' + (val ? val.toUpperCase() : '-') + '"');
 });
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
+if (showAkun) {
 row.push('"' + (item.createdBy || '-').toUpperCase() + '"');
 }
 csv.push(row.join(','));
@@ -8588,7 +8621,7 @@ const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
 const url = URL.createObjectURL(blob);
 const downloadLink = document.createElement("a");
 downloadLink.href = url;
-downloadLink.download = `laporan_ups_${Date.now()}.csv`;
+downloadLink.download = `laporan_ups_${selectedYear}_${Date.now()}.csv`;
 document.body.appendChild(downloadLink);
 downloadLink.click();
 document.body.removeChild(downloadLink);
@@ -8596,20 +8629,20 @@ document.body.removeChild(downloadLink);
 } else if (type === 'pdf') {
 const win = window.open('', '', 'height=700,width=1000');
 win.document.write('<html><head><title>LAPORAN DATA UPS</title>');
-win.document.write('<style>body{font-family:sans-serif;font-size:10px;text-transform:uppercase;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #999;padding:4px;text-align:center;vertical-align:middle;} th{background:#eee;font-weight:bold;font-size:11px;} td{font-size:10px;}</style>');
+win.document.write('<style>body{font-family:sans-serif;font-size:10px;text-transform:uppercase;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #999;padding:4px;text-align:center;vertical-align:middle;} th{background:#eee;font-weight:bold;font-size:11px;} td{font-size:10px;} .legend{font-size:10px;font-weight:bold;margin:0 0 8px 0;color:#1D4ED8;} .legend .box{display:inline-block;width:11px;height:11px;background:#DBEAFE;border:1px solid #93C5FD;vertical-align:middle;margin-right:4px;} @media print { span{ -webkit-print-color-adjust: exact; print-color-adjust: exact; } }</style>');
 win.document.write('</head><body>');
-win.document.write(`<h2>${title}</h2>`);
+win.document.write(`<h2>${title}</h2><p class="legend"><span class="box"></span>TANGGAL PERGANTIAN BATERAI TAHUN ${selectedYear}</p>`);
 
 let html = '<table border="1"><thead><tr>';
 html += '<th>NO</th><th>KODE INVENTARIS</th><th>TAHUN</th><th>LOKASI</th><th>PENGGUNA</th><th>DIVISI</th><th>LOKASI TERAKHIR</th><th>PERGANTIAN BATERAI</th>';
 monthNames.forEach(m => { html += `<th>${m}</th>`; });
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
+if (showAkun) {
 html += '<th>AKUN</th>';
 }
 html += '</tr></thead><tbody>';
 
 data.forEach((item, idx) => {
-const batList = Array.isArray(item.pergantianBateraiList) ? item.pergantianBateraiList.map(d => this.formatDateDisplay(d)).join(', ') : this.formatDateDisplay(item.pergantianBaterai);
+const batList = buildBatHtml(item);
 html += '<tr>';
 html += `<td>${idx + 1}</td>`;
 html += `<td>${(item.kodeInventaris || '-').toUpperCase()}</td>`;
@@ -8620,10 +8653,10 @@ html += `<td>${(item.divisi || '-').toUpperCase()}</td>`;
 html += `<td>${(item.lokasiTerakhir || '-').toUpperCase()}</td>`;
 html += `<td>${batList}</td>`;
 months.forEach(m => {
-const val = (item.months && item.months[m]) ? String(item.months[m]).trim() : '';
+const val = this.getUpsMonthValue(item, m);
 html += `<td>${val ? val.toUpperCase() : '-'}</td>`;
 });
-if (this.currentUserRole === 'ADMIN' || this.currentUserRole === 'MANAJEMEN') {
+if (showAkun) {
 html += `<td>${(item.createdBy || '-').toUpperCase()}</td>`;
 }
 html += '</tr>';
