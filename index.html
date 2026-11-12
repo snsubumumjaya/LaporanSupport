@@ -918,7 +918,7 @@ TAMBAH AKUN
 <th class="py-3 px-3 text-right truncate">AKSI</th>
 </tr>
 </thead>
-<tbody class="divide-y divide-zinc-100 text-sm" x-init="$watch('systemUsers', () => setTimeout(() => lucide.createIcons(), 50))">
+<tbody class="divide-y divide-zinc-100 text-sm" x-init="$watch('systemUsers', () => $nextTick(() => lucide.createIcons()))">
 <template x-for="usr in filteredSystemUsers" :key="usr.firebaseKey">
 <tr class="hover:bg-zinc-50/60 transition" :class="(usr.status || 'AKTIF').toUpperCase() !== 'AKTIF' ? 'opacity-60 bg-rose-50/40' : ''">
 <td class="py-3.5 px-3 font-semibold text-zinc-900 text-xs truncate" x-text="(usr.username || '-').toUpperCase()"></td>
@@ -1020,7 +1020,7 @@ TAMBAH USER
 </table>
 </div>
 
-<div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 mt-4 border-t border-zinc-100 text-xs text-zinc-500" x-show="totalUsersCount > 0" x-init="$watch('paginatedUsersList', () => setTimeout(() => lucide.createIcons(), 50))">
+<div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 mt-4 border-t border-zinc-100 text-xs text-zinc-500" x-show="totalUsersCount > 0" x-init="$watch('paginatedUsersList', () => $nextTick(() => lucide.createIcons()))">
 <div>
 MENAMPILKAN <span class="font-bold text-zinc-900" x-text="showingRangeStart"></span> - <span class="font-bold text-zinc-900" x-text="showingRangeEnd"></span> DARI <span class="font-bold text-zinc-900" x-text="totalUsersCount"></span> DATA
 </div>
@@ -1272,7 +1272,7 @@ TAMBAH BARANG
 </table>
 </div>
 
-<div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 mt-4 border-t border-zinc-100 text-xs text-zinc-500" x-show="totalInventarisCount > 0" x-init="$watch('paginatedInventarisList', () => setTimeout(() => lucide.createIcons(), 50))">
+<div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 mt-4 border-t border-zinc-100 text-xs text-zinc-500" x-show="totalInventarisCount > 0" x-init="$watch('paginatedInventarisList', () => $nextTick(() => lucide.createIcons()))">
 <div>
 MENAMPILKAN <span class="font-bold text-zinc-900" x-text="showingInventarisStart"></span> - <span class="font-bold text-zinc-900" x-text="showingInventarisEnd"></span> DARI <span class="font-bold text-zinc-900" x-text="totalInventarisCount"></span> DATA
 </div>
@@ -4532,7 +4532,7 @@ this.penangananCurrentPage = 1;
 this.inventarisCurrentPage = 1;
 this.armadaCurrentPage = 1;
 this.aparCurrentPage = 1;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 },
 
 get globalSearchPlaceholder() {
@@ -4605,6 +4605,13 @@ get filteredSystemUsersCount() {
 return this.filteredSystemUsers.length;
 },
 
+// Debounce lucide.createIcons agar tidak dipanggil berulang-ulang
+_iconTimer: null,
+refreshIcons() {
+if (this._iconTimer) clearTimeout(this._iconTimer);
+this._iconTimer = setTimeout(() => lucide.createIcons(), 150);
+},
+
 // Tanggal hari ini (format Indonesia)
 get todayId() {
 const now = new Date();
@@ -4618,15 +4625,13 @@ lucide.createIcons();
 this.initFirebaseData();
 // Pantau perubahan status akun: jika dinonaktifkan/dihapus -> paksa logout
 this.$watch('systemUsers', () => setTimeout(() => this.ensureActiveSession(), 150));
-this.$watch('filterDateStart', () => setTimeout(() => lucide.createIcons(), 50));
-this.$watch('filterDateEnd', () => setTimeout(() => lucide.createIcons(), 50));
+this.$watch('filterDateStart', () => this.refreshIcons());
+this.$watch('filterDateEnd', () => this.refreshIcons());
 this.$watch('activeTab', () => {
-setTimeout(() => {
-lucide.createIcons();
+this.refreshIcons();
 if(this.activeTab === 'dashboard') {
-this.renderDashboardChart();
+setTimeout(() => this.renderDashboardChart(), 100);
 }
-}, 50);
 });
 },
 
@@ -4659,7 +4664,7 @@ localStorage.setItem('monodash_logged', 'true');
 localStorage.setItem('monodash_user', u);
 localStorage.setItem('monodash_role', role);
 this.loginError = '';
-setTimeout(() => lucide.createIcons(), 100);
+this.refreshIcons();
 } else {
 this.loginError = 'USERNAME ATAU PASSWORD SALAH!';
 }
@@ -6012,7 +6017,7 @@ const db = firebase.database();
 db.ref('users').on('value', (snapshot) => {
 this.users = snapshot.val() || {};
 this.loading = false;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 }, (err) => {
 this.errorMsg = "GAGAL MEMUAT DATA USER: " + err.message;
 });
@@ -6020,7 +6025,7 @@ this.errorMsg = "GAGAL MEMUAT DATA USER: " + err.message;
 db.ref('inventaris').on('value', (snapshot) => {
 this.inventaris = snapshot.val() || {};
 this.loading = false;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 }, (err) => {
 this.errorMsg = "GAGAL MEMUAT DATA INVENTARIS: " + err.message;
 });
@@ -6028,7 +6033,7 @@ this.errorMsg = "GAGAL MEMUAT DATA INVENTARIS: " + err.message;
 db.ref('penanganans').on('value', (snapshot) => {
 this.penanganans = snapshot.val() || {};
 this.loading = false;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 }, (err) => {
 this.errorMsg = "GAGAL MEMUAT DATA PENANGANAN: " + err.message;
 });
@@ -6036,7 +6041,7 @@ this.errorMsg = "GAGAL MEMUAT DATA PENANGANAN: " + err.message;
 db.ref('laporanPenanganans').on('value', (snapshot) => {
 this.laporanPenanganans = snapshot.val() || {};
 this.loading = false;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 }, (err) => {
 this.errorMsg = "GAGAL MEMUAT LAPORAN PENANGANAN: " + err.message;
 });
@@ -6044,7 +6049,7 @@ this.errorMsg = "GAGAL MEMUAT LAPORAN PENANGANAN: " + err.message;
 db.ref('laporanPenangananLuar').on('value', (snapshot) => {
 this.laporanPenangananLuar = snapshot.val() || {};
 this.loading = false;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 }, (err) => {
 this.errorMsg = "GAGAL MEMUAT LAPORAN PENANGANAN DILUAR JAM KERJA: " + err.message;
 });
@@ -6052,7 +6057,7 @@ this.errorMsg = "GAGAL MEMUAT LAPORAN PENANGANAN DILUAR JAM KERJA: " + err.messa
 db.ref('pembelianData').on('value', (snapshot) => {
 this.pembelianData = snapshot.val() || {};
 this.loading = false;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 }, (err) => {
 this.errorMsg = "GAGAL MEMUAT DATA PEMBELIAN INVENTARIS: " + err.message;
 });
@@ -6060,7 +6065,7 @@ this.errorMsg = "GAGAL MEMUAT DATA PEMBELIAN INVENTARIS: " + err.message;
 db.ref('backupUsers').on('value', (snapshot) => {
 this.backupUsers = snapshot.val() || {};
 this.loading = false;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 }, (err) => {
 this.errorMsg = "GAGAL MEMUAT DATA USER BACKUP: " + err.message;
 });
@@ -6068,7 +6073,7 @@ this.errorMsg = "GAGAL MEMUAT DATA USER BACKUP: " + err.message;
 db.ref('backupDetail').on('value', (snapshot) => {
 this.backupDetail = snapshot.val() || {};
 this.loading = false;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 }, (err) => {
 this.errorMsg = "GAGAL MEMUAT DATA BACKUP: " + err.message;
 });
@@ -6076,7 +6081,7 @@ this.errorMsg = "GAGAL MEMUAT DATA BACKUP: " + err.message;
 db.ref('airData').on('value', (snapshot) => {
 this.airData = snapshot.val() || {};
 this.loading = false;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 }, (err) => {
 this.errorMsg = "GAGAL MEMUAT DATA AIR: " + err.message;
 });
@@ -6084,7 +6089,7 @@ this.errorMsg = "GAGAL MEMUAT DATA AIR: " + err.message;
 db.ref('armadaData').on('value', (snapshot) => {
 this.armadaData = snapshot.val() || {};
 this.loading = false;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 }, (err) => {
 this.errorMsg = "GAGAL MEMUAT DATA ARMADA: " + err.message;
 });
@@ -6092,7 +6097,7 @@ this.errorMsg = "GAGAL MEMUAT DATA ARMADA: " + err.message;
 db.ref('aparData').on('value', (snapshot) => {
 this.aparData = snapshot.val() || {};
 this.loading = false;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 }, (err) => {
 this.errorMsg = "GAGAL MEMUAT DATA APAR: " + err.message;
 });
@@ -6100,7 +6105,7 @@ this.errorMsg = "GAGAL MEMUAT DATA APAR: " + err.message;
 db.ref('orbitData').on('value', (snapshot) => {
 this.orbitData = snapshot.val() || {};
 this.loading = false;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 }, (err) => {
 this.errorMsg = "GAGAL MEMUAT DATA ORBIT: " + err.message;
 });
@@ -6131,7 +6136,7 @@ this.errorMsg = "GAGAL MEMUAT DATA SPAREPART: " + err.message;
 db.ref('maintanceData').on('value', (snapshot) => {
 this.maintanceData = snapshot.val() || {};
 this.loading = false;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 }, (err) => {
 this.errorMsg = "GAGAL MEMUAT DATA MAINTANCE: " + err.message;
 });
@@ -6139,7 +6144,7 @@ this.errorMsg = "GAGAL MEMUAT DATA MAINTANCE: " + err.message;
 db.ref('gpsData').on('value', (snapshot) => {
 this.gpsData = snapshot.val() || {};
 this.loading = false;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 }, (err) => {
 this.errorMsg = "GAGAL MEMUAT DATA GPS: " + err.message;
 });
@@ -6176,7 +6181,7 @@ firebase.database().ref().update(fixes).catch(() => {});
 
 // Cek status akun yang sedang login secara realtime
 setTimeout(() => this.ensureActiveSession(), 100);
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 }
 });
 
@@ -6514,7 +6519,7 @@ if (!this.canManage()) return;
 this.resetLaporanPenangananForm();
 this.lapStatus = 'OK';
 this.newLaporanPenangananModal = true;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 },
 
 editLaporanPenanganan(key, item) {
@@ -6760,7 +6765,7 @@ if (!this.canManage()) return;
 this.resetLaporanPenangananLuarForm();
 this.luarStatus = 'OK';
 this.newLaporanPenangananLuarModal = true;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 },
 
 editLaporanPenangananLuar(key, item) {
@@ -7059,7 +7064,7 @@ openBackupDetail(item) {
 this.selectedBackupUser = item;
 this.selectedBackupUserKey = item.firebaseKey;
 this.backupView = 'detail';
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 },
 
 openAddBackupDetailModal() {
@@ -8255,7 +8260,7 @@ this.bateraiEditIndex = null;
 this.bateraiEditValue = '';
 this.bateraiNewValue = new Date().toISOString().split('T')[0];
 this.bateraiModal = true;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 },
 
 // Simpan perubahan daftar ke Firebase
@@ -8268,7 +8273,7 @@ pergantianBateraiList: list,
 pergantianBaterai: list.length > 0 ? list[list.length - 1] : '',
 updatedAt: Date.now()
 }).then(() => {
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 }).catch(err => alert('ERROR: ' + err.message));
 },
 
@@ -8321,7 +8326,7 @@ this.sparepartLokasiTerakhir = '';
 this.sparepartWarna = '';
 this.sparepartWarnaKet = '';
 this.newSparepartModal = true;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 },
 
 editSparepart(key, item) {
@@ -8337,7 +8342,7 @@ this.sparepartLokasiTerakhir = item.lokasiTerakhir || '';
 this.sparepartWarna = item.warna || '';
 this.sparepartWarnaKet = item.warnaKet || '';
 this.newSparepartModal = true;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 },
 
 saveSparepart() {
@@ -8396,7 +8401,7 @@ this.sparepartHistoryKetValue = '';
 this.sparepartHistoryNewDate = new Date().toISOString().split('T')[0];
 this.sparepartHistoryNewKet = '';
 this.sparepartHistoryModal = true;
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 },
 
 persistSparepartHistoryList() {
@@ -8408,7 +8413,7 @@ return firebase.database().ref('sparepartData/' + this.selectedSparepartKey).upd
 historyList: list,
 updatedAt: Date.now()
 }).then(() => {
-setTimeout(() => lucide.createIcons(), 50);
+this.refreshIcons();
 }).catch(err => alert('ERROR: ' + err.message));
 },
 
