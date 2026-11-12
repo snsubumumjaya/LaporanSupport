@@ -1811,6 +1811,7 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <th class="py-3 px-3 border-r border-zinc-200">PENGGUNA</th>
 <th class="py-3 px-3 border-r border-zinc-200">DIVISI</th>
 <th class="py-3 px-3 border-r border-zinc-200">LOKASI TERAKHIR</th>
+<th class="py-3 px-3 border-r border-zinc-200">PERGANTIAN/PENAMBAHAN SPAREPART</th>
 <th x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-3 border-r border-zinc-200">AKUN</th>
 <th x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-3 text-right">AKSI</th>
 </tr>
@@ -1834,6 +1835,28 @@ EXPORT <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1.5"></i>
 <td class="py-3 px-3 border-r border-zinc-200 font-medium" x-text="(item.pengguna || '-').toUpperCase()"></td>
 <td class="py-3 px-3 border-r border-zinc-200" x-text="(item.divisi || '-').toUpperCase()"></td>
 <td class="py-3 px-3 border-r border-zinc-200" x-text="(item.lokasiTerakhir || '-').toUpperCase()"></td>
+<td class="py-3 px-3 border-r border-zinc-200 text-left">
+<div class="flex items-start justify-between gap-2">
+<div class="flex flex-col gap-1 w-full">
+<template x-for="(dt, di) in getSparepartHistoryList(item)" :key="di">
+<div class="px-2 py-1 rounded-md text-[10px] whitespace-normal leading-tight transition-colors border"
+:class="(dt.tanggal || '').startsWith(new Date().getFullYear().toString()) ? 'bg-blue-50 text-blue-800 font-bold border-blue-200' : 'bg-white text-zinc-700 border-zinc-200'">
+<span class="font-mono font-bold" x-text="formatDateDisplay(dt.tanggal) + ' - '"></span>
+<span x-text="(dt.keterangan || '').toUpperCase()"></span>
+</div>
+</template>
+<span x-show="getSparepartHistoryList(item).length === 0" class="text-zinc-400 text-center block w-full">-</span>
+</div>
+<button x-show="currentUserRole !== 'MANAJEMEN'" @click="openSparepartHistoryManager(item)"
+class="relative shrink-0 w-7 h-7 grid place-items-center rounded-lg text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer"
+:title="'KELOLA RIWAYAT SPAREPART (' + getSparepartHistoryList(item).length + ')'">
+<i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+<span x-show="getSparepartHistoryList(item).length > 0"
+class="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-1 grid place-items-center rounded-full bg-indigo-600 text-white text-[9px] font-bold leading-none"
+x-text="getSparepartHistoryList(item).length"></span>
+</button>
+</div>
+</td>
 <td x-show="currentUserRole === 'ADMIN' || currentUserRole === 'MANAJEMEN'" class="py-3 px-2 border-r border-zinc-200 font-semibold text-zinc-600" x-text="(item.createdBy || '-').toUpperCase()"></td>
 <td x-show="currentUserRole !== 'MANAJEMEN'" class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
 <button @click="editSparepart(item.firebaseKey, item)" class="text-zinc-400 hover:text-amber-600 transition cursor-pointer" title="EDIT"><i data-lucide="pencil" class="w-4 h-4 inline"></i></button>
@@ -3800,6 +3823,93 @@ x-text="sparepartWarnaKet || (sparepartWarna ? 'BERWARNA' : 'TANPA PENANDA')"></
 </div>
 </div>
 
+<!-- MODAL: Kelola Riwayat Pergantian/Penambahan Sparepart -->
+<div x-show="sparepartHistoryModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto" x-cloak>
+<div @click="sparepartHistoryModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
+<div class="relative bg-white border border-zinc-200 rounded-2xl shadow-2xl w-full max-w-lg z-10 my-auto max-h-[90vh] flex flex-col overflow-hidden">
+
+<!-- Header -->
+<div class="px-6 pt-6 pb-3 border-b border-zinc-100 shrink-0">
+<div class="flex items-center gap-2">
+<span class="inline-grid place-items-center w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-200">
+<i data-lucide="cpu" class="w-4 h-4 text-indigo-600"></i>
+</span>
+<div>
+<h3 class="text-base font-bold text-zinc-900">RIWAYAT PERGANTIAN / PENAMBAHAN</h3>
+<p class="text-[11px] text-zinc-500 font-mono" x-text="(selectedSparepartItem.inventaris || '-') + ' • ' + (selectedSparepartItem.pengguna || '-')"></p>
+</div>
+</div>
+</div>
+
+<!-- Daftar riwayat -->
+<div class="px-6 py-4 space-y-2 overflow-y-auto flex-1 text-xs">
+<template x-if="sparepartHistoryList.length === 0">
+<p class="text-center text-zinc-400 py-6">BELUM ADA RIWAYAT SPAREPART.</p>
+</template>
+
+<template x-for="(dt, i) in sparepartHistoryList" :key="i">
+<div class="flex items-center gap-2 p-2.5 rounded-xl border" :class="sparepartHistoryEditIndex === i ? 'bg-amber-50 border-amber-300' : 'bg-zinc-50 border-zinc-200'">
+<span class="w-6 h-6 grid place-items-center rounded-md bg-white border border-zinc-200 font-bold text-[10px] shrink-0" x-text="i + 1"></span>
+
+<!-- Mode tampil -->
+<div x-show="sparepartHistoryEditIndex !== i" class="flex-1 overflow-hidden flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+<span class="font-mono font-bold text-zinc-800 shrink-0" x-text="formatDateDisplay(dt.tanggal)"></span>
+<span class="truncate text-zinc-600" x-text="dt.keterangan"></span>
+</div>
+
+<!-- Mode edit -->
+<div x-show="sparepartHistoryEditIndex === i" class="flex-1 flex flex-col sm:flex-row gap-2">
+<input type="date" x-model="sparepartHistoryDateValue" class="w-full sm:w-32 bg-white border border-amber-300 rounded-lg px-2 py-1.5 outline-none font-mono font-bold text-xs shrink-0">
+<input type="text" x-model="sparepartHistoryKetValue" @input="sparepartHistoryKetValue = sparepartHistoryKetValue.toUpperCase()" placeholder="KETERANGAN..." class="flex-1 bg-white border border-amber-300 rounded-lg px-2 py-1.5 outline-none text-xs">
+</div>
+
+<!-- Aksi -->
+<div class="flex items-center gap-1 shrink-0">
+<template x-if="sparepartHistoryEditIndex !== i">
+<button @click="startEditSparepartHistory(i, dt)" class="w-7 h-7 grid place-items-center rounded-md text-zinc-400 hover:text-amber-600 hover:bg-amber-50 transition cursor-pointer" title="EDIT">
+<i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+</button>
+</template>
+<template x-if="sparepartHistoryEditIndex !== i">
+<button @click="deleteSparepartHistory(i)" class="w-7 h-7 grid place-items-center rounded-md text-zinc-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="HAPUS">
+<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+</button>
+</template>
+<template x-if="sparepartHistoryEditIndex === i">
+<button @click="saveEditSparepartHistory()" class="w-7 h-7 grid place-items-center rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer" title="SIMPAN">
+<i data-lucide="check" class="w-3.5 h-3.5"></i>
+</button>
+</template>
+<template x-if="sparepartHistoryEditIndex === i">
+<button @click="sparepartHistoryEditIndex = null" class="w-7 h-7 grid place-items-center rounded-md text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition cursor-pointer" title="BATAL">
+<i data-lucide="x" class="w-3.5 h-3.5"></i>
+</button>
+</template>
+</div>
+</div>
+</template>
+
+<!-- Tambah riwayat baru -->
+<div class="pt-3 mt-2 border-t border-zinc-100">
+<label class="block font-semibold text-zinc-600 mb-1.5">TAMBAH RIWAYAT BARU</label>
+<div class="flex flex-col sm:flex-row items-center gap-2">
+<input type="date" x-model="sparepartHistoryNewDate" class="w-full sm:w-32 bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 outline-none font-mono font-bold text-xs shrink-0">
+<input type="text" x-model="sparepartHistoryNewKet" @input="sparepartHistoryNewKet = sparepartHistoryNewKet.toUpperCase()" placeholder="KETERANGAN (Cth. GANTI PROCESSOR)" class="flex-1 w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 outline-none text-xs">
+<button @click="addSparepartHistory()" class="w-full sm:w-auto inline-flex justify-center items-center gap-1 px-3 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl font-bold transition cursor-pointer shrink-0">
+<i data-lucide="plus" class="w-3.5 h-3.5"></i> TAMBAH
+</button>
+</div>
+</div>
+</div>
+
+<!-- Footer -->
+<div class="flex justify-between items-center gap-3 px-6 py-4 border-t border-zinc-100 bg-zinc-50/60 shrink-0 text-xs">
+<span class="text-zinc-500 font-semibold" x-text="'TOTAL: ' + sparepartHistoryList.length + ' RIWAYAT'"></span>
+<button @click="sparepartHistoryModal = false" class="px-4 py-2 bg-zinc-900 hover:bg-black text-white rounded-xl font-medium transition cursor-pointer">TUTUP</button>
+</div>
+</div>
+</div>
+
 <!-- MODAL: Tambah / Edit Data Air -->
 <div x-show="newAirModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto" x-cloak>
 <div @click="newAirModal = false" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-xs"></div>
@@ -4336,6 +4446,17 @@ sparepartDivisi: '',
 sparepartLokasiTerakhir: '',
 sparepartWarna: '',
 sparepartWarnaKet: '',
+
+// ===== KELOLA RIWAYAT SPAREPART =====
+sparepartHistoryModal: false,
+selectedSparepartItem: {},
+selectedSparepartKey: null,
+sparepartHistoryList: [],
+sparepartHistoryEditIndex: null,
+sparepartHistoryDateValue: '',
+sparepartHistoryKetValue: '',
+sparepartHistoryNewDate: new Date().toISOString().split('T')[0],
+sparepartHistoryNewKet: '',
 
 // Preset warna penanda (bisa dipilih cepat) + warna bebas via color picker
 warnaPresets: [
@@ -5999,6 +6120,9 @@ this.errorMsg = "GAGAL MEMUAT DATA UPS: " + err.message;
 db.ref('sparepartData').on('value', (snapshot) => {
 this.sparepartData = snapshot.val() || {};
 this.loading = false;
+if (this.sparepartHistoryModal && this.selectedSparepartKey && this.sparepartData[this.selectedSparepartKey]) {
+this.selectedSparepartItem = { firebaseKey: this.selectedSparepartKey, ...this.sparepartData[this.selectedSparepartKey] };
+}
 setTimeout(() => lucide.createIcons(), 50);
 }, (err) => {
 this.errorMsg = "GAGAL MEMUAT DATA SPAREPART: " + err.message;
@@ -8255,6 +8379,76 @@ firebase.database().ref('sparepartData/' + key).remove();
 }
 },
 
+// ===== RIWAYAT PERGANTIAN/PENAMBAHAN SPAREPART =====
+getSparepartHistoryList(item) {
+if (!item || !Array.isArray(item.historyList)) return [];
+return item.historyList.filter(d => d && d.tanggal);
+},
+
+openSparepartHistoryManager(item) {
+if (!this.canManage()) return;
+this.selectedSparepartItem = item;
+this.selectedSparepartKey = item.firebaseKey;
+this.sparepartHistoryList = [...this.getSparepartHistoryList(item)];
+this.sparepartHistoryEditIndex = null;
+this.sparepartHistoryDateValue = '';
+this.sparepartHistoryKetValue = '';
+this.sparepartHistoryNewDate = new Date().toISOString().split('T')[0];
+this.sparepartHistoryNewKet = '';
+this.sparepartHistoryModal = true;
+setTimeout(() => lucide.createIcons(), 50);
+},
+
+persistSparepartHistoryList() {
+if (!this.selectedSparepartKey) return Promise.resolve();
+const list = [...this.sparepartHistoryList].filter(d => d && d.tanggal)
+.sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+this.sparepartHistoryList = list;
+return firebase.database().ref('sparepartData/' + this.selectedSparepartKey).update({
+historyList: list,
+updatedAt: Date.now()
+}).then(() => {
+setTimeout(() => lucide.createIcons(), 50);
+}).catch(err => alert('ERROR: ' + err.message));
+},
+
+startEditSparepartHistory(i, dt) {
+this.sparepartHistoryEditIndex = i;
+this.sparepartHistoryDateValue = dt.tanggal || '';
+this.sparepartHistoryKetValue = dt.keterangan || '';
+},
+
+saveEditSparepartHistory() {
+if (!this.sparepartHistoryDateValue || !this.sparepartHistoryKetValue) { alert('TANGGAL DAN KETERANGAN WAJIB DIISI!'); return; }
+this.sparepartHistoryList[this.sparepartHistoryEditIndex] = {
+tanggal: this.sparepartHistoryDateValue,
+keterangan: (this.sparepartHistoryKetValue || '-').toUpperCase()
+};
+this.sparepartHistoryEditIndex = null;
+this.sparepartHistoryDateValue = '';
+this.sparepartHistoryKetValue = '';
+this.persistSparepartHistoryList();
+},
+
+deleteSparepartHistory(i) {
+const tgl = this.formatDateDisplay(this.sparepartHistoryList[i].tanggal);
+if (!confirm(`HAPUS RIWAYAT SPAREPART TANGGAL ${tgl}?`)) return;
+this.sparepartHistoryList.splice(i, 1);
+this.sparepartHistoryEditIndex = null;
+this.persistSparepartHistoryList();
+},
+
+addSparepartHistory() {
+if (!this.sparepartHistoryNewDate || !this.sparepartHistoryNewKet) { alert('TANGGAL DAN KETERANGAN WAJIB DIISI!'); return; }
+this.sparepartHistoryList.push({
+tanggal: this.sparepartHistoryNewDate,
+keterangan: (this.sparepartHistoryNewKet || '-').toUpperCase()
+});
+this.sparepartHistoryNewDate = new Date().toISOString().split('T')[0];
+this.sparepartHistoryNewKet = '';
+this.persistSparepartHistoryList();
+},
+
 handleSparepartCsvUpload(event) {
 const file = event.target.files[0];
 if (!file) return;
@@ -8421,8 +8615,31 @@ return;
 const title = 'LAPORAN SPAREPART KOMPUTER';
 const showAkun = false; // DATA BERSAMA: kolom akun tidak ditampilkan di export
 
-const head = '<tr><th>NO</th><th>INVENTARIS</th><th>KODE</th><th>JENIS</th><th>LOKASI</th><th>PENGGUNA</th><th>DIVISI</th><th>LOKASI TERAKHIR</th>'
+const head = '<tr><th>NO</th><th>INVENTARIS</th><th>KODE</th><th>JENIS</th><th>LOKASI</th><th>PENGGUNA</th><th>DIVISI</th><th>LOKASI TERAKHIR</th><th>PERGANTIAN/PENAMBAHAN SPAREPART</th>'
 + (showAkun ? '<th>AKUN</th>' : '') + '</tr>';
+
+const getSparepartHistoryHtml = (item) => {
+const list = this.getSparepartHistoryList(item);
+if (list.length === 0) return '-';
+const curYear = new Date().getFullYear().toString();
+return list.map(dt => {
+const isYearMatch = (dt.tanggal || '').startsWith(curYear);
+const style = isYearMatch
+? 'display:inline-block;margin:1px 2px;padding:2px 6px;border-radius:4px;background:#DBEAFE;border:1px solid #93C5FD;color:#1D4ED8;font-weight:700;'
+: 'display:inline-block;margin:1px 2px;padding:2px 6px;border-radius:4px;background:#F4F4F5;border:1px solid #E4E4E7;color:#3F3F46;';
+return `<span style="${style}">${this.formatDateDisplay(dt.tanggal)} - ${dt.keterangan || ''}</span>`;
+}).join('<br>');
+};
+
+const getSparepartHistoryCsv = (item) => {
+const list = this.getSparepartHistoryList(item);
+if (list.length === 0) return '-';
+const curYear = new Date().getFullYear().toString();
+return list.map(dt => {
+const isYearMatch = (dt.tanggal || '').startsWith(curYear);
+return `${this.formatDateDisplay(dt.tanggal)} - ${dt.keterangan || ''}` + (isYearMatch ? ` [TAHUN ${curYear}]` : '');
+}).join(' | ');
+};
 
 // Legenda warna yang dipakai
 const legend = this.sparepartLegend.length === 0 ? '' :
@@ -8443,6 +8660,7 @@ s += `<td${bg}>${(item.lokasi || '-').toUpperCase()}</td>`;
 s += `<td${bg}>${(item.pengguna || '-').toUpperCase()}</td>`;
 s += `<td${bg}>${(item.divisi || '-').toUpperCase()}</td>`;
 s += `<td${bg}>${(item.lokasiTerakhir || '-').toUpperCase()}</td>`;
+s += `<td${bg}>${getSparepartHistoryHtml(item)}</td>`;
 if (showAkun) s += `<td${bg}>${(item.createdBy || '-').toUpperCase()}</td>`;
 s += '</tr>';
 });
@@ -8471,9 +8689,10 @@ document.body.appendChild(a); a.click(); document.body.removeChild(a);
 
 } else if (type === 'csv') {
 let csv = [];
-let header = ['NO', 'INVENTARIS', 'KODE', 'JENIS', 'LOKASI', 'PENGGUNA', 'DIVISI', 'LOKASI TERAKHIR'];
+let header = ['NO', 'INVENTARIS', 'KODE', 'JENIS', 'LOKASI', 'PENGGUNA', 'DIVISI', 'LOKASI TERAKHIR', 'PERGANTIAN/PENAMBAHAN SPAREPART'];
 if (showAkun) header.push('AKUN');
 csv.push(header.map(h => `"${h}"`).join(','));
+
 data.forEach((item, idx) => {
 const row = [
 '"' + (idx + 1) + '"',
@@ -8484,8 +8703,7 @@ const row = [
 '"' + (item.pengguna || '-').toUpperCase() + '"',
 '"' + (item.divisi || '-').toUpperCase() + '"',
 '"' + (item.lokasiTerakhir || '-').toUpperCase() + '"',
-'"' + (item.warnaKet || '-').toUpperCase() + '"',
-'"' + (item.warna || '-').toUpperCase() + '"'
+'"' + getSparepartHistoryCsv(item) + '"'
 ];
 if (showAkun) row.push('"' + (item.createdBy || '-').toUpperCase() + '"');
 csv.push(row.join(','));
